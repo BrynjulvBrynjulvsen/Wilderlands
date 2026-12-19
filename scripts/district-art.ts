@@ -72,43 +72,38 @@ function verge(brush: SKRSContext2D) {
   }
 }
 
-// Sloped strips of land, with daylight catching the north lip of each row.
-// Leave breaks in the last few stalks so grass shows through the headlands.
+// Four evenly spaced furrows per half tile. Only the outer margins
+// expose meadow. Interior samples join in phase across farm boundaries.
 const crops = {
-  barley: ["#604624", "#82602c", "#b38331", "#d3ac44", "#f4d774"],
-  oats: ["#554725", "#75602f", "#9b8434", "#b7ae44", "#e1d365"],
-  vegetables: ["#604b29", "#886030", "#67752a", "#91a637", "#bec959"],
+  barley: ["#886027", "#a2762f", "#c59436", "#d8b04b", "#f4d774"],
+  oats: ["#685127", "#87622f", "#a7672d", "#c48d40", "#e8b666"],
+  vegetables: ["#514626", "#56642b", "#668131", "#91aa43", "#bec959"],
 };
 export function paintField(brush: SKRSContext2D, crop: keyof typeof crops) {
-  const { random, dab, fill } = tools(brush);
+  const { random, dab } = tools(brush);
   const [shadow, earth, leaf, sun, tip] = crops[crop];
-  fill("M0 23L76 1L95 71L23 95Z", "#46442288");
-  fill("M4 27L78 6L93 67L23 90Z", shadow + "cc");
-  fill("M6 27L77 7L91 64L22 85Z", earth);
-  for (let row = 0; row < 6; row++) {
-    const left = 5 + row * 3;
-    const top = 24 + row * 11;
-    for (let step = 0; step < 74; step += 2) {
-      const x = left + step;
-      const y = top - step * 0.29 + random() * 3;
-      if (step < random() * 5 || step > 68 + random() * 6) continue;
-      dab(x, y + 4, shadow, 3, 4);
-      dab(x, y, leaf, 4, 6);
-      if (crop === "vegetables" && random() < 0.24) continue;
-      dab(x - 1, y - 3, random() < 0.22 ? leaf : sun, 4, 5);
-      if (random() < 0.6) dab(x, y - 5, tip, 2, 3);
+  for (let left = 0; left < 96; left += 2) {
+    const edge = Math.min(left, 94 - left);
+    // Round exposed corners without varying the line of the rows.
+    const corner = Math.max(0, 16 - edge);
+    const inset = 4 + Math.floor(random() * 3) + Math.floor(corner * 0.8);
+    for (let top = 0; top < 96; top += 2) {
+      const margin = Math.min(edge, top, 94 - top);
+      if (top < inset || top >= 96 - inset || edge < 4 + random() * 3) {
+        if (margin >= 3 && random() < 0.35)
+          dab(left, top, random() < 0.5 ? leaf : shadow);
+        continue;
+      }
+      const phase = top % 12;
+      let color = earth;
+      if (phase === 0) color = random() < 0.3 ? earth : shadow;
+      if (phase === 2) color = random() < 0.65 ? leaf : sun;
+      if (phase === 4) color = random() < 0.27 ? tip : sun;
+      if (phase === 6) color = random() < 0.48 ? sun : leaf;
+      if (phase === 8) color = random() < 0.3 ? sun : leaf;
+      if (phase === 10) color = random() < 0.55 ? leaf : earth;
+      dab(left, top, color);
     }
-  }
-  for (let fleck = 0; fleck < 65; fleck++) {
-    const edge = random() < 0.5 ? 0 : 72;
-    const depth = random() * 60;
-    dab(
-      3 + depth * 0.3 + edge + random() * 6,
-      23 + depth - edge * 0.29,
-      random() < 0.5 ? sun : shadow,
-      2,
-      3,
-    );
   }
 }
 

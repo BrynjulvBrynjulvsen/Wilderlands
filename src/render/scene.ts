@@ -365,7 +365,7 @@ export function createSceneLayers(
           Math.floor(detail.diameter / 2),
         detail.centerY - Math.floor(detail.diameter / 2),
       );
-      sprite.scale.set(detail.diameter / tilePixels);
+      sprite.scale.set(detail.diameter / sprite.texture.width);
       if (detail.mirrored) sprite.scale.x *= -1;
       sprite.tint =
         layer === foregroundTerrain && detail.remembered ? 0x849499 : 0xffffff;

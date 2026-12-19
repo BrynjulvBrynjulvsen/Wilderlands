@@ -939,6 +939,64 @@ test.each([1, 2])(
   },
 );
 
+test("adjoining fields cover the full interior once with no grass seams", async () => {
+  const view = snapshot(game);
+  const districts = [
+    tile(10, 15),
+    tile(11, 15),
+    tile(10, 16),
+    tile(11, 16),
+  ].map((at) => ({ kind: "farm" as const, at }));
+  const { fields } = planFarms({ ...view, city: { ...view.city, districts } });
+  const image = await loadImage("src/render/study/northvale-painted.png");
+  const atlas = createAtlas(image as unknown as HTMLImageElement, "painted");
+  try {
+    const span = tilePixels * 2;
+    const context = createCanvas(span, span).getContext("2d");
+    const origins = new Set<string>();
+    for (const field of fields) {
+      const {
+        x: sourceX,
+        y: sourceY,
+        width,
+        height,
+      } = atlas.texture(field.frame).frame;
+      const left = field.centerX - 10 * tilePixels - field.diameter / 2;
+      const top = field.centerY - 15 * tilePixels - field.diameter / 2;
+      expect(field.diameter).toBe(tilePixels / 2);
+      expect(left % field.diameter).toBe(0);
+      expect(top % field.diameter).toBe(0);
+      origins.add([left, top].join(","));
+      context.drawImage(
+        image,
+        2 * sourceX,
+        2 * sourceY,
+        2 * width,
+        2 * height,
+        left,
+        top,
+        field.diameter,
+        field.diameter,
+      );
+    }
+    expect(fields).toHaveLength(16);
+    expect(origins.size).toBe(fields.length);
+    // Only the outer headland is allowed to show meadow through the crops.
+    const inset = 8;
+    const interior = context.getImageData(
+      inset,
+      inset,
+      span - 2 * inset,
+      span - 2 * inset,
+    );
+    expect(
+      interior.data.every((value, index) => index % 4 !== 3 || value === 255),
+    ).toBe(true);
+  } finally {
+    atlas.destroy();
+  }
+});
+
 test.each([1, 2])(
   "market preview clears without disturbing the journey at density %i",
   async (resolution) => {
@@ -1031,7 +1089,7 @@ test.each([1, 2])(
       expect(expanded.buildings.slice(0, original.buildings.length)).toEqual(
         original.buildings,
       );
-      expect(expanded.fields).toHaveLength(original.fields.length + 5);
+      expect(expanded.fields).toHaveLength(original.fields.length + 4);
       layers.update({ ...scene, view: joined }, false);
       strip.getContext("2d").drawImage(canvas, 0, canvas.height * 2);
       const connected = resolve(
@@ -1041,7 +1099,7 @@ test.each([1, 2])(
       expect(connected.error).toBeUndefined();
       const valleyFarms = snapshot(connected.state);
       expect(planFarms(valleyFarms).fields).toHaveLength(
-        expanded.fields.length + 6,
+        expanded.fields.length + 4,
       );
       layers.update({ ...scene, view: valleyFarms }, false);
       strip.getContext("2d").drawImage(canvas, canvas.width, canvas.height * 2);

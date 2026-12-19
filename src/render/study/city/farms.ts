@@ -1,13 +1,26 @@
 import { size, x, y, type View } from "../../../core/valley";
 import { tilePixels } from "../../camera";
 import { variation, type Detail } from "../landscape";
+import { fieldFrame, type Crop } from "../frames";
 
-type FarmPiece = Omit<Detail, "frame"> & {
-  frame: "barley" | "vegetables" | "oats" | "farmhouse" | "granary";
-};
+type FarmPiece = Omit<Detail, "frame"> & { frame: string };
 
-// Each holding has its own stable field boundaries. Sow a connecting strip
-// on east and south edges so each shared boundary is covered once.
+// Grow one broad strip beside two smaller plots. Coordinate-based selection
+// keeps existing crops and buildings fixed when the cultivated area expands.
+function cropsForHolding(sample: (range: number) => number): Crop[] {
+  const grain = sample(2) === 0 ? "barley" : "oats";
+  const other = grain === "oats" ? "barley" : "oats";
+  switch (sample(4)) {
+    case 0:
+      return [grain, grain, other, "vegetables"];
+    case 1:
+      return ["vegetables", other, grain, grain];
+    case 2:
+      return [grain, "vegetables", grain, other];
+    default:
+      return [other, grain, "vegetables", grain];
+  }
+}
 export function planFarms(view: View) {
   const fields: FarmPiece[] = [];
   const buildings: FarmPiece[] = [];
@@ -21,45 +34,24 @@ export function planFarms(view: View) {
     const centerX = x(at) * tilePixels + tilePixels / 2;
     const centerY = y(at) * tilePixels + tilePixels / 2;
     const remembered = !view.visible.has(at);
-    const greenPlot = sample(4);
-    const mirrored = sample(2) === 1;
-    for (let plot = 0; plot < 4; plot++) {
-      const right = plot % 2 === 1;
-      const lower = plot >= 2;
+    const west = x(at) > 0 && farms.has(at - 1);
+    const east = x(at) < size - 1 && farms.has(at + 1);
+    const north = farms.has(at - size);
+    const south = farms.has(at + size);
+    const quarter = tilePixels / 4;
+    cropsForHolding(sample).forEach((crop, index) => {
+      const right = index % 2 === 1;
+      const lower = index >= 2;
+      const horizontal = right ? (east ? 0 : 1) : west ? 0 : -1;
+      const vertical = lower ? (south ? 0 : 1) : north ? 0 : -1;
       fields.push({
-        frame:
-          plot === greenPlot
-            ? "vegetables"
-            : sample(3) === 0
-              ? "oats"
-              : "barley",
-        centerX: centerX + (right ? 10 : -10) + sample(5) - 2,
-        centerY: centerY + (lower ? 10 : -10) + sample(5) - 2,
-        diameter: 26 + sample(4),
-        remembered,
-        mirrored: lower ? !mirrored : mirrored,
-      });
-    }
-    // Adding a neighbor must never relocate existing buildings.
-    const eastOffset = variation(centerX, centerY)(13) - 6;
-    const southOffset = variation(centerY, centerX)(15) - 7;
-    if (x(at) < size - 1 && farms.has(at + 1))
-      fields.push({
-        frame: "oats",
-        centerX: centerX + tilePixels / 2,
-        centerY: centerY + eastOffset,
-        diameter: 22,
+        frame: fieldFrame(crop, { horizontal, vertical }),
+        centerX: centerX + (right ? quarter : -quarter),
+        centerY: centerY + (lower ? quarter : -quarter),
+        diameter: tilePixels / 2,
         remembered,
       });
-    if (farms.has(at + size))
-      fields.push({
-        frame: "barley",
-        centerX: centerX + southOffset,
-        centerY: centerY + tilePixels / 2,
-        diameter: 23,
-        remembered,
-        mirrored,
-      });
+    });
     const side = sample(2) ? 1 : -1;
     buildings.push({
       frame: "farmhouse",

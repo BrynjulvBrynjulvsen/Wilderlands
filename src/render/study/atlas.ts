@@ -2,7 +2,16 @@ import { ImageSource, Rectangle, Sprite, Texture } from "pixi.js";
 import { atlasUrl, type ArtMode } from "./art";
 import { size, x, y, type View } from "../../core/valley";
 import { tilePixels } from "../camera";
-import { frames, columns, bank, shore, shoreCount } from "./frames";
+import {
+  cropFrames,
+  fieldEdges,
+  fieldFrame,
+  frames,
+  columns,
+  bank,
+  shore,
+  shoreCount,
+} from "./frames";
 
 // Only use known neighbors. A bank must never reveal terrain inside fog.
 function shoreline(view: View, at: number) {
@@ -84,6 +93,25 @@ export function createAtlas(image: HTMLImageElement, mode: ArtMode = "study") {
   frames.forEach((name, index) => {
     const left = (index % columns) * tilePixels;
     const top = Math.floor(index / columns) * tilePixels;
+    const crop = cropFrames.find((candidate) => candidate === name);
+    if (crop) {
+      // A half-tile window can sample the outer verge or the seamless interior
+      // on either axis. All nine windows share the existing atlas source.
+      const half = tilePixels / 2;
+      for (const horizontal of fieldEdges)
+        for (const vertical of fieldEdges) {
+          const frame = new Rectangle(
+            left + ((horizontal + 1) * half) / 2,
+            top + ((vertical + 1) * half) / 2,
+            half,
+            half,
+          );
+          textures.set(
+            fieldFrame(crop, { horizontal, vertical }),
+            new Texture({ source, frame }),
+          );
+        }
+    }
     if (
       name.startsWith("channel") ||
       (name.startsWith("veil-") && name !== "veil-solid")
