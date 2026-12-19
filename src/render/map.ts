@@ -16,8 +16,8 @@ export async function mount(
   },
 ) {
   const art = new URLSearchParams(location.search).get("art");
-  const atlas =
-    art === "study" || art === "forest" ? await loadStudyAtlas(art) : undefined;
+  const mode = art === "study" || art === "forest" ? art : "painted";
+  const atlas = art === "placeholder" ? undefined : await loadStudyAtlas(mode);
   const app = new Application();
   await app.init({
     width: host.clientWidth,

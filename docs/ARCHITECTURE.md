@@ -49,11 +49,13 @@ The player snapshot excludes world site definitions. A sighting copies the obser
 
 ### Optional illustrated map
 
-Keep PixiJS. The [Northvale study](../art/README.md) established that a shared sprite atlas can carry the [visual direction](GAME_DESIGN.md#visual-direction) through the existing camera, picking and playback code. The default map still uses placeholder graphics. `?art=study` shows individual illustrated tiles. `?art=forest` adds connected terrain and foreground trees. All three consume the same player view.
+Keep PixiJS. The [Northvale study](../art/README.md) established that a shared sprite atlas can carry the [visual direction](GAME_DESIGN.md#visual-direction) through the existing camera, picking and playback code. The default map uses painted pixel art with connected terrain. Compare the original colours with `?art=forest`, individual tiles with `?art=study` or placeholder graphics with `?art=placeholder`. All modes consume the same player view.
 
 #### What the atlas owns
 
-[The importer](../scripts/pack-study.ts) crops the original sheet and paints reusable ground, bank and transparent detail frames offline. [Frame order](../src/render/study/frames.ts) is shared with [the loader](../src/render/study/atlas.ts). A 96 × 96 frame spans 48 × 48 logical map units with nearest sampling. Canvas device resolution and camera zoom are independent. Each mounted renderer owns one atlas source. Destroy the scene children first, then release the frames and their shared source once.
+The [overworld pixel budget](ART_DIRECTION.md#pixel-budget) describes the intended artwork inside each frame and records current scaling exceptions.
+
+[The importer](../scripts/pack-study.ts) crops the original sheet and paints reusable ground, bank and transparent detail frames offline. [Frame order](../src/render/study/frames.ts) is shared with [the loader](../src/render/study/atlas.ts). A 96 × 96 frame spans 48 × 48 logical map units with nearest sampling. Canvas device resolution and camera zoom are independent. The importer also bakes the [painted palette](../scripts/palette.ts) into a second PNG with identical frame layout and alpha. Each illustrated session loads only its selected atlas. Routes and selection graphics keep their original colours. Destroy the scene children first, then release the frames and their shared source once.
 
 #### What the map computes
 
@@ -70,9 +72,10 @@ Use a small set of painted shapes and select or place them from known neighbors.
 
 1. Ground or fog, soil patches, then river quarters.
 2. Background trees and rocks sorted by vertical center, with summits last so blocked peaks remain legible.
-3. Highkeep, route and selection graphics, then reported sites. The route crosses the fortress but passes behind site entrances.
-4. Foreground crowns, then Elin. Estimate trunk depth from the painted base. Keep the central cluster behind the roof and fit a crossing crown beside the entrance. The shared foundation and doorway measurements are specific to this atlas. Recheck them when changing crops or proportions.
+3. [Fog edges](../src/render/study/fog.ts) and remembered terrain. Use a translucent veil over explored ground outside sight. Quarter masks extend the stipple into better-known ground, with opaque dots beside unexplored tiles. Keep the pattern anchored to map pixels. Unknown cells retain their solid base.
+4. Highkeep, route and selection graphics, then reported sites. The route crosses the fortress but passes behind site entrances.
+5. Foreground crowns, then Elin. Estimate trunk depth from the painted base. Keep the central cluster behind the roof and fit a crossing crown beside the entrance. The shared foundation and doorway measurements are specific to this atlas. Recheck them when changing crops or proportions.
 
 Recompute placement and sorting when the view object changes. Reuse sprite slots and hide surplus ones. Hover and camera changes reuse the current plan. Walk frames move the hero independently. Profile snapshot cost, overdraw and memory on larger worlds before adding chunking or caching.
 
-[Rendering tests](../src/render/study/atlas.test.ts) exercise the Pixi canvas renderer, including visibility changes, mixed borders and the Ironfall doorway. [Browser tests](../e2e/walk.spec.ts) exercise discovery in both illustrated modes. Neither suite measures GPU performance. See the [art review guide](../art/README.md) for reproducible comparisons.
+[Rendering tests](../src/render/study/atlas.test.ts) exercise the Pixi canvas renderer, including visibility changes, mixed borders and the Ironfall doorway. [Browser tests](../e2e/walk.spec.ts) exercise discovery in all illustrated modes. Neither suite measures GPU performance. See the [art review guide](../art/README.md) for reproducible comparisons.

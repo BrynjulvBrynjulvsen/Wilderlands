@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "art:pack": "node --experimental-strip-types scripts/pack-study.ts",
+    "art:reference": "ART_REFERENCE=1 vitest run src/render/study -t 'Northvale .* reference'",
     "art:proof": "ART_PROOF=1 vitest run src/render/study",
     "build": "vite build",
     "typecheck": "tsc --noEmit",

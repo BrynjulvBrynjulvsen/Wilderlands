@@ -100,7 +100,6 @@ interface GroundPatch {
   centerX: number;
   centerY: number;
   frame: "duff" | "scree" | "woodedSlope";
-  remembered: boolean;
 }
 
 // A patch spans at most half a tile on each side of its anchor. Every
@@ -120,15 +119,10 @@ export function planGroundPatches(view: View) {
     // The canopy already covers pure woodland.
     if (!rock && !(forest && touching.includes("River"))) return;
     const frame = forest ? (rock ? "woodedSlope" : "duff") : "scree";
-    const at = tile(
-      Math.floor(centerX / tilePixels),
-      Math.floor(centerY / tilePixels),
-    );
     patches.push({
       centerX,
       centerY,
       frame,
-      remembered: !view.visible.has(at),
     });
   }
 

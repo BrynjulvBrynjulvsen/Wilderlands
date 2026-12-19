@@ -8,7 +8,7 @@ import { createSceneLayers } from "../scene";
 import { planGroundPatches, planHighlands } from "./landscape";
 import { shore } from "./frames";
 import type { Terrain } from "../../core/valley";
-import { createAtlas, bankShape } from "./atlas";
+import { createAtlas, bankShape, type ArtMode } from "./atlas";
 import { planForest } from "./forest";
 import { tilePixels } from "../camera";
 
@@ -63,8 +63,9 @@ async function saveProof(canvas: Canvas, name: string) {
   await writeFile("art/proofs/" + name + ".png", canvas.toBuffer("image/png"));
 }
 
-async function readAtlas(mode: "study" | "forest" = "study") {
-  const image: Image = await loadImage("src/render/study/northvale.png");
+async function readAtlas(mode: ArtMode = "study") {
+  const file = mode === "painted" ? "northvale-painted.png" : "northvale.png";
+  const image: Image = await loadImage("src/render/study/" + file);
   return createAtlas(image as unknown as HTMLImageElement, mode);
 }
 
@@ -367,7 +368,7 @@ test("connected woods keep the route, ranger and fog legible", async () => {
     manageImports: false,
     eventMode: "none",
   });
-  const layers = createSceneLayers(app, scene, await readAtlas("forest"));
+  const layers = createSceneLayers(app, scene, await readAtlas("painted"));
   try {
     layers.world.position.set(
       -region.left * tilePixels,
@@ -409,7 +410,7 @@ test("Ironfall foreground and doorway at double density", async () => {
     manageImports: false,
     eventMode: "none",
   });
-  const layers = createSceneLayers(app, scene, await readAtlas("forest"));
+  const layers = createSceneLayers(app, scene, await readAtlas("painted"));
   try {
     const left = (x(mine) - 1) * tilePixels;
     const top = (y(mine) - 1) * tilePixels;
@@ -447,3 +448,151 @@ test("Ironfall foreground and doorway at double density", async () => {
     layers.destroyTextures();
   }
 });
+
+test.each([1, 2])(
+  "fog fades only over scouted ground and clears on reveal at DPR %i",
+  async (resolution) => {
+    const { overview } = reviewViews();
+    const terrain: (Terrain | null)[] = overview.terrain.map(() => "Meadow");
+    const visible = new Set(terrain.keys());
+    // Three columns of unknown, remembered and visible meadow.
+    for (let row = 0; row < 3; row++) {
+      terrain[tile(0, row)] = null;
+      visible.delete(tile(0, row));
+      visible.delete(tile(1, row));
+    }
+    const view = { ...overview, terrain, visible, reports: [] };
+    const scene = { view, selected: false, hover: null, route: null };
+    const app = new Application();
+    await app.init({
+      width: 3 * tilePixels,
+      height: 3 * tilePixels,
+      resolution,
+      autoStart: false,
+      preference: "canvas",
+      manageImports: false,
+      eventMode: "none",
+    });
+    const layers = createSceneLayers(app, scene, await readAtlas("painted"));
+    try {
+      const canvas = app.canvas as unknown as Canvas;
+      function averageGreen(column: number, width: number) {
+        const pixels = canvas
+          .getContext("2d")
+          .getImageData(
+            column * resolution,
+            tilePixels * resolution,
+            width * resolution,
+            tilePixels * resolution,
+          ).data;
+        let green = 0;
+        for (let index = 1; index < pixels.length; index += 4)
+          green += pixels[index];
+        return green / (pixels.length / 4);
+      }
+      layers.update(scene, false);
+      const unknown = averageGreen(0, 48);
+      const fringe = averageGreen(54, 6);
+      const memory = averageGreen(70, 6);
+      const sightEdge = averageGreen(102, 6);
+      const visibleCenter = averageGreen(118, 6);
+      expect(unknown).toBeCloseTo(42, 1);
+      expect(fringe).toBeGreaterThan(unknown);
+      expect(memory).toBeGreaterThan(fringe);
+      expect(sightEdge).toBeGreaterThan(memory);
+      expect(visibleCenter).toBeGreaterThan(sightEdge);
+      layers.update(
+        {
+          ...scene,
+          view: {
+            ...view,
+            terrain: overview.terrain.map(() => "Meadow" as const),
+            visible: overview.visible,
+          },
+        },
+        false,
+      );
+      expect(averageGreen(0, 48)).toBeGreaterThan(130);
+      expect(averageGreen(54, 6)).toBeGreaterThan(130);
+    } finally {
+      app.destroy(false, { children: true });
+      layers.destroyTextures();
+    }
+  },
+);
+
+test.each([
+  { resolution: 1, mode: "forest" },
+  { resolution: 2, mode: "forest" },
+  { resolution: 1, mode: "painted" },
+  { resolution: 2, mode: "painted" },
+] as const)(
+  "Northvale $mode reference at DPR $resolution",
+  async ({ resolution, mode }) => {
+    const layout = [
+      ".~~..FFP.",
+      ".~..FFPR.",
+      ".~...FRF.",
+      "...F..FF.",
+      ".~.FF..F.",
+      ".~..RRFF.",
+      ".~~..R...",
+    ];
+    const ground = fixtureView(layout);
+    const terrain: (Terrain | null)[] = [...ground.terrain];
+    for (const at of [tile(0, 0), tile(0, 1), tile(0, 2), tile(1, 0)]) {
+      terrain[at] = null;
+      ground.visible.delete(at);
+    }
+    const locations = {
+      mine: tile(6, 3),
+      lair: tile(6, 5),
+      observatory: tile(3, 1),
+    };
+    const reports = reviewViews().overview.reports.map((report) => ({
+      ...report,
+      at: locations[report.kind],
+    }));
+    const view = {
+      ...ground,
+      terrain,
+      hero: tile(4, 3),
+      fortress: tile(2, 4),
+      reports,
+    };
+    const scene = { view, selected: false, hover: null, route: null };
+    const app = new Application();
+    const width = 7 * tilePixels;
+    const height = 6 * tilePixels;
+    await app.init({
+      width,
+      height,
+      resolution,
+      autoStart: false,
+      preference: "canvas",
+      manageImports: false,
+      eventMode: "none",
+    });
+    const layers = createSceneLayers(app, scene, await readAtlas(mode));
+    try {
+      layers.world.position.set(-tilePixels / 2, -tilePixels / 2);
+      layers.update(scene, false);
+      const canvas = app.canvas as unknown as Canvas;
+      expect(canvas.width).toBe(width * resolution);
+      expect(canvas.height).toBe(height * resolution);
+      expect(reports).toHaveLength(3);
+      if (process.env.ART_REFERENCE) {
+        const { writeReference } =
+          await import("../../../scripts/art-reference");
+        await writeReference(
+          canvas,
+          resolution,
+          mode === "painted" ? "painted" : "original",
+        );
+      }
+    } finally {
+      app.destroy(false, { children: true });
+      layers.destroyTextures();
+    }
+  },
+);

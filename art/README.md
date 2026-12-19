@@ -1,10 +1,12 @@
 # Northvale art study · 19 December 2026
 
-[Play connected terrain](http://127.0.0.1:5173/?art=forest), [inspect individual tiles](http://127.0.0.1:5173/?art=study) or [compare the baseline](http://127.0.0.1:5173/) with the same starting state. Opening a new session resets travel. The study uses the ordinary camera, movement, hidden information and React interface.
+[Play painted pixel art](http://127.0.0.1:5173/), [compare the original colours](http://127.0.0.1:5173/?art=forest), [inspect individual tiles](http://127.0.0.1:5173/?art=study) or [compare the placeholders](http://127.0.0.1:5173/?art=placeholder) with the same starting state. Opening a new session resets travel. The study uses the ordinary camera, movement, hidden information and React interface.
 
 ## Decision
 
-Keep PixiJS for the next art pass. See the [visual decisions](../docs/GAME_DESIGN.md#visual-direction) and [rendering architecture](../docs/ARCHITECTURE.md#optional-illustrated-map). The renderer already positions sprites on a square grid. The placeholder string patterns are a way to draw temporary textures. Replacing them with a PNG atlas requires no change to the simulation, camera math or input. The current trial uses a single 576 × 960 texture with 58 frames, about 2.11 MiB of decoded RGBA pixels before renderer overhead. Actual GPU memory use remains unmeasured.
+[Art direction and pixel budgets](../docs/ART_DIRECTION.md) · [Interactive comparison](http://127.0.0.1:5173/art/reference/). Rebuild the reference images with `pnpm art:reference` after packing the atlas.
+
+Keep PixiJS for the next art pass. See the [visual decisions](../docs/GAME_DESIGN.md#visual-direction) and [rendering architecture](../docs/ARCHITECTURE.md#optional-illustrated-map). The renderer already positions sprites on a square grid. The placeholder string patterns are a way to draw temporary textures. Replacing them with a PNG atlas requires no change to the simulation, camera math or input. The current trial uses a single 576 × 1056 texture with 63 frames, about 2.32 MiB of decoded RGBA pixels before renderer overhead. Actual GPU memory use remains unmeasured.
 
 ## Review at gameplay scale
 
@@ -18,13 +20,13 @@ The strongest remaining visual issue is repeated clusters of identical trees and
 
 The built-in OpenAI image generator produced [the original transparent sheet](source/northvale.png) from the [recorded prompt](source/prompt.txt). No third-party game images were supplied. Treat it as visual development material. The source spacing is uneven. The import script records the crop boxes explicitly.
 
-- Run `pnpm art:pack` on Node 24 or 26 to rebuild [the runtime PNG](../src/render/study/northvale.png). It packs the nine illustrations, seeded ground textures, fog, transparent terrain details, 16 whole-tile river masks and 20 channel frames for quarter selection. Only the runtime PNG ships in the app. The Node canvas dependency is for tooling and tests.
+- Run `pnpm art:pack` on Node 24 or 26 to rebuild [the original atlas](../src/render/study/northvale.png). It packs the nine illustrations, seeded ground textures, fog, transparent terrain details, 16 whole-tile river masks and 20 channel frames for quarter selection. The same command builds the [painted atlas](../src/render/study/northvale-painted.png) using the shared palette. Both ship in the build and each session loads at most one. The Node canvas dependency is for tooling and tests.
 - Run `pnpm art:proof` to generate local PNGs under `art/proofs/`. These use the real Pixi scene and Canvas renderer in Node. The overview fixture deliberately shows all sites for comparison. The fog and memory fixtures exercise different levels of player knowledge. The browser study keeps normal visibility.
 - For browser verification, run `pnpm smoke:docker` with a local Docker engine. Compare the study on actual displays before choosing final resolution, filtering and zoom steps. Offscreen tests do not measure browser frame time, device-specific sampling or GPU memory.
 
 ## Connected woodland experiment
 
-[Play the connected version](http://127.0.0.1:5173/?art=forest) or compare [the same test layout at normal scale](proofs/glades.png) and [double density](proofs/glades-2x.png) after running `pnpm art:proof`. The left half uses individual terrain sprites. The right half uses the canopy layer. The upper left ring in each half surrounds one meadow. Compare it with the broken ring and the diagonal gaps on the right. The fixture is separate from the playable valley.
+[Play the connected version](http://127.0.0.1:5173/) or compare [the same test layout at normal scale](proofs/glades.png) and [double density](proofs/glades-2x.png) after running `pnpm art:proof`. The left half uses individual terrain sprites. The right half uses the canopy layer. The upper left ring in each half surrounds one meadow. Compare it with the broken ring and the diagonal gaps on the right. The fixture is separate from the playable valley.
 
 The experiment reuses the original pine and oak artwork. Large groups cover woodland interiors. Smaller trees vary in size and position along the meadow boundary. Three forest quadrants soften a concave corner. Diagonal pairs leave an opening. An entirely enclosed meadow gets a warm patch of light and a shaded rim. The effects are cosmetic. Hover over an uneven edge and check that the cost and movement preview remain understandable.
 
@@ -47,3 +49,7 @@ Compare [the known sites](proofs/sites.png) with [the same ground without report
 ## Foreground trees
 
 Inspect [Ironfall at double density](proofs/ironfall.png). A foreground oak overlaps the lower left stones while the rails and roof stay clear. The connected study estimates trunk depth from each cluster's painted base. Adjust the foundation and entrance measurements in `landscape.ts` if the sprite proportions change.
+
+## Dithered fog
+
+Compare [first sight](proofs/forest-start.png) with [the return journey](proofs/forest-memory.png). The connected study uses a 4 × 4 ordered pattern with one logical pixel per dot. Two-pixel dots competed with tree and bank detail at normal zoom. Check fractional zoom for uneven spacing. The mine should remain recognizable after leaving sight and paths should stay legible into the unknown.

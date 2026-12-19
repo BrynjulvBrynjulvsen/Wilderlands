@@ -5,6 +5,12 @@ test("pick, preview and finish the same journey with and without playback", asyn
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   for (const playback of ["animate", "skip"]) {
+    if (playback === "skip") {
+      // Keep the walk active while Playwright checks the button on slow renderers.
+      const start = new Date("2026-01-01T12:00:00Z");
+      await page.clock.install({ time: start });
+      await page.clock.pauseAt(new Date(start.getTime() + 1000));
+    }
     await page.goto("/");
     const end = page.getByText("End Turn");
     await expect(end).toBeEnabled();
@@ -35,6 +41,7 @@ test("pick, preview and finish the same journey with and without playback", asyn
     if (playback === "skip") {
       await expect(end).toBeDisabled();
       await page.getByText("Skip walk").click();
+      await page.clock.resume();
     }
     await expect(page.locator(".points")).toHaveText("0 / 40");
     await expect(page.locator(".turn")).toHaveText("Turn 1");
@@ -88,7 +95,7 @@ test("find a landmark, inspect another and resume the original order", async ({
   await expect(page.locator(".report")).toContainText("iron veins");
 });
 
-for (const mode of ["study", "forest"]) {
+for (const mode of ["study", "forest", "painted"]) {
   test(`the ${mode} atlas loads and keeps ordinary discovery rules`, async ({
     page,
   }, info) => {
@@ -96,8 +103,12 @@ for (const mode of ["study", "forest"]) {
       (response) =>
         response.url().includes("northvale") && response.url().endsWith(".png"),
     );
-    await page.goto("/?art=" + mode);
-    expect((await atlas).ok()).toBe(true);
+    await page.goto(mode === "painted" ? "/" : "/?art=" + mode);
+    const response = await atlas;
+    expect(response.ok()).toBe(true);
+    expect(response.url().includes("northvale-painted")).toBe(
+      mode === "painted",
+    );
     await expect(page.getByRole("button", { name: "End Turn" })).toBeEnabled();
     await expect(page.locator(".discoveries")).toHaveCount(0);
     await page.mouse.click(548, 422, { button: "right" });

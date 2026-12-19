@@ -49,7 +49,7 @@ function channelFrame(at: number, shape: number) {
   return "channel" + (shape + variant * shoreCount);
 }
 
-export type ArtMode = "study" | "forest";
+export type ArtMode = "study" | "forest" | "painted";
 
 function terrainFrame(view: View, at: number, mode: ArtMode) {
   // Use the high bits to avoid repeating the same grass in a checkerboard.
@@ -58,13 +58,13 @@ function terrainFrame(view: View, at: number, mode: ArtMode) {
     case null:
       return "fog";
     case "River":
-      return mode === "forest"
+      return mode !== "study"
         ? "grass" + variant
         : "river" + shoreline(view, at);
     case "Peak":
-      return mode === "forest" ? "grass" + variant : "peak";
+      return mode !== "study" ? "grass" + variant : "peak";
     case "Ridge":
-      return mode === "forest" ? "grass" + variant : "ridge";
+      return mode !== "study" ? "grass" + variant : "ridge";
     case "Forest":
       if (mode === "study") return variant < 2 ? "pine" : "oak";
       return "grass" + variant;
@@ -83,7 +83,10 @@ export function createAtlas(image: HTMLImageElement, mode: ArtMode = "study") {
   frames.forEach((name, index) => {
     const left = (index % columns) * tilePixels;
     const top = Math.floor(index / columns) * tilePixels;
-    if (name.startsWith("channel")) {
+    if (
+      name.startsWith("channel") ||
+      (name.startsWith("veil-") && name !== "veil-solid")
+    ) {
       const half = tilePixels / 2;
       quarters.forEach(({ dx, dy }, index) => {
         const frame = new Rectangle(
@@ -109,7 +112,7 @@ export function createAtlas(image: HTMLImageElement, mode: ArtMode = "study") {
     return frame;
   }
   return {
-    mode,
+    connected: mode !== "study",
     bankTexture: (at: number, shape: number, index: number) =>
       texture(channelFrame(at, shape) + "-" + index),
     texture,
@@ -125,7 +128,10 @@ export type StudyAtlas = ReturnType<typeof createAtlas>;
 
 export async function loadStudyAtlas(mode: ArtMode) {
   const image = new Image();
-  image.src = new URL("./northvale.png", import.meta.url).href;
+  const painted = mode === "painted";
+  image.src = painted
+    ? new URL("./northvale-painted.png", import.meta.url).href
+    : new URL("./northvale.png", import.meta.url).href;
   await image.decode();
   return createAtlas(image, mode);
 }

@@ -1,0 +1,60 @@
+# Wilderlands art direction
+
+**Overworld working standard · 19 December 2026**
+
+[Open the interactive reference sheet](http://127.0.0.1:5173/art/reference/) with `pnpm dev`. The centre panel, **Painted pixel art**, is the current [playable map](http://127.0.0.1:5173/) treatment. Compare [the original connected map](http://127.0.0.1:5173/?art=forest). This guide covers the overworld. Portraits, interface illustrations and future battles need their own scale studies.
+
+## What the eye should find
+
+Take the quick terrain recognition of *Master of Magic* and the inviting, richly modelled places of *Heroes of Might and Magic III* as reference points. Draw original silhouettes and architecture for Wilderlands. At a glance a player should find Elin, read the way through the pass and pick a destination. On closer inspection the timber supports at Ironfall, the eye glow at Thornmaw and the brass rings at Vesper should reward curiosity.
+
+Use a steep overhead view with north up. Show enough of the south face to read a door or cave mouth. Light falls from upper left. Keep a tight contact shadow at the feet and bias cast shadows down and right. Give terrain broad areas of related colour. Save strong value changes and small bright accents for entrances, units and points of interest. A red cloak should read before individual leaves.
+
+## Pixel budget
+
+One square of ground occupies **96 × 96 native art pixels** and **48 × 48 logical map pixels**. At 100% zoom that is 48 CSS pixels across. At display density 1 the renderer samples 48 physical pixels, at density 2 it samples 96. A 2 × 2 native mark aligned to the logical grid gives a reliable single logical pixel. Use that scale or larger for essential features. Spend single native pixels on secondary highlights that can disappear at normal zoom.
+
+The limits below describe the painted subject at its intended size, excluding the transparent margin and ground shadow. Smaller subjects retain their own proportions. Pack small subjects with transparent padding in the current square frame. Keep anchors and lighting stable between variants and animation frames.
+
+| Subject | Native envelope | Logical envelope | What must survive at 100% |
+| --- | ---: | ---: | --- |
+| Ground or mountain | 96 × 96 | 48 × 48 | Traversable ridge versus blocked snowcap |
+| Travelling hero | 80 × 88 | 40 × 44 | Cloak, facing and weapon silhouette |
+| Fortress or ordinary site | 88 × 88 | 44 × 44 | Roof or arch and a distinct approach |
+| Main forest cluster | 80 × 80 | 40 × 40 | Joined mass with a lit upper edge |
+| Small cluster | 48 × 48 | 24 × 24 | Recognizable canopy at a boundary |
+| Single tree | 24 × 32 | 12 × 16 | Crown and contact with ground |
+| Ground accent | 16 × 16 | 8 × 8 | Quiet patch, stone or tuft |
+| Fine fog dot | 2 × 2 | 1 × 1 | One map-aligned step of the dither |
+
+A future tall landmark may use **96 × 128** native pixels with its base anchored to one tile and the extra height extending north. This requires a taller frame, overlap tests and an explicit anchor. The current loader only accepts square frames.
+
+**Current exceptions.** The importer scales larger illustrations into 96-pixel frames. Elin fits a 76 × 84 box and the longest side of each building is 86. Terrain detail sprites still change size at runtime, including small crowns by doorways. For final sprites, draw distinct size variants at their intended density. Vary placement and species before stretching a cluster. Global camera zoom still applies to every layer. A shared frame size alone cannot ensure consistent brushwork.
+
+## Colour and edges
+
+Start from these material ramps in the [reference generator](../scripts/palette.ts). Move from shadow to local colour to light. Intermediate colours are useful on curved metal, cloth folds and warm stone. Keep them grouped into readable planes. Reserve high contrast outlines for overlaps that would otherwise disappear.
+
+| Material | Shadow | Body | Light |
+| --- | --- | --- | --- |
+| Woodland and grass | `#203E35` | `#799649` | `#C7CE57` |
+| River and shallows | `#19354D` | `#235B80` | `#80BFAC` |
+| Timber and brass | `#503236` | `#965837` | `#E1A755` |
+| Elin's cloak | `#461930` | `#AB2A25` | `#FB7850` |
+| Roof and snow | `#242451` | `#5366A7` | `#F5FAFC` |
+
+- Break repeated contours across tile edges. Join crowns and foothills over shared ground. Keep a one-tile glade open, a pass legible and the dry bank continuous with its neighboring soil.
+- Keep the 4 × 4 ordered fog pattern anchored to logical map pixels. Dither into the known side. Preserve solid unexplored ground and a lighter veil over remembered terrain.
+- Draw a site as a feature on existing ground. Supply a ground anchor and an entrance clearance with each new design. The current depth estimate places the foundation 40 logical pixels below the tile top and reserves seven pixels on either side of centre. A foreground crown can cover the lower masonry while leaving the door open.
+- Keep the hero above the scene and the route identifiable on both bright grass and dark forest. Check geometry as well as colour when introducing ward or encounter overlays.
+
+## How to review an asset
+
+1. Record provenance, source crop, native bounds and ground anchor. Keep full-size source material separate from the packed atlas. Rebuild with `pnpm art:pack` and review the change in the connected scene.
+2. Run `pnpm art:reference` to regenerate the [comparison images](../art/reference/). Compare at desktop width of at least 1088 CSS pixels and browser zoom 100%. Start at playing size. Use the linked magnifier to inspect Elin's bow, Ironfall's rails and the Vesper dome. On a standard display use the magnifier to inspect double-density detail.
+3. Run `pnpm art:proof` and check [the visual fixtures](../art/README.md). Review 100%, 125% and 200% in the game. Walk east, hover Ironfall, then return west. Check route visibility, the remembered mine and the fog edge. Fractional zoom can make thin marks uneven.
+4. Check the [scene ordering and knowledge rules](ARCHITECTURE.md#optional-illustrated-map). Run type checking, tests, the build and Docker smoke suite when changing the renderer.
+
+### What the comparison establishes
+
+The sheet uses the same small test valley and original artwork in all columns. The left column is the connected renderer. The middle renders the painted atlas. At pack time each texture colour moves 65% toward its closest match in a shared 41-colour palette. This retains intermediate shades and lets Pixi composite translucent edges naturally. The initial study applied the same mix after compositing, so shadows and overlaps can differ slightly. The right snaps fully to that palette at 48 samples per tile, even on a double-density display. The middle keeps fine edges while grouping nearby shades. The strict treatment can lose small highlights or produce speckles on detailed foliage. Redrawing clusters at native scale may improve either result. The blend amount remains provisional.

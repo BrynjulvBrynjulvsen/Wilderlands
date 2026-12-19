@@ -24,7 +24,7 @@ In roughly twenty turns, can a player discover a place, return home with a reaso
 
 ### Art study after discovery · 19 December 2026
 
-Completed the [Northvale comparison](../art/README.md) with the same scenario and controls. Keep PixiJS and use connected terrain as the [visual reference](GAME_DESIGN.md#visual-direction). The illustrated modes remain opt-in. The next gameplay step is still **2 · First expedition**. When adding the encounter preview, check that the lair, approach route and hero remain distinguishable in the woods at normal zoom. Animation and additional art variations can wait.
+Completed the [Northvale comparison](../art/README.md) with the same scenario and controls. Keep PixiJS and use connected terrain as the [visual reference](GAME_DESIGN.md#visual-direction). Painted pixel art is the current default. The earlier treatments remain available for comparison. The next gameplay step is still **2 · First expedition**. When adding the encounter preview, check that the lair, approach route and hero remain distinguishable in the woods at normal zoom. Animation and additional art variations can wait.
 
 ## Beyond the valley
 

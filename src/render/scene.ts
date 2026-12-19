@@ -5,6 +5,7 @@ import { tilePixels } from "./camera";
 import { ground, landmarkMarker, marker } from "./markers";
 import { bankShape, quarters, type StudyAtlas } from "./study/atlas";
 import { planForest } from "./study/forest";
+import { visibilityAt, visibility, veilShape } from "./study/fog";
 import {
   planHighlands,
   planGroundPatches,
@@ -87,6 +88,7 @@ export function createSceneLayers(
   const soil = world.addChild(new Container<Sprite>());
   const banks = world.addChild(new Container<Sprite>());
   const relief = world.addChild(new Container<Sprite>());
+  const fog = world.addChild(new Container<Sprite>());
   const fortress = world.addChild(
     atlas?.sprite("fortress") ?? marker("fortress"),
   );
@@ -129,7 +131,6 @@ export function createSceneLayers(
         patch.centerX - tilePixels / 2,
         patch.centerY - tilePixels / 2,
       );
-      sprite.tint = patch.remembered ? 0x849499 : 0xffffff;
     });
     for (let index = patches.length; index < soil.children.length; index++)
       soil.children[index].visible = false;
@@ -146,7 +147,6 @@ export function createSceneLayers(
         used++;
         sprite.visible = true;
         sprite.texture = atlas.bankTexture(at, shape, index);
-        sprite.tint = cells[at].tint;
         sprite.position.set(
           x(at) * tilePixels + (quarter.dx > 0 ? tilePixels / 2 : 0),
           y(at) * tilePixels + (quarter.dy > 0 ? tilePixels / 2 : 0),
@@ -190,10 +190,57 @@ export function createSceneLayers(
       );
       sprite.scale.set(detail.diameter / tilePixels);
       if (detail.mirrored) sprite.scale.x *= -1;
-      sprite.tint = detail.remembered ? 0x849499 : 0xffffff;
+      sprite.tint =
+        layer === foregroundTrees && detail.remembered ? 0x849499 : 0xffffff;
     });
     for (let index = details.length; index < layer.children.length; index++)
       layer.children[index].visible = false;
+  }
+
+  function updateFog(view: View, atlas: StudyAtlas) {
+    let used = 0;
+    function place(texture: Texture, left: number, top: number, alpha: number) {
+      const sprite = fog.children[used] ?? fog.addChild(new Sprite());
+      used++;
+      sprite.visible = true;
+      sprite.texture = texture;
+      sprite.position.set(left, top);
+      sprite.alpha = alpha;
+    }
+    const memoryOpacity = 0.45;
+    view.terrain.forEach((ground, at) => {
+      if (ground === null) return; // Already opaque in the base layer.
+      const left = x(at) * tilePixels;
+      const top = y(at) * tilePixels;
+      const remembered = visibilityAt(view, at) === visibility.remembered;
+      if (remembered)
+        place(atlas.texture("veil-solid"), left, top, memoryOpacity);
+      quarters.forEach((quarter, index) => {
+        const edgeX = left + (quarter.dx > 0 ? tilePixels / 2 : 0);
+        const edgeY = top + (quarter.dy > 0 ? tilePixels / 2 : 0);
+        const unknown = veilShape(view, at, quarter, visibility.unknown);
+        if (!remembered) {
+          const memory = veilShape(view, at, quarter, visibility.remembered);
+          // Identical opaque dots would hide the entire memory pass.
+          if (memory && memory !== unknown)
+            place(
+              atlas.texture("veil-" + memory + "-" + index),
+              edgeX,
+              edgeY,
+              memoryOpacity,
+            );
+        }
+        if (unknown)
+          place(
+            atlas.texture("veil-" + unknown + "-" + index),
+            edgeX,
+            edgeY,
+            1,
+          );
+      });
+    });
+    for (let index = used; index < fog.children.length; index++)
+      fog.children[index].visible = false;
   }
 
   function updateTerrain(view: View) {
@@ -203,12 +250,13 @@ export function createSceneLayers(
         atlas?.terrain(view, tileId) ?? terrainTexture(terrain, tileId);
       positionOnTile(sprite, tileId);
       const remembered = terrain !== null && !view.visible.has(tileId);
-      sprite.tint = remembered ? 0x849499 : 0xffffff;
+      sprite.tint = remembered && !atlas?.connected ? 0x849499 : 0xffffff;
     });
-    if (atlas?.mode === "forest") {
+    if (atlas?.connected) {
       updateSoil(view, atlas);
       updateBanks(view, atlas);
       updateRelief(view, atlas);
+      updateFog(view, atlas);
     }
     positionOnTile(fortress, view.fortress);
   }

@@ -66,8 +66,9 @@ Aim for original, richly coloured fantasy pixel art with the overhead readabilit
 | Grass showed through where woodland met mountains or water. | Carry trees into foothills and forest litter or stone down to the waterline. Keep real meadow openings, crossings and the distinction between passable ridges and blocked snowcaps. |
 | Discovering a site seemed to clear the forest. | Treat each site as a feature on its existing ground. Preserve terrain costs and let its entrance meet the ground with a small patch of rubble or worn earth. |
 | Trees rooted in front of Ironfall disappeared behind its facade. | Let nearby crowns overlap the lower stones. Keep the roof, doorway, tracks and hero readable. Dim remembered sites without making walls translucent. |
+| Straight fog edges exposed the grid even along curved terrain. | Round the corners and dither the known side of the boundary. Leave unexplored land opaque. Use a lighter transition into remembered terrain so players can still plan a return journey. |
 
-Use [the connected study](../art/README.md) as the visual reference. The artwork, zoom steps and tree density remain provisional. Check busy terrain at normal zoom before adding more variants or ambient animation. Future ward boundaries should be distinguishable from routes by shape as well as colour.
+Use painted pixel art for the overworld. The shared palette gives it a retro character while preserving fine detail in buildings and equipment. Use [the connected study](../art/README.md) for terrain composition and [the art direction guide](ART_DIRECTION.md) for pixel budgets, materials and lighting. The artwork, zoom steps and tree density remain provisional. Check busy terrain at normal zoom before adding more variants or ambient animation. Future ward boundaries should be distinguishable from routes by shape as well as colour.
 
 ### Working with coding agents
 

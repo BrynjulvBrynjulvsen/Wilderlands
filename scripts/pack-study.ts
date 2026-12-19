@@ -1,11 +1,13 @@
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { writeFile } from "node:fs/promises";
+import { harmonize, paintedStrength } from "./palette.ts";
 import {
   frames,
   columns,
   bank,
   shore,
   shoreCount,
+  type VeilShape,
 } from "../src/render/study/frames.ts";
 
 // The generated sheet has unequal margins. Keep source measurements outside the game.
@@ -197,7 +199,46 @@ function paintLandmark(name: "fortress" | "mine" | "lair" | "observatory") {
   placeIllustration(name, 86);
 }
 
+// Order the threshold pixels in a 4×4 Bayer matrix at logical pixel scale.
+// The 48-pixel grid keeps its phase continuous between tiles and quarters.
+const thresholds = [
+  [0, 8, 2, 10],
+  [12, 4, 14, 6],
+  [3, 11, 1, 9],
+  [15, 7, 13, 5],
+];
+
+function veilDistance(shape: VeilShape, x: number, y: number) {
+  switch (shape) {
+    case "vertical":
+      return x;
+    case "horizontal":
+      return y;
+    case "diagonal":
+      return Math.hypot(x, y);
+    case "corner":
+      return 24 - Math.hypot(24 - x, 24 - y);
+    case "solid":
+      return 0;
+  }
+}
+
+function paintVeil(shape: VeilShape) {
+  brush.fillStyle = "#1a2932";
+  for (let row = 0; row < 48; row++) {
+    for (let column = 0; column < 48; column++) {
+      const x = Math.min(column, 47 - column);
+      const y = Math.min(row, 47 - row);
+      const distance = veilDistance(shape, x, y);
+      const coverage = (19 - distance) / 18;
+      if (coverage * 16 > thresholds[row % 4][column % 4] + 0.5)
+        brush.fillRect(column * 2, row * 2, 2, 2);
+    }
+  }
+}
+
 function paintFrame(name: string) {
+  if (name.startsWith("veil-")) return paintVeil(name.slice(5) as VeilShape);
   if (
     name === "fortress" ||
     name === "mine" ||
@@ -290,3 +331,9 @@ frames.forEach((name, index) => {
   brush.restore();
 });
 await writeFile("src/render/study/northvale.png", atlas.toBuffer("image/png"));
+// Bake once so camera movement and playback never run a colour filter.
+const painted = harmonize(atlas, paintedStrength);
+await writeFile(
+  "src/render/study/northvale-painted.png",
+  painted.toBuffer("image/png"),
+);

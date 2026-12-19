@@ -40,4 +40,6 @@ See the [implementation sequence](docs/IMPLEMENTATION_PLAN.md) for the current m
 
 ## Illustrated map experiment
 
-Run `pnpm dev` and open [connected terrain](http://127.0.0.1:5173/?art=forest). Compare [individual illustrated tiles](http://127.0.0.1:5173/?art=study) or [the default placeholders](http://127.0.0.1:5173/). Each page starts a fresh game. See the [visual decisions](docs/GAME_DESIGN.md#visual-direction), [rendering architecture](docs/ARCHITECTURE.md#optional-illustrated-map) and [art study](art/README.md) for the source sheet and repeatable comparisons.
+See the [overworld art direction](docs/ART_DIRECTION.md) and [interactive reference sheet](http://127.0.0.1:5173/art/reference/) for sprite budgets and palette comparisons.
+
+Run `pnpm dev` and open [painted pixel art](http://127.0.0.1:5173/). Compare [original connected terrain](http://127.0.0.1:5173/?art=forest), [individual illustrated tiles](http://127.0.0.1:5173/?art=study) or [the placeholders](http://127.0.0.1:5173/?art=placeholder). Each page starts a fresh game. See the [visual decisions](docs/GAME_DESIGN.md#visual-direction), [rendering architecture](docs/ARCHITECTURE.md#optional-illustrated-map) and [art study](art/README.md) for the source sheet and repeatable comparisons.

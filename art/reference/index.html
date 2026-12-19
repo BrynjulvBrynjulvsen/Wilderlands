@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Northvale · Wilderlands art direction</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #f2e8cf;
+      background: #101e22;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+    }
+    main {
+      width: min(100% - 32px, 1056px);
+      margin: 40px auto;
+    }
+    header,
+    nav,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    small,
+    b {
+      color: #e5bb72;
+      font: 600 11px/1.5 system-ui;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+    }
+    h1,
+    h2 {
+      font:
+        normal 42px/1.15 Georgia,
+        serif;
+      margin: 5px 0;
+    }
+    h2 {
+      font-size: 25px;
+      margin: 0 0 10px;
+    }
+    p,
+    footer {
+      color: #becac0;
+      margin: 10px 0 0;
+      font-size: 14px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(3, 336px);
+      gap: 24px;
+    }
+    section {
+      margin: 26px 0;
+    }
+    article {
+      border-top: 1px solid #54605c;
+      padding-top: 14px;
+    }
+    article:nth-child(2) {
+      border-color: #ecc376;
+    }
+    article:nth-child(2) h2 {
+      color: #f4cc86;
+    }
+    img,
+    .detail {
+      display: block;
+      image-rendering: pixelated;
+      width: 336px;
+    }
+    img {
+      height: 288px;
+      cursor: crosshair;
+    }
+    .detail {
+      height: 168px;
+      background-size: 1344px 1152px;
+      background-repeat: no-repeat;
+    }
+    nav,
+    footer {
+      border-top: 1px solid #415155;
+      padding-top: 16px;
+    }
+    div[role="group"] {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    button,
+    a {
+      font: inherit;
+      color: #e4e8da;
+    }
+    button {
+      border: 1px solid #53645e;
+      padding: 6px 12px;
+      background: transparent;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button:hover {
+      border-color: #e5bb72;
+    }
+    button[aria-pressed="true"] {
+      background: #e5bb72;
+      color: #142124;
+      border-color: #e5bb72;
+    }
+    footer {
+      font-size: 13px;
+    }
+    @media (max-width: 1088px) {
+      .row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      img,
+      .detail {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 7/6;
+      }
+      .detail {
+        aspect-ratio: 2/1;
+        background-size: 400% auto;
+      }
+      h2 {
+        font-size: 20px;
+      }
+    }
+    @media (max-width: 720px) {
+      .row {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+      }
+      article,
+      .detail {
+        flex: 0 0 min(336px, 100%);
+        scroll-snap-align: start;
+      }
+      h1 {
+        font-size: 32px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <small>Wilderlands &nbsp; / &nbsp; Overworld study</small>
+        <h1>Northvale in three palettes</h1>
+      </div>
+      <div role="group" aria-label="Map sampling">
+        <button data-density="1">Standard</button
+        ><button data-density="2">Double density</button>
+      </div>
+    </header>
+    <p>
+      One test valley at 48 CSS pixels per tile on desktop. Select a detail
+      below or click any map to inspect all three.
+    </p>
+    <section class="row" aria-label="Map at playing size">
+      <article>
+        <h2>Original study</h2>
+        <img
+          width="336"
+          height="288"
+          alt="Northvale in the original illustrated style"
+          src="current-1.png"
+        />
+        <p>
+          Full colour. Look at the soft shading in the canopy and the flecks of
+          light on grass.
+        </p>
+      </article>
+      <article>
+        <h2>Painted pixel art</h2>
+        <img
+          width="336"
+          height="288"
+          alt="Northvale in the painted palette"
+          src="balanced-1.png"
+        />
+        <p>
+          Shared colours with intermediate tones. Follow the red cloak, then the
+          path into the mine.
+        </p>
+      </article>
+      <article>
+        <h2>Strict pixel art</h2>
+        <img
+          width="336"
+          height="288"
+          alt="Northvale in 41 colours at 48 pixels per tile"
+          src="strict.png"
+        />
+        <p>
+          41 colours at 48 pixels per tile. Check the roof trim and the outlines
+          of the snowcaps.
+        </p>
+      </article>
+    </section>
+    <nav aria-label="Magnify a feature">
+      <b>4× detail</b>
+      <div role="group" aria-label="Detail location">
+        <button data-point="4,3">Elin</button>
+        <button data-point="6,3">Ironfall</button>
+        <button data-point="3,1">Vesper</button>
+        <button data-point="2,4">Highkeep</button>
+        <button data-point="6,5">Thornmaw</button>
+        <button data-point="5.9,1.1">Peaks</button>
+        <button data-point="1,1">Fog &amp; river</button>
+      </div>
+    </nav>
+    <section class="row" aria-label="Enlarged details in the same order">
+      <div class="detail"></div>
+      <div class="detail"></div>
+      <div class="detail"></div>
+    </section>
+    <footer>
+      <span
+        >The centre panel uses the playable map’s painted atlas.</span
+      ><a href="/">Explore the painted map →</a>
+    </footer>
+  </main>
+  <script type="module">
+    const maps = [...document.querySelectorAll("img")];
+    const details = [...document.querySelectorAll(".detail")];
+    const densityButtons = document.querySelectorAll("[data-density]");
+    const pointButtons = document.querySelectorAll("[data-point]");
+    function selectDensity(density) {
+      const sources = [
+        "current-" + density + ".png",
+        "balanced-" + density + ".png",
+        "strict.png",
+      ];
+      maps.forEach((image, index) => {
+        image.src = sources[index];
+        details[index].style.backgroundImage = "url(" + sources[index] + ")";
+      });
+      for (const button of densityButtons)
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.density === density),
+        );
+    }
+    function inspect(column, row, button) {
+      // Crop the 7 by 6 tile scene at 4x, keeping the window inside the image.
+      const x = Math.min(1, Math.max(0, (column - 0.875) / (7 - 1.75)));
+      const y = Math.min(1, Math.max(0, (row - 0.4375) / (6 - 0.875)));
+      for (const detail of details)
+        detail.style.backgroundPosition = x * 100 + "% " + y * 100 + "%";
+      for (const point of pointButtons)
+        point.setAttribute("aria-pressed", String(point === button));
+    }
+    for (const button of densityButtons)
+      button.onclick = () => selectDensity(button.dataset.density);
+    for (const button of pointButtons)
+      button.onclick = () => {
+        const [column, row] = button.dataset.point.split(",").map(Number);
+        inspect(column, row, button);
+      };
+    for (const image of maps)
+      image.onclick = (event) =>
+        inspect(
+          (event.offsetX * 7) / image.width,
+          (event.offsetY * 6) / image.height,
+        );
+    selectDensity(devicePixelRatio >= 1.5 ? "2" : "1");
+    pointButtons[0].click();
+  </script>
+</html>

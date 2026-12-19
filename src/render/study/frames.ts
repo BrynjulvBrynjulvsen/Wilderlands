@@ -1,3 +1,11 @@
+export const veilShapes = [
+  "vertical",
+  "horizontal",
+  "corner",
+  "diagonal",
+  "solid",
+] as const;
+export type VeilShape = (typeof veilShapes)[number];
 export const shore = { open: 0, vertical: 1, horizontal: 2, bend: 3, cove: 4 };
 export const shoreCount = Object.keys(shore).length;
 // Packing order shared by the offline importer and the renderer.
@@ -26,6 +34,7 @@ export const frames = [
   "scree",
   "woodedSlope",
   ...Array.from({ length: 4 * shoreCount }, (_, index) => "channel" + index),
+  ...veilShapes.map((shape) => "veil-" + shape),
 ] as const;
 export const columns = 6;
 export const bank = { north: 1, east: 2, south: 4, west: 8 };
