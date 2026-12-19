@@ -15,6 +15,24 @@ Start with one project and ordinary directories. Keep the core importable in Nod
 - A modifier affects a calculation before resolution. A reaction follows a fact. A delayed action has a due turn. Keep these distinct and implement concrete mechanics before designing any content language.
 
 
+### World creation and procedural generation
+
+Keep Northvale as a handcrafted scenario and a repeatable regression fixture, including after generated maps become playable. The boundary today is `createSession(initial = valley())`. A session accepts an initialized `Game`. Movement, discovery and rendering should behave identically for equivalent worlds regardless of how they were built.
+
+**While Northvale is the only map**
+
+- Keep placement decisions in scenario construction. A mine rule should work for two mines in different locations. Use the site kind for shared rules and the stable instance ID for a particular mine's history. Reserve Northvale coordinates and names for scenario content and scenario-specific tests.
+- Use map-local tile IDs and shared coordinate helpers. The current 32 × 32 grid is a prototype constraint. Avoid spreading that assumption into new rules. Generation can start on the existing grid.
+- Keep terrain, sites and player knowledge separate. Apply the usual visibility rules to the starting position. Previews and renderers receive only the player's view.
+
+**When adding a second world source**
+
+1. Extract shared initialization from `valley()`. Both the handcrafted builder and a seeded generator should supply terrain, named sites with stable IDs and starting positions. Initialize turn state, movement and first observations once in the shared code. Introduce map dimensions into the world and coordinate helpers when sizes actually vary.
+2. Make generation reproducible from a seed, generator version and settings. Keep generation randomness independent of gameplay and cosmetics. Save the realized world and its history so a generator update cannot change an existing campaign.
+3. Test repeatability and playability across fixed seeds. Check valid starts, unique site IDs, legal placement and required routes using the game's movement rules. Distinguish sites that must be reachable immediately from those intentionally gated by later abilities. Keep a failing seed as a regression case.
+
+Playtest whether the terrain creates meaningful choices. In Northvale the ridge and guarded pass offer different approaches. A generated valley can pose the same decision with different geography.
+
 ### Walking map decisions
 
 - The fixed scenario and rules live in `src/core`. Tile IDs are zero-based row-major integers. UI coordinates start at (1, 1). The session commits a resolved state before notifying the caller. Reentrant requests wait in FIFO order.
@@ -22,3 +40,9 @@ Start with one project and ordinary directories. Keep the core importable in Nod
 - Only explored terrain reaches the UI. Sight is a radius of seven for Elin and four for Highkeep, without occlusion. Static terrain stays known. The session keeps the destination and replans from current knowledge. A newly unreachable goal is cleared. Refreshing the page resets play.
 - React owns selection, pending input and the displayed snapshot. Ordered walk facts drive playback. Input is locked during movement except for skipping. Tab hiding and reduced motion finish playback immediately. The renderer draws on changes and during walking, with shared nearest-neighbor terrain textures per variant. Camera and picking use CSS pixels, with device resolution applied at the canvas. The renderer owns texture and listener cleanup.
 - React binds Enter to the existing End Turn button. Its disabled state gates keyboard and mouse input together. DOM shortcut tests use jsdom. Playwright covers native key activation in the full game.
+
+### Discovery and inspection
+
+The scenario owns landmark IDs and positions independently of terrain. After initialization, each successful step and each turn change, reveal terrain and observe visible landmarks in scenario order. Discovery owns the reports, ordered by first sighting. A walk or turn fact precedes any new discovery and first investigation facts. Reports persist in session state. A future save will need the original visit and last observation because neither can be reconstructed from the current world alone.
+
+The player snapshot excludes world site definitions. A sighting copies the observable condition. Only the first visit adds a finding. Out-of-sight reports retain the earlier observation until sight returns. Route search has no site costs. Pixi draws markers from reports and React keeps the inspected tile separate from the simulation destination. Hover temporarily overrides inspection. Playback and skipping publish the same completed observations.

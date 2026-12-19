@@ -1,3 +1,5 @@
+import { observeSites, type Site, type SiteReport } from "./discovery";
+
 export const size = 32,
   budget = 40;
 export const x = (tileId: number) => tileId % size,
@@ -7,6 +9,8 @@ export const valid = (tileId: number) =>
   Number.isInteger(tileId) && tileId >= 0 && tileId < size * size;
 export type Terrain = "Meadow" | "Forest" | "Ridge" | "River" | "Peak";
 export interface Game {
+  sites: readonly Site[];
+  reports: readonly SiteReport[];
   terrain: readonly Terrain[];
   explored: ReadonlySet<number>;
   fortress: number;
@@ -16,7 +20,7 @@ export interface Game {
   points: number;
   destination: number | null;
 }
-export type View = Omit<Game, "terrain" | "explored"> & {
+export type View = Omit<Game, "terrain" | "explored" | "sites"> & {
   terrain: readonly (Terrain | null)[];
   visible: ReadonlySet<number>;
 };
@@ -39,13 +43,24 @@ function sight(hero: number, fortress: number) {
   return seen;
 }
 
-export function reveal(game: Game): Game {
+export function reveal(game: Game) {
+  const visible = sight(game.hero, game.fortress);
+  const { reports, facts } = observeSites({ ...game, visible });
   return {
-    ...game,
-    explored: new Set([...game.explored, ...sight(game.hero, game.fortress)]),
+    state: {
+      ...game,
+      reports,
+      explored: new Set([...game.explored, ...visible]),
+    },
+    facts,
   };
 }
-export function snapshot({ terrain, explored, ...rest }: Game): View {
+export function snapshot({
+  terrain,
+  explored,
+  sites: _sites,
+  ...rest
+}: Game): View {
   return {
     ...rest,
     terrain: terrain.map((ground, tileId) =>
@@ -108,6 +123,36 @@ function raiseRidge(terrain: Terrain[]) {
   }
 }
 
+const landmarks: readonly Site[] = [
+  {
+    id: "ironfall",
+    at: tile(21, 16),
+    kind: "mine",
+    name: "Ironfall Mine",
+    condition: "Abandoned",
+    finding:
+      "Rich iron veins run under the ridge. Highkeep’s wards must reach the mine before miners can work here.",
+  },
+  {
+    id: "thornmaw",
+    at: tile(19, 20),
+    kind: "lair",
+    name: "Thornmaw Lair",
+    condition: "Occupied",
+    finding:
+      "Wolf tracks lead to a cache of stolen goods. The pack guards the cache at the southern pass.",
+  },
+  {
+    id: "vesper",
+    at: tile(24, 10),
+    kind: "observatory",
+    name: "Vesper Observatory",
+    condition: "Sealed",
+    finding:
+      "Elin copied the inscription from the bronze doors. The doors will open only to someone who can read the star seals.",
+  },
+];
+
 export function valley(): Game {
   const terrain = Array<Terrain>(size * size).fill("Meadow");
   // River and ridge replace forest where the features overlap.
@@ -115,6 +160,8 @@ export function valley(): Game {
   carveRiver(terrain);
   raiseRidge(terrain);
   return reveal({
+    sites: landmarks,
+    reports: [],
     terrain,
     explored: new Set(),
     fortress: tile(10, 16),
@@ -123,5 +170,5 @@ export function valley(): Game {
     turn: 1,
     points: budget,
     destination: null,
-  });
+  }).state;
 }

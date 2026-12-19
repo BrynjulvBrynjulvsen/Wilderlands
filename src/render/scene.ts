@@ -2,13 +2,14 @@ import { Application, Container, Graphics, Sprite, Texture } from "pixi.js";
 import { x, y, type View, type Terrain } from "../core/valley";
 import type { Route } from "../core/movement";
 import { tilePixels } from "./camera";
-import { ground, marker } from "./markers";
+import { ground, landmarkMarker, marker } from "./markers";
 
 export interface Scene {
   view: View;
   route: Route | null;
   hover: number | null;
   selected: boolean;
+  inspected?: number | null;
 }
 
 function positionOnTile(sprite: Container, tileId: number) {
@@ -38,7 +39,10 @@ function tileCenter(coordinate: number) {
   return coordinate * tilePixels + tilePixels / 2;
 }
 
-function drawOverlay(path: Graphics, { view, selected, route, hover }: Scene) {
+function drawOverlay(
+  path: Graphics,
+  { view, selected, route, hover, inspected }: Scene,
+) {
   path.clear();
   if (selected)
     path
@@ -52,9 +56,15 @@ function drawOverlay(path: Graphics, { view, selected, route, hover }: Scene) {
       .stroke({ color: 0xffdc82, width: 3 });
 
   if (route) drawRoute(path, view, route);
-  if (hover !== null)
+  const highlight = hover ?? inspected;
+  if (highlight != null)
     path
-      .rect(x(hover) * tilePixels + 2, y(hover) * tilePixels + 2, 44, 44)
+      .rect(
+        x(highlight) * tilePixels + 2,
+        y(highlight) * tilePixels + 2,
+        44,
+        44,
+      )
       .stroke({ color: 0xffffff, width: 2 });
 }
 
@@ -63,6 +73,8 @@ export function createSceneLayers(app: Application, initial: Scene) {
   const textures = new Map<string, Texture>();
   const cells = initial.view.terrain.map(() => world.addChild(new Sprite()));
   const fortress = world.addChild(marker("fortress"));
+  const landmarks = world.addChild(new Container());
+  const siteMarkers = new Map<string, Graphics>();
   const path = world.addChild(new Graphics());
   const hero = world.addChild(marker("hero"));
 
@@ -97,9 +109,25 @@ export function createSceneLayers(app: Application, initial: Scene) {
     positionOnTile(fortress, view.fortress);
   }
 
+  function updateLandmarks(view: View) {
+    for (const report of view.reports) {
+      let graphic = siteMarkers.get(report.id);
+      if (!graphic) {
+        graphic = landmarks.addChild(landmarkMarker(report.kind));
+        positionOnTile(graphic, report.at);
+        siteMarkers.set(report.id, graphic);
+      }
+      graphic.alpha = view.visible.has(report.at) ? 1 : 0.6;
+      graphic.visible = view.hero !== report.at;
+    }
+  }
+
   let lastView: View | undefined;
   function update(scene: Scene, walking: boolean) {
-    if (lastView !== scene.view) updateTerrain(scene.view);
+    if (lastView !== scene.view) {
+      updateTerrain(scene.view);
+      updateLandmarks(scene.view);
+    }
     lastView = scene.view;
     if (!walking) positionOnTile(hero, scene.view.hero);
     drawOverlay(path, scene);

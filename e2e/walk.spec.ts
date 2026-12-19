@@ -36,14 +36,14 @@ test("pick, preview and finish the same journey with and without playback", asyn
       await expect(end).toBeDisabled();
       await page.getByText("Skip walk").click();
     }
-    await expect(page.locator("strong")).toHaveText("0 / 40");
+    await expect(page.locator(".points")).toHaveText("0 / 40");
     await expect(page.locator(".turn")).toHaveText("Turn 1");
     if (playback === "skip") await end.click();
     else await page.keyboard.press("Enter");
     await expect(page.locator(".turn")).toHaveText("Turn 2");
-    await expect(page.locator("strong")).toHaveText("40 / 40");
+    await expect(page.locator(".points")).toHaveText("40 / 40");
     await page.getByText("Continue to 19, 17").click();
-    await expect(page.locator("strong")).toHaveText("20 / 40");
+    await expect(page.locator(".points")).toHaveText("20 / 40");
     await expect(page.locator(".info")).toContainText("Position 19, 17");
     await expect(page.locator(".turn")).toHaveText("Turn 2");
   }
@@ -64,4 +64,26 @@ test("Enter respects keyboard focus and advances once per press", async ({
   await page.keyboard.down("Enter");
   await page.keyboard.up("Enter");
   await expect(page.locator(".turn")).toHaveText("Turn 2");
+});
+
+test("find a landmark, inspect another and resume the original order", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const end = page.getByRole("button", { name: "End Turn" });
+  await expect(end).toBeEnabled();
+  await expect(page.locator(".discoveries")).toHaveCount(0);
+  const hero = { x: 500, y: 422 };
+  await page.mouse.click(hero.x + 8 * 48, hero.y, { button: "right" });
+  const mine = page.getByRole("button", { name: /Ironfall Mine/ });
+  await expect(mine).toContainText("Sighted");
+  await page.getByRole("button", { name: /Thornmaw Lair/ }).click();
+  await expect(page.locator(".report")).toContainText("Occupied");
+  await expect(page.locator(".report")).not.toContainText("Wolf tracks");
+  for (let turn = 2; turn <= 3; turn++) {
+    await end.click();
+    await page.getByRole("button", { name: "Continue to 22, 17" }).click();
+  }
+  await expect(mine).toContainText("Visited");
+  await expect(page.locator(".report")).toContainText("iron veins");
 });

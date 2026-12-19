@@ -27,3 +27,11 @@ pnpm smoke:docker
 The script prefers this VM's socket when present, unless DOCKER_HOST or DOCKER_CONTEXT is explicitly set. Use a local engine you trust. Stop the dedicated VM with `HOME="$HOME/code/.wilderlands-vm" PATH="/opt/homebrew/opt/docker/bin:$PATH" colima stop wilderlands`.
 
 On a machine with native browser support, an alternative is `pnpm exec playwright install chromium --only-shell` once, then `pnpm build && pnpm smoke`. Playwright serves dist on loopback port 4186.
+
+## Discovery playtest
+
+Scout east from Highkeep. Hover a landmark, click to inspect it or choose its name in Discoveries to center the map. Right-click the site to travel. Elin investigates on arrival. Reports last until reload.
+
+For a repeatable check, right-click (22, 17) from the start. Inspect Thornmaw Lair from the list after the first walk. The Continue button should still target Ironfall Mine. End Turn and Continue twice. On turn 3, check the mine finding and the new observatory sighting. Return to Highkeep and inspect the mine again for a dated report.
+
+See the [implementation sequence](docs/IMPLEMENTATION_PLAN.md) for the current milestone and playtest questions.

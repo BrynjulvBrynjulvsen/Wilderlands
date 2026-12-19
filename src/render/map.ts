@@ -59,10 +59,10 @@ export async function mount(
     );
     app.render();
   }
-  function center() {
+  function center(tileId = scene.view.hero) {
     pan(
-      app.screen.width / 2 - (x(scene.view.hero) + 0.5) * tileSize,
-      app.screen.height / 2 - (y(scene.view.hero) + 0.5) * tileSize,
+      app.screen.width / 2 - (x(tileId) + 0.5) * tileSize,
+      app.screen.height / 2 - (y(tileId) + 0.5) * tileSize,
     );
   }
 

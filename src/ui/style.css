@@ -214,3 +214,56 @@ i {
     padding: 15px;
   }
 }
+.report {
+  margin-top: 12px;
+  line-height: 1.4;
+  color: #ede8d8;
+}
+.report strong {
+  color: var(--gold);
+}
+.report span {
+  display: block;
+  margin: 3px 0 6px;
+  font-size: 12px;
+  color: #aac5ce;
+}
+.discoveries {
+  display: grid;
+  gap: 5px;
+}
+.discoveries small {
+  margin-bottom: 4px;
+}
+.discoveries button {
+  padding: 7px 10px;
+  text-align: left;
+  display: grid;
+  gap: 2px;
+}
+.discoveries button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: #2e4144;
+}
+.discoveries button span:last-child {
+  color: #b5c7c9;
+  font: 12px system-ui;
+}
+aside:has(.discoveries) {
+  padding: 16px;
+  gap: 10px;
+}
+aside:has(.discoveries) .info {
+  margin: 0;
+  padding: 12px;
+}
+aside:has(.discoveries) h3 {
+  margin-top: 8px;
+}
+.inspector {
+  overflow-y: auto;
+  min-height: 0;
+}
+.inspector > * + * {
+  margin-top: 14px;
+}

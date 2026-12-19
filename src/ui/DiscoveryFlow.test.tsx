@@ -1,0 +1,60 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { expect, test, vi } from "vitest";
+import { tile } from "../core/valley";
+import { mount } from "../render/map";
+import { App } from "./App";
+
+vi.mock("../render/map", () => ({ mount: vi.fn() }));
+
+test("inspection and recentering preserve the order until Elin investigates", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const renderer: Awaited<ReturnType<typeof mount>> = {
+    update: vi.fn(),
+    center: vi.fn(),
+    zoom: vi.fn(),
+    play: (_walk, finish) => finish(),
+    skip: vi.fn(),
+    destroy: vi.fn(),
+  };
+  vi.mocked(mount).mockResolvedValue(renderer);
+  function button(label: string) {
+    const match = [...host.querySelectorAll("button")].find((button) =>
+      button.textContent?.includes(label),
+    );
+    if (!match) throw Error("Missing button " + label);
+    return match;
+  }
+  try {
+    await act(async () => root.render(<App />));
+    const input = vi.mocked(mount).mock.calls[0][2];
+    const mine = tile(21, 16);
+    expect(host.textContent).not.toContain("Ironfall");
+    act(() => input.move(mine));
+    expect(button("Ironfall Mine").textContent).toContain("Sighted");
+    expect(host.textContent).not.toContain("iron veins");
+    act(() => button("Thornmaw Lair").click());
+    expect(renderer.center).toHaveBeenCalledWith(tile(19, 20));
+    expect(host.querySelector(".report")?.textContent).toContain("Occupied");
+    expect(button("Continue to 22, 17").disabled).toBe(true);
+    act(() => input.hover(null));
+    expect(host.querySelector("h3")?.textContent).toBe("Thornmaw Lair");
+    for (let turn = 2; turn <= 3; turn++) {
+      act(() => button("End Turn").click());
+      act(() => button("Continue to 22, 17").click());
+    }
+    expect(button("Ironfall Mine").textContent).toContain("Visited");
+    expect(host.querySelector(".report")?.textContent).toContain("iron veins");
+    act(() => input.select(tile(24, 10)));
+    expect(host.querySelector(".report")?.textContent).toContain("Sealed");
+    expect(host.textContent).not.toContain("star seals");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    vi.unstubAllGlobals();
+  }
+});

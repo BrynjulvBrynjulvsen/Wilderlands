@@ -1,6 +1,6 @@
 # Wilderlands
 
-Read docs/GAME_DESIGN.md and docs/ARCHITECTURE.md first. Use pnpm and strict TypeScript. Keep core rules pure and runnable in Node. Give each change one playable outcome and a scenario that tests it. Follow README.md for verification.
+Read VISION.md, docs/IMPLEMENTATION_PLAN.md, docs/GAME_DESIGN.md and docs/ARCHITECTURE.md first. Use pnpm and strict TypeScript. Keep core rules pure and runnable in Node. Give each change one playable outcome and a scenario that tests it. Follow README.md for verification.
 
 Review ordering, hidden information, save implications, exploits and repetitive actions for rules changes. For rendering, check frame allocations, batching, overdraw, texture ownership, cleanup, camera transforms, DPI, pixel alignment, playback input and tab suspension. Separate measured issues from hypotheses.
 

@@ -77,3 +77,17 @@ Unknown ground is estimated as meadow. As each step reveals terrain, the hero st
 Use familiar desktop strategy conventions where they fit. Give frequent commands a visible button and a discoverable keyboard shortcut. Keep consequential choices explicit and show their effects before commitment where possible. Let focused controls and future dialogs take priority over map shortcuts.
 
 The player ends each turn by clicking End Turn or pressing Enter on the map, even when movement is exhausted. Holding Enter never advances several turns. End Turn refreshes movement and leaves the planned journey waiting for Continue. During a walk, End Turn is unavailable.
+
+## Discovery and inspection · 19 December 2026
+
+The [implementation sequence](IMPLEMENTATION_PLAN.md) splits discovery from the first fight so we can test whether finding a place gives the player a plan.
+
+| Landmark | Map coordinates | Seen from a distance | First visit |
+| --- | --- | --- | --- |
+| Ironfall Mine | 22, 17 | Abandoned mine beyond the ridge | A rich iron deposit needs protection from Highkeep. |
+| Thornmaw Lair | 20, 21 | Occupied den at the southern pass | A wolf pack guards stolen goods. |
+| Vesper Observatory | 25, 11 | Sealed building in the northeast | Elin copies an inscription. Reading the star seals is required for entry. |
+
+A sighting adds the name, position and visible condition to Discoveries. Hover for a preview. Left-click a marker to keep its report available or choose a list entry to center the map. Neither changes the current journey. Moving onto a site records its finding once, even when passing through. This avoids a recurring search click. The sites cost only the underlying terrain and do not start fights, pay rewards, produce ore or unlock research yet.
+
+Reports remain available for the current session. Outside sight the marker dims, the last observation is dated and the first visit stays on record. A return refreshes the condition. Test whether a player can distinguish a report from current intelligence, explain a reason to return and find the site again without a quest marker. Before adding combat, revisit whether automatic movement should pause at a known threat.

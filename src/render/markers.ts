@@ -126,13 +126,85 @@ export function marker(kind: "hero" | "fortress") {
           "bbbbbbbbbbb.",
         ];
   graphics.ellipse(24, 39, 22, 6).fill({ color: 0x13222a, alpha: 0.45 });
-  pattern.forEach((row, rowIndex) =>
-    [...row].forEach((pixel, columnIndex) => {
+  drawPixels(graphics, pattern, palette, 1);
+  return graphics;
+}
+
+function drawPixels(
+  graphics: Graphics,
+  pattern: string[],
+  palette: Record<string, number>,
+  inset: number,
+) {
+  pattern.forEach((row, rowIndex) => {
+    for (const [column, pixel] of [...row].entries()) {
       if (pixel !== ".")
         graphics
-          .rect(1 + columnIndex * 4, 1 + rowIndex * 4, 4, 4)
+          .rect(inset + column * 4, inset + rowIndex * 4, 4, 4)
           .fill(palette[pixel]);
-    }),
-  );
-  return graphics;
+    }
+  });
+}
+
+// Each landmark has a distinct roofline so remembered sites stay legible when dimmed.
+const landmarkPatterns = {
+  mine: [
+    ".....kk.....",
+    "...kksskk...",
+    "..kswwsssk..",
+    ".ksssttssk..",
+    "ksktgggggtkk",
+    "kstgggggggtk",
+    "ksgtkkkkgtsk",
+    "ksgtkkkkgtsk",
+    "ksgtkkkkgtsk",
+    "kkktwkkwtkkk",
+    "..kgwkkwgk..",
+    ".kwwkkkkwwk.",
+  ],
+  lair: [
+    ".kk......kk.",
+    ".kwk....kwk.",
+    ".kwwkkkkwwk.",
+    ".kttrrrrttk.",
+    "ktrrkkkkrrtk",
+    "ktrkkkkkkrtk",
+    "ktkkgkkgkktk",
+    "ktkkkkkkkktk",
+    "kskkkwwkkksk",
+    "ksskkkkkkssk",
+    ".kksssssskk.",
+    "...kkkkkk...",
+  ],
+  observatory: [
+    "......g.....",
+    ".....gwg....",
+    "....kkgkk...",
+    "...kacccck..",
+    "..kaccclllk.",
+    "..kgggggggk.",
+    "...kwlwlwk..",
+    "...kwlwlwk..",
+    "...kwkgkwk..",
+    "...kwklkwk..",
+    "..kgggggggk.",
+    ".kkkkkkkkkk.",
+  ],
+};
+
+export function landmarkMarker(kind: keyof typeof landmarkPatterns) {
+  const palette: Record<string, number> = {
+    k: 0x151d29,
+    s: 0x81898a,
+    w: 0xffeed0,
+    t: 0x8f5234,
+    g: 0xffc655,
+    r: 0xe44f35,
+    a: 0x9ee9fa,
+    c: 0x5795dd,
+    l: 0x41427a,
+  };
+  const graphic = new Graphics();
+  drawPixels(graphic, landmarkPatterns[kind], palette, 0);
+  return graphic;
 }

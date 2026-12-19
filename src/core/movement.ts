@@ -1,3 +1,4 @@
+import type { DiscoveryFact } from "./discovery";
 import {
   budget,
   valid,
@@ -140,6 +141,7 @@ export function previewRoute(view: View, target: number): Route | null {
 export type Command =
   { type: "move"; to: number } | { type: "continue" } | { type: "end" };
 export type Fact =
+  | DiscoveryFact
   | { type: "walk"; from: number; to: number }
   | { type: "turn"; turn: number }
   | { type: "planned"; to: number };
@@ -149,11 +151,14 @@ export interface Result {
   error?: string;
 }
 export function resolve(game: Game, command: Command): Result {
-  if (command.type === "end")
+  if (command.type === "end") {
+    const turn = game.turn + 1;
+    const observation = reveal({ ...game, turn, points: budget });
     return {
-      state: { ...game, turn: game.turn + 1, points: budget },
-      facts: [{ type: "turn", turn: game.turn + 1 }],
+      state: observation.state,
+      facts: [{ type: "turn", turn }, ...observation.facts],
     };
+  }
   const to = command.type === "move" ? command.to : game.destination;
   const route = to === null ? null : previewRoute(snapshot(game), to);
   if (!route || to === null)
@@ -169,7 +174,13 @@ function followRoute(game: Game, to: number, route: Route): Result {
     const price = cost(snapshot(state), { from: state.hero, to: step.at });
     if (price > state.points) break;
     facts.push({ type: "walk", from: state.hero, to: step.at });
-    state = reveal({ ...state, hero: step.at, points: state.points - price });
+    const observation = reveal({
+      ...state,
+      hero: step.at,
+      points: state.points - price,
+    });
+    state = observation.state;
+    facts.push(...observation.facts);
   }
   if (state.hero === to || !previewRoute(snapshot(state), to))
     state = { ...state, destination: null };
