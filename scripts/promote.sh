@@ -9,8 +9,8 @@ stop() {
 }
 
 [ "$#" -eq 1 ] || stop "Usage: sh scripts/promote.sh <integration-branch>"
-[ "$(git symbolic-ref --short HEAD)" = main ] || stop "Run from main"
-changes=$(git status --porcelain)
+[ "$(git symbolic-ref HEAD)" = refs/heads/main ] || stop "Run from main"
+changes=$(git status --porcelain --untracked-files=all)
 [ -z "$changes" ] || stop "Commit or set aside working changes first"
 
 base=$(git rev-parse HEAD)
