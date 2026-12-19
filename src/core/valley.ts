@@ -1,3 +1,4 @@
+import { highkeepPower, type Power } from "./power";
 import type { Wardstone } from "./wardstone";
 import type { Encounter, Trophy } from "./encounter";
 import {
@@ -21,6 +22,7 @@ export interface Game {
   stack: Stack;
   turn: number;
   encounter: Encounter | null;
+  power: Power;
   wardstone: Wardstone | null;
   wardRevision: number;
   lastEncounterId: number;
@@ -194,6 +196,7 @@ export function valley(): Game {
     }),
     turn: 1,
     encounter: null,
+    power: highkeepPower(),
     wardstone: null,
     wardRevision: 0,
     lastEncounterId: 0,

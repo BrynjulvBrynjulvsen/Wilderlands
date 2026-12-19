@@ -3,7 +3,7 @@ import type { SiteReport } from "../core/discovery";
 import { inspectDomain } from "../core/domain";
 import {
   availablePower,
-  directedPower,
+  fundedPower,
   type WardOrder,
   type WardPreview,
 } from "../core/wardstone";
@@ -112,22 +112,30 @@ export function WardPanel(props: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => heading.current?.focus(), []);
   const current = view.wardstone;
+  // The current site may have an unfunded request or a dormant stone.
+  // A new site must start with a funded commitment of at least one.
+  const requestedAtStone = useRef(current?.power ?? 0);
+  const directedPower = view.power.allocation.influence;
   const removing = order.power === null;
   const unchanged = current?.power === order.power && current.at === order.at;
   const canPay = view.stack.points >= preview.cost;
 
   const place = view.reports.find((site) => site.at === order.at)?.name;
   function choosePower(power: number) {
+    if (order.at === current?.at) requestedAtStone.current = power;
     revise({ ...order, power });
   }
   function chooseSite(at: number) {
     if (!current) return;
-    const power = order.power ?? current.power;
-    revise({
-      ...order,
-      at,
-      power: at === current.at ? power : Math.max(1, power),
-    });
+    if (at === current.at) {
+      revise({ ...order, at, power: requestedAtStone.current });
+      return;
+    }
+    const startingPower = Math.max(
+      1,
+      Math.min(requestedAtStone.current, directedPower),
+    );
+    if (order.at !== at) revise({ ...order, at, power: startingPower });
   }
   return (
     <aside className="ward-panel" aria-label="Wardstone preview">
@@ -152,6 +160,7 @@ export function WardPanel(props: Props) {
               At stone
             </button>
             <button
+              disabled={directedPower === 0}
               aria-pressed={order.at === view.stack.at}
               onClick={() => chooseSite(view.stack.at)}
             >
@@ -163,18 +172,27 @@ export function WardPanel(props: Props) {
         <small>
           Set power{" "}
           <b>
-            {availablePower(preview.after.wardstone)} / {directedPower} free
+            {availablePower(preview.after)} / {directedPower} free
           </b>
         </small>
         {current && (
           <div className="ward-note">
             {unchanged
-              ? "Currently investing " + current.power + " power per turn"
+              ? "Funding " +
+                fundedPower(view) +
+                " of " +
+                current.power +
+                " requested per turn"
               : "Committed " +
                 current.power +
                 " → " +
                 (order.power ?? 0) +
                 " proposed"}
+          </div>
+        )}
+        {directedPower === 0 && (
+          <div className="ward-note">
+            Allocate power to influence to fund this stone.
           </div>
         )}
         {current?.status !== "disabled" && (

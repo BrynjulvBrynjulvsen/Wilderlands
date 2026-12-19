@@ -1,6 +1,6 @@
 import {
   availablePower,
-  directedPower,
+  fundedPower,
   type WardPreview,
 } from "../core/wardstone";
 import { influenceCap } from "../core/influence";
@@ -71,13 +71,13 @@ export function DomainPanel({
       {!preview && view.wardstone && (
         <div className="ward-free">
           Stone influence · {view.wardstone.influence} /{" "}
-          {influenceCap(view.wardstone.power)} cap
+          {influenceCap(fundedPower(view))} cap
         </div>
       )}
       {!preview && (
         <div className="ward-free">
-          Directed power · {availablePower(view.wardstone)} / {directedPower}{" "}
-          free
+          Directed power · {availablePower(view)} /{" "}
+          {view.power.allocation.influence} free
         </div>
       )}
       <div className="domain-key">━ Control boundary</div>

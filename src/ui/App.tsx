@@ -18,6 +18,8 @@ import { Expedition } from "./Expedition";
 import { EncounterDialog } from "./EncounterDialog";
 import { movementAtTurnStart, type Victory } from "../core/encounter";
 import { previewWard, type WardOrder } from "../core/wardstone";
+import type { Investment } from "../core/power";
+import { PowerDialog } from "./PowerDialog";
 import { WardPanel } from "./WardPanel";
 import { DomainPanel } from "./DomainPanel";
 import { Discoveries } from "./Discoveries";
@@ -31,6 +33,14 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [victory, setVictory] = useState<Victory | null>(null);
   const [showDomain, setShowDomain] = useState(false);
+  const [powerOpen, setPowerOpen] = useState(false);
+  const [locked, setLocked] = useState<ReadonlySet<Investment>>(new Set());
+  function toggleLock(key: Investment) {
+    const next = new Set(locked);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    setLocked(next);
+  }
   const [order, setOrder] = useState<WardOrder | null>(null);
   const [forecastOffset, setForecastOffset] = useState<number>();
   const preview = useMemo(
@@ -53,12 +63,19 @@ export function App() {
   function openWard() {
     setError("");
     const current = view.wardstone;
+    if (!current && view.power.allocation.influence === 0) {
+      setPowerOpen(true);
+      return;
+    }
     reviseWard({
       type: "ward",
       revision: view.wardRevision,
       stackId: view.stack.id,
       at: current?.at ?? view.stack.at,
-      power: current?.status === "disabled" ? null : (current?.power ?? 4),
+      power:
+        current?.status === "disabled"
+          ? null
+          : (current?.power ?? Math.min(4, view.power.allocation.influence)),
     });
   }
   useEffect(() => {
@@ -103,11 +120,13 @@ export function App() {
   }
 
   function dispatch(command: Command) {
+    if (powerOpen && command.type !== "allocate") return;
     if (order && command.type !== "ward") return;
     const renderer = map.current;
     if (busy || (victory && command.type !== "specialize") || !renderer) return;
     session.dispatch(command, (facts, message) => {
       setError(message ?? "");
+      if (command.type === "allocate") setPowerOpen(false);
       if (message) {
         if (command.type === "ward") setOrder(null);
         return;
@@ -115,7 +134,11 @@ export function App() {
       if (command.type === "ward") {
         setOrder(null);
         setShowDomain(true);
-      } else if (command.type !== "end" && command.type !== "specialize")
+      } else if (
+        command.type !== "end" &&
+        command.type !== "specialize" &&
+        command.type !== "allocate"
+      )
         setInspected(null);
       setHover(null);
       function showOutcome() {
@@ -200,8 +223,27 @@ export function App() {
         <span className="crest">◆</span>
         <h1>Wilderlands</h1>
         <span className="place">Northvale</span>
+        <button
+          className="power-open"
+          aria-haspopup="dialog"
+          disabled={
+            !ready || busy || !!preview || !!victory || !!view.encounter
+          }
+          onClick={() => setPowerOpen(true)}
+        >
+          Power · {view.power.generation} / turn
+        </button>
         <span className="turn">Turn {view.turn}</span>
       </header>
+      {powerOpen && (
+        <PowerDialog
+          view={view}
+          locked={locked}
+          toggleLock={toggleLock}
+          cancel={() => setPowerOpen(false)}
+          apply={(allocation) => dispatch({ type: "allocate", allocation })}
+        />
+      )}
       <section>
         <div ref={host} id="map" />
         {scene.showDomain && !busy && !view.encounter && !victory && (
@@ -320,7 +362,12 @@ export function App() {
             aria-keyshortcuts="Enter"
             className="primary"
             disabled={
-              busy || !ready || !!view.encounter || !!victory || !!preview
+              busy ||
+              !ready ||
+              !!view.encounter ||
+              !!victory ||
+              !!preview ||
+              powerOpen
             }
             onClick={() => dispatch({ type: "end" })}
           >

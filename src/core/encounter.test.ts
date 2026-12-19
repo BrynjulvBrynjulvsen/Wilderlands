@@ -67,6 +67,10 @@ test("approach stops before payment or investigation and withdrawal cancels only
   expect(pending.encounter).not.toHaveProperty("trophy");
   expectRejected(pending, { type: "end" });
   expectRejected(pending, {
+    type: "allocate",
+    allocation: { mana: 12, skill: 0, influence: 0, research: 0 },
+  });
+  expectRejected(pending, {
     type: "move",
     stackId: game.stack.id,
     to: approach,

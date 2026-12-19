@@ -114,15 +114,23 @@ A node radiates its school into surrounding tiles and offers substantial power t
 
 Highkeep radiates influence automatically. Upgrades and research can strengthen that field. The wizard can commit a limited amount of directed influence to anchors. Each anchor projects the influence built up at its location. Its current power allocation determines the level it can sustain. A node is a natural source of magic. An anchor redistributes the wizard's existing power. Establishing one adds no population, production queue or routine turn action.
 
-**Playable in 3B.** Give Highkeep a steady home field and a separate pool of six directed points. Assigning four to a pass leaves two for other anchors. Keep the commitment until the anchor is weakened or removed. Try losing one strength per tile of distance, down to zero. Use the strongest arriving field at each tile for the first test. This avoids making a pile of small adjacent anchors the efficient way to hold every difficult tile. School strengths still add in full.
+**Playable in 3B and 3C.** Highkeep has a steady home field. The initial power allocation provides six directed points. Assigning four to a pass leaves two free. Keep the commitment until the anchor is weakened or removed. Try losing one strength per tile of distance, down to zero. Use the strongest arriving field at each tile for the first test. This avoids making a pile of small adjacent anchors the efficient way to hold every difficult tile. School strengths still add in full.
 
 At a pass with Earth 2 and Nature 1, a fully established four-point anchor controls the centre. One tile away it projects three, enough for a meadow of power one but insufficient for another tile of power three. A six-point anchor reaches farther but commits the entire pool. Show the affected tiles, newly exposed sites and changes in output before confirming a transfer. Derive coverage automatically. Never require individual tile orders.
 
 Build with a [stack on site](#units-and-stacks). Reserve Engineer requirements for a later specialized asset such as a watchtower. Revisit construction costs and range after testing whether repeated relocation pays better than holding ground. Keep the decision to sustain a distant pocket separate from the safety of the road home.
 
+### Highkeep’s power budget · 3C.1–3
+
+Try 12 raw power each turn from Highkeep. Begin with six for influence and two each for mana, research and casting skill. At Ironfall, establish a five-point ward. Move three points from influence to research. Compare the extra research with the turn on which the mine will become wild. Restore funding before or after losing control and watch the same stone recover. Keep the allocation until changed so ordinary turns take no extra clicks.
+
+Choose **Power** in the header. The gauges show whole points per turn and rounded percentages. Lock a gauge to keep its amount fixed while editing another. Apply the draft to replace the standing allocation. Esc discards the draft. Locks are editing preferences for this session. They survive closing the dialog.
+
+Mana, research and skill accumulate once per End Turn. Spell costs, research projects and casting thresholds come later. Influence funds the wardstone up to its requested amount. Unused influence expires. Reducing the budget preserves the request, so raising it again restores funding automatically. The stone still needs time to recover its field. When comparing a move with staying put, remember the original site’s draft. A new placement requires at least one funded point, even if the existing stone is dormant or underfunded.
+
 ### Power and influence over time
 
-The wizard will distribute renewable raw power from Highkeep and controlled nodes among influence, mana, research, casting skill and later investments. Within the influence allocation, concentrate power at chosen anchors. The current trial isolates one stone with a six-point budget and a fixed home field. Test permanent structures with higher construction costs once physical production exists.
+The wizard distributes renewable raw power from Highkeep and eventually controlled nodes among influence, mana, research, casting skill and later investments. Within the influence allocation, concentrate power at chosen anchors. The current trial starts with six points assigned to influence and keeps the home field fixed. Test permanent structures with higher construction costs once physical production exists.
 
 **Playable rule.** Investment sets a target. Each End Turn closes a fraction of the distance to it, using the final allocation for that turn. Growth and decline each start at 50%. The [balance settings](../src/core/influence.ts) also set the cap per point of invested power, initially one. For current influence I, power P, cap C and rate r, the unrounded curve is
 

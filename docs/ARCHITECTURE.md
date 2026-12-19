@@ -57,6 +57,14 @@ At battle resolution, calculate the value lost in this battle from the final cas
 
 Add a new feature’s contribution before checking control. Defer spawn checks until a later turn, after any removal and recalculation of control. Test repeated battles on the same tile without overwriting an existing site or refreshing older remains.
 
+### Wizard power
+
+Keep generation, the standing allocation and accumulated balances in the simulation. A valid order assigns the entire budget in whole points. Resolve only the final allocation on End Turn. Credit mana, research and skill once, and use the same allocation for that turn’s influence step. Persist the standing plan and totals when saves arrive. Keep drafts and locks in the UI.
+
+Redistribute unlocked points in proportion to their earlier amounts. Where all weights are zero use equal shares. Give remaining points to the largest fractional remainders with ties in gauge order. Keep a baseline while editing one gauge so dragging back restores its original distribution. Display percentages as rounded summaries. Only point amounts determine payouts.
+
+The stone retains its requested commitment when the influence share drops. Its funded power is the lesser of the request and the influence share. Both the turn step and forecasts use this value. Recheck pending ward orders after any budget edit. The power dialog forecasts known sites using the same per-turn field calculation and dated reports as the map.
+
 ### Magical influence
 
 Stage 3A derives the [domain inspection](GAME_DESIGN.md#reading-highkeeps-domain--3a) from the player snapshot. Only known terrain and reported sites contribute. A sighting reveals the local affinity without granting the visit finding. Never substitute private sites when drawing borders. Preserve individual school totals alongside their sum. Highkeep’s projection is independent of sight, movement and route selection.

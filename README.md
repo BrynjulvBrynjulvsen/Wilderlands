@@ -60,6 +60,11 @@ At a window height of 720 or 600 pixels, scroll Discoveries and select Thornmaw 
 3. Walk one tile west. Open Wardstone. Try **Move here** with five, then six points. Compare the first turn and the settled field. Preview removal to see the ground Highkeep keeps. Esc cancels without spending movement or power.
 4. Reload and order a walk to (19, 21), immediately west of Thornmaw. End Turn and Continue twice. Build with five points. End Turn three times. The den comes under control and the wolves remain. Engage one tile east. After victory, open Wardstone and preview removal. Check that the cleared den becomes vulnerable without immediately gaining a new pack.
 
+## Power allocation playtest
+
+1. [Build a five-point wardstone](#wardstone-playtest) at Ironfall and reach turn 6 with 4.4 influence. Open **Power** in the header. Lock Mana and Skill and lower Influence from six to three. Research should rise from two to five. Check the warning about losing Ironfall on turn 7.
+2. Apply the allocation. The mine stays held until End Turn. On turn 7, check that the mine is wild and research has reached 15. Restore six influence and end the turn. The stone should regain control without a new construction order.
+
 ## Thornmaw playtest
 
 1. Reload and right-click (20, 21) directly from the starting position. Use End Turn and Continue twice. On turn 3 Vaelith should stop at (19, 21) with 19 MP. Try Skip walk on the last approach.

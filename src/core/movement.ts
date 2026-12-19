@@ -1,4 +1,11 @@
 import {
+  collectPower,
+  sameAllocation,
+  validAllocation,
+  type Allocate,
+  type Allocation,
+} from "./power";
+import {
   advanceWard,
   planWard,
   type WardOrder,
@@ -199,6 +206,7 @@ export function previewRoute(view: View, target: number): Route | null {
   return null;
 }
 export type Command =
+  | Allocate
   | WardOrder
   | Specialize
   | Decision
@@ -206,6 +214,7 @@ export type Command =
   | { type: "continue"; stackId: string }
   | { type: "end" };
 export type Fact =
+  | { type: "allocated"; allocation: Allocation }
   | { type: "wardChanged"; stone: Wardstone | null; cost: number }
   | DiscoveryFact
   | { type: "encounter"; encounterId: number }
@@ -229,6 +238,21 @@ export function resolve(game: Game, command: Command): Result {
     return decideEncounter(game, command);
   if (game.encounter) return reject(game, "Resolve the encounter first");
   if (command.type === "ward") return changeWard(game, command);
+  if (command.type === "allocate") {
+    if (!validAllocation(game.power, command.allocation))
+      return reject(game, "Invalid power allocation");
+    if (sameAllocation(game.power.allocation, command.allocation))
+      return reject(game, "Allocation unchanged");
+    const allocation = { ...command.allocation };
+    return {
+      state: {
+        ...game,
+        power: { ...game.power, allocation },
+        wardRevision: game.wardRevision + 1,
+      },
+      facts: [{ type: "allocated", allocation }],
+    };
+  }
   if (command.type === "specialize") {
     const stack = learnSpecialization(game.stack, command);
     if (!stack) return reject(game, "Specialization unavailable");
@@ -248,7 +272,8 @@ export function resolve(game: Game, command: Command): Result {
     const observation = reveal({
       ...game,
       turn,
-      wardstone: advanceWard(game.wardstone),
+      power: collectPower(game.power),
+      wardstone: advanceWard(game),
       stack: {
         ...game.stack,
         points: movementAtTurnStart(game.stack, turn),

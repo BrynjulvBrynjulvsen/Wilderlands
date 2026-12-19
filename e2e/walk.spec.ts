@@ -562,3 +562,118 @@ test("a ward over Thornmaw preserves the fight and protects the cleared pass", a
   await page.keyboard.press("Escape");
   await expect(page.locator(".report")).toContainText("Cleared");
 });
+
+test("Power reallocates unlocked income and warns before Ironfall loses protection", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  const open = page.getByRole("button", { name: /^Power ·/ });
+  const dialog = page.getByRole("dialog", { name: "Power allocation" });
+  const end = page.getByRole("button", { name: "End Turn" });
+  const influence = dialog.getByRole("slider", { name: "Influence" });
+  const research = dialog.getByRole("slider", { name: "Research" });
+  await open.click();
+  await expect(influence).toHaveValue("6");
+  const gauge = await research.boundingBox();
+  if (!gauge) throw Error("Research gauge missing");
+  const center = gauge.x + gauge.width / 2;
+  await page.mouse.move(
+    center,
+    gauge.y + gauge.height - 10 - (gauge.height - 20) / 6,
+  );
+  await page.mouse.down();
+  await page.mouse.move(center, gauge.y + 10, { steps: 8 });
+  await page.mouse.up();
+  await expect(research).toHaveValue("12");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".turn")).toHaveText("Turn 1");
+  await page.mouse.click(884, 422, { button: "right" });
+  for (const turn of [2, 3]) {
+    await end.click();
+    await expect(page.locator(".turn")).toHaveText("Turn " + turn);
+    await page.getByRole("button", { name: "Continue to 22, 17" }).click();
+  }
+  await page.getByRole("button", { name: "Wardstone", exact: true }).click();
+  await page.getByRole("button", { name: "5", exact: true }).click();
+  await page.getByRole("button", { name: "Build stone" }).click();
+  for (let step = 0; step < 3; step++) await end.click();
+  await open.click();
+  await expect(dialog.locator(".research .balance")).toHaveText("10 → 12");
+  await dialog.getByRole("button", { name: "Lock Mana" }).click();
+  await dialog.getByRole("button", { name: "Lock Skill" }).click();
+  const initialPosition = await influence.boundingBox();
+  for (let step = 0; step < 3; step++) await influence.press("ArrowDown");
+  await expect(influence).toHaveValue("3");
+  await expect(research).toHaveValue("5");
+  await expect(dialog).toContainText("Ironfall Mine · Wild on turn 7");
+  expect(await influence.boundingBox()).toEqual(initialPosition);
+  await page.screenshot({ path: info.outputPath("power.png"), scale: "css" });
+  await page.setViewportSize({ width: 1284, height: 600 });
+  const apply = dialog.getByRole("button", { name: "Apply allocation" });
+  await expect(apply).toBeInViewport({ ratio: 1 });
+  await apply.click();
+  await expect(page.locator(".domain-panel")).toContainText("Controlled");
+  await end.click();
+  await expect(page.locator(".domain-panel")).toContainText("Wild");
+  await open.click();
+  await expect(dialog.locator(".research .balance")).toHaveText("15 → 20");
+  await expect(dialog.getByRole("slider", { name: "Mana" })).toBeDisabled();
+  await expect(dialog).toContainText("3 of 5 funded");
+  await page.screenshot({
+    path: info.outputPath("power-short.png"),
+    scale: "css",
+  });
+  for (let step = 0; step < 3; step++) await influence.press("ArrowUp");
+  await expect(dialog).toContainText("Ironfall Mine · Controlled on turn 8");
+  await apply.click();
+  await end.click();
+  await expect(page.locator(".domain-panel")).toContainText("Controlled");
+});
+
+test("Power handles a fully locked budget, cancelled edits and a zero-influence journey", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const open = page.getByRole("button", { name: /^Power ·/ });
+  const dialog = page.getByRole("dialog", { name: "Power allocation" });
+  const research = dialog.getByRole("slider", { name: "Research" });
+  const influence = dialog.getByRole("slider", { name: "Influence" });
+  const lock = dialog.getByRole("button", { name: "Lock Research" });
+  const apply = dialog.getByRole("button", { name: "Apply allocation" });
+  await expect(open).toBeEnabled();
+  await page.mouse.click(884, 422, { button: "right" });
+  const resume = page.getByRole("button", { name: "Continue to 22, 17" });
+  await expect(resume).toBeVisible();
+  await open.click();
+  await research.press("End");
+  await lock.click();
+  await expect(influence).toBeDisabled();
+  await expect(dialog).toContainText("All power is locked");
+  await lock.click();
+  await research.press("ArrowDown");
+  await page.keyboard.press("Escape");
+  await expect(resume).toBeVisible();
+  await open.click();
+  await expect(research).toHaveValue("2");
+  await expect(apply).toBeDisabled();
+  await research.press("End");
+  await apply.focus();
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await expect(dialog).not.toBeVisible();
+  await expect(page.locator(".turn")).toHaveText("Turn 1");
+  await expect(resume).toBeVisible();
+  await page.getByRole("button", { name: "Wardstone", exact: true }).click();
+  await expect(dialog).toContainText("Assign power to influence");
+  await influence.press("End");
+  await apply.click();
+  await page.getByRole("button", { name: "End Turn" }).click();
+  await expect(resume).toBeEnabled();
+  await page.getByRole("button", { name: "Wardstone", exact: true }).click();
+  const panel = page.getByRole("complementary", { name: "Wardstone preview" });
+  await panel.getByRole("button", { name: "12", exact: true }).click();
+  await expect(panel).toContainText("0 / 12 free");
+  await page.keyboard.press("Escape");
+  await expect(resume).toBeEnabled();
+});

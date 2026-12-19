@@ -60,7 +60,7 @@ test("five holds Ironfall, an equal four falls short and removal keeps Highkeep'
   expect(view.wardstone).toBeNull();
   const built = apply(game, build);
   expect(built.stack.points).toBe(0);
-  expect(availablePower(built.wardstone)).toBe(1);
+  expect(availablePower(built)).toBe(1);
   expect(built.reports).toBe(game.reports);
   const held = advance(built, preview.turnOffset);
   expect(inspectDomain(snapshot(held), mine)).toEqual(
@@ -73,7 +73,7 @@ test("five holds Ironfall, an equal four falls short and removal keeps Highkeep'
   expect(withdrawal.retained).toBeGreaterThan(0);
   expect(withdrawal.lost.has(game.fortress)).toBe(false);
   const removed = apply(held, remove);
-  expect(availablePower(removed.wardstone)).toBe(6);
+  expect(availablePower(removed)).toBe(6);
   expectRejected(removed, remove);
   expectRejected(removed, build);
 });
@@ -105,7 +105,7 @@ test("construction checks position, commitment, stack and movement without repla
   expect(moved.wardstone?.at).toBe(west);
   expect(inspectDomain(snapshot(moved), mine)?.projection).toBe(0);
   expect(inspectDomain(snapshot(advance(moved, 6)), mine)?.projection).toBe(5);
-  expect(availablePower(moved.wardstone)).toBe(0);
+  expect(availablePower(moved)).toBe(0);
 });
 
 test("overlapping fields use the strongest projection and disabled stones reserve their power", () => {
@@ -125,7 +125,7 @@ test("overlapping fields use the strongest projection and disabled stones reserv
     ward: 0,
     projection: 5,
   });
-  expect(availablePower(disabled.wardstone)).toBe(0);
+  expect(availablePower(disabled)).toBe(0);
   expectRejected(disabled, order(disabled, 4));
   expect(apply(disabled, order(disabled, null)).wardstone).toBeNull();
 });
@@ -176,7 +176,7 @@ test("only End Turn applies the final investment, even after several edits", () 
   const growing = advance(restored, 3);
   expect(growing.wardstone?.influence).toBe(4.4);
   const unfunded = apply(growing, order(growing, 0));
-  expect(availablePower(unfunded.wardstone)).toBe(6);
+  expect(availablePower(unfunded)).toBe(6);
   expect(unfunded.wardstone?.influence).toBe(4.4);
   expect(inspectDomain(snapshot(unfunded), mine)?.controlled).toBe(true);
   const fading = advance(unfunded, 1);

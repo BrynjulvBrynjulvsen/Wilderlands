@@ -2,7 +2,6 @@ import { influenceCap, nextInfluence } from "./influence";
 import { inspectDomain } from "./domain";
 import type { View } from "./valley";
 
-export const directedPower = 6;
 const constructionCost = 10;
 export interface Wardstone {
   at: number;
@@ -20,13 +19,21 @@ export interface WardOrder {
   power: number | null;
 }
 
-export function availablePower(stone: Wardstone | null) {
-  return directedPower - (stone?.power ?? 0);
+type Funding = Pick<View, "wardstone" | "power">;
+// A shortage limits funding without erasing the standing request.
+export function fundedPower({ wardstone, power }: Funding) {
+  return Math.min(wardstone?.power ?? 0, power.allocation.influence);
+}
+export function availablePower(view: Funding) {
+  return view.power.allocation.influence - fundedPower(view);
 }
 
 // A valid placement can still be previewed when movement is exhausted.
 export function planWard(
-  view: Pick<View, "stack" | "wardstone" | "wardRevision" | "encounter">,
+  view: Pick<
+    View,
+    "power" | "stack" | "wardstone" | "wardRevision" | "encounter"
+  >,
   order: WardOrder,
 ) {
   const current = view.wardstone;
@@ -44,10 +51,12 @@ export function planWard(
   if (current?.status === "disabled")
     return { error: "Remove the disabled stone first." } as const;
   const building = current?.at !== order.at;
+  // Allow inspection of an existing request even when supply has dropped.
+  const keepingRequest = !building && current.power === order.power;
   if (
     !Number.isInteger(order.power) ||
     order.power < 0 ||
-    order.power > directedPower ||
+    (!keepingRequest && order.power > view.power.allocation.influence) ||
     (building && order.power === 0)
   )
     return { error: "Choose a valid commitment." } as const;
@@ -62,23 +71,24 @@ export function planWard(
   return { stone, cost: building ? constructionCost : 0 } as const;
 }
 
-export function advanceWard(stone: Wardstone | null) {
+export function advanceWard(view: Funding) {
+  const stone = view.wardstone;
   if (!stone || stone.status === "disabled") return stone;
   const influence = nextInfluence({
     current: stone.influence,
-    power: stone.power,
+    power: fundedPower(view),
   });
   return { ...stone, influence };
 }
 
 // Simulate only this source. Hold knowledge and every other source fixed.
-function wardTimeline(stone: Wardstone | null) {
+function wardTimeline({ wardstone: stone, power }: Funding) {
   const turns = [stone];
   if (!stone) return turns;
-  const cap = influenceCap(stone.power);
+  const cap = influenceCap(fundedPower({ wardstone: stone, power }));
   let current = stone;
   while (current.influence !== cap) {
-    const next = advanceWard(current);
+    const next = advanceWard({ wardstone: current, power });
     if (!next || next.influence === current.influence) break;
     turns.push(next);
     current = next;
@@ -89,7 +99,7 @@ function wardTimeline(stone: Wardstone | null) {
 export function previewWard(view: View, order: WardOrder, offset?: number) {
   const plan = planWard(view, order);
   if (plan.error) return null;
-  const timeline = wardTimeline(plan.stone);
+  const timeline = wardTimeline({ wardstone: plan.stone, power: view.power });
   const last = timeline.length - 1;
   const turnOffset = Math.max(0, Math.min(Math.trunc(offset ?? last), last));
   const after: View = { ...view, wardstone: timeline[turnOffset] };
@@ -115,3 +125,28 @@ export function previewWard(view: View, order: WardOrder, offset?: number) {
   };
 }
 export type WardPreview = NonNullable<ReturnType<typeof previewWard>>;
+
+// Forecast from reports only. A funding edit changes the target immediately,
+// but the stone's stored influence changes only at the next turn boundary.
+export function forecastFunding(view: View) {
+  const timeline = wardTimeline(view);
+  const changes = [];
+  for (const report of view.reports) {
+    const held = inspectDomain(view, report.at)?.controlled;
+    const offset = timeline.findIndex(
+      (wardstone) =>
+        inspectDomain({ ...view, wardstone }, report.at)?.controlled !== held,
+    );
+    if (offset > 0)
+      changes.push({
+        site: report.name,
+        held: !held,
+        turn: view.turn + offset,
+        estimated: !view.visible.has(report.at),
+      });
+  }
+  return {
+    next: timeline[1]?.influence ?? view.wardstone?.influence ?? 0,
+    changes,
+  };
+}
