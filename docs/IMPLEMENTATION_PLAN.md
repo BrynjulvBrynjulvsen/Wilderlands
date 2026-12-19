@@ -94,3 +94,7 @@ Completed the [Northvale comparison](../art/README.md) with the same scenario an
 ## Beyond the valley
 
 Before lengthening campaigns, add save and resume with tests for reports, rewards and active plans. Then try a second region, party composition and deeper settlement choices one at a time. Revisit the turn-200 question after each expansion. Would a newly discovered pass still prompt an experienced player to reconsider equipment, companions or a route? Hold procedural worlds, tactical battles and rival factions until a specific playtest justifies them.
+
+## Woodland construction
+
+Follow the [woodland sequence](WOODLAND_PLAN.md) for layered ground, automatic preparation, managed harvests and canopy housing.

@@ -1,0 +1,11 @@
+# Woodland construction
+
+**Goal** — Give one known woodland several uses. One confirmation should cover every routine step of a project. Compare those uses on the same ground north of Highkeep. Keep the normal start, open-meadow construction and existing journeys intact.
+
+1. **Separate ground and canopy.** Generate Northvale's relief first, then plant woodland on suitable ground. Derive the existing terrain surface for movement, magic and art. Mask both layers outside explored land. Preserve Nature 2 and the Trailblazer discount while forest stands. Clearing exposes the original ground and its affinity. Test Ironfall, visibility and costs.
+2. **Build in one order.** Preview control on standing forest, preparation, timber, final food and movement and magic changes. Keep a standalone Clear action. Combined construction clears immediately, reserves the site and completes automatically on the next End Turn after existing income. Preserve roads and prevent competing construction, wards, repeated yields and early income. Test rejection and completion.
+3. **Keep productive woods.** Run roads through woodland and allow a forestry district with an optional lumber mill. Keep enough canopy for forest movement and magic. Compare a standing, managed forest with the immediate return from clearing. Check both construction orders and verify the path through tree crowns.
+4. **Model renewal.** Use a small deterministic harvest and recovery cycle on managed land. Show yield timing. Leave ordinary forest undisturbed and cleared agricultural land open. Inspect density and clearance at 1× and 2×.
+5. **Try a construction tradition.** Give an optional scenario the ability to build canopy homes while retaining the forest. Use a city capability independent of founding species. Tie access to actual communities when population exists. Climate variants, ancient growth, pollution, species simulation and timber spending are separate balance experiments.
+
+**Acceptance** — Compare all options before committing. Cancel without changing the land. Complete a forest farm with one order, leave the well or mill intact when adding a road, and see the next harvest without issuing another order. Run strict typing, Node tests, build, connected proofs, Docker journeys and independent code and city art review. Record provisional numbers and save implications.
