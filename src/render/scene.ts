@@ -14,6 +14,7 @@ import {
   planHighlands,
   planGroundPatches,
   planForeground,
+  towerOffset,
   type Detail,
 } from "./study/landscape";
 
@@ -123,14 +124,15 @@ export function createSceneLayers(
   // treetops may overlap a facade. Vaelith must stay visible throughout a walk.
   if (atlas) world.swapChildren(path, landmarks);
   const towers = world.addChild(new Container<Sprite | Graphics>());
-  const foregroundTrees = world.addChild(new Container<Sprite>());
+  const foregroundTerrain = world.addChild(new Container<Sprite>());
   const warning = world.addChild(new Graphics());
   const hero = world.addChild(atlas?.sprite("hero") ?? marker("hero"));
   // Only the placeholder rune belongs above the hero.
   if (!atlas) world.setChildIndex(towers, world.getChildIndex(hero));
   const changes = world.addChild(new Graphics());
 
-  function updateWardstones({ wardstones, fortress, reports }: View) {
+  function updateWardstones(view: View) {
+    const { wardstones } = view;
     for (const graphic of towers.children) graphic.visible = false;
     wardstones.forEach((wardstone, index) => {
       const stone =
@@ -140,11 +142,7 @@ export function createSceneLayers(
       if (stone instanceof Graphics) return drawStone(stone, wardstone);
       if (!atlas) return;
       positionOnTile(stone, wardstone.at);
-      // Flank entrances and keep the beacon visible above the expedition.
-      const sharesSite =
-        wardstone.at === fortress ||
-        reports.some((report) => report.at === wardstone.at);
-      if (!sharesSite) stone.x += 5;
+      stone.x += towerOffset(view, wardstone.at);
       stone.texture = atlas.texture(
         wardstone.status === "active" ? "wardstone" : "wardstoneDisabled",
       );
@@ -207,24 +205,17 @@ export function createSceneLayers(
       banks.children[index].visible = false;
   }
 
-  function updateRelief(view: View, atlas: StudyAtlas) {
+  let details: Detail[] = [];
+  function planRelief(view: View, atlas: StudyAtlas) {
     const { crowns, glades } = planForest(view);
     for (const at of glades) cells[at].texture = atlas.texture("glade");
-    // Sort once per new view. Both passes reuse sprites during camera and hover updates.
-    const details = crowns.concat(planHighlands(view));
-    // Keep the mineral seam above foothills and impassable snowcaps above both.
-    function reliefOrder(detail: Detail) {
-      if (detail.frame === "summit") return 2;
-      if (detail.frame === "node") return 1;
-      return 0;
-    }
-    details.sort(
-      (back, front) =>
-        reliefOrder(back) - reliefOrder(front) || back.centerY - front.centerY,
-    );
+    details = crowns.concat(planHighlands(view));
+  }
+
+  function updateRelief(view: View, atlas: StudyAtlas) {
     const { background, foreground } = planForeground(view, details);
     drawDetails(relief, background, atlas);
-    drawDetails(foregroundTrees, foreground, atlas);
+    drawDetails(foregroundTerrain, foreground, atlas);
   }
 
   function drawDetails(
@@ -245,7 +236,7 @@ export function createSceneLayers(
       sprite.scale.set(detail.diameter / tilePixels);
       if (detail.mirrored) sprite.scale.x *= -1;
       sprite.tint =
-        layer === foregroundTrees && detail.remembered ? 0x849499 : 0xffffff;
+        layer === foregroundTerrain && detail.remembered ? 0x849499 : 0xffffff;
     });
     for (let index = details.length; index < layer.children.length; index++)
       layer.children[index].visible = false;
@@ -309,7 +300,7 @@ export function createSceneLayers(
     if (atlas?.connected) {
       updateSoil(view, atlas);
       updateBanks(view, atlas);
-      updateRelief(view, atlas);
+      planRelief(view, atlas);
       updateFog(view, atlas);
     }
     positionOnTile(fortress, view.fortress);
@@ -350,6 +341,15 @@ export function createSceneLayers(
     const field = preview?.after ?? scene.view;
     const fieldChanged = lastView !== scene.view || preview !== lastPreview;
     if (fieldChanged) {
+      const previous = lastPreview?.after ?? lastView;
+      const placementChanged =
+        !previous ||
+        previous.wardstones.length !== field.wardstones.length ||
+        field.wardstones.some(
+          (stone, index) => stone.at !== previous.wardstones[index].at,
+        );
+      if (atlas?.connected && (lastView !== scene.view || placementChanged))
+        updateRelief(field, atlas);
       updateWardstones(field);
       drawChanges(changes, preview);
     }

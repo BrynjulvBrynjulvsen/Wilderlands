@@ -158,69 +158,191 @@ export function planGroundPatches(view: View) {
   return patches;
 }
 
-// Keep the central tree behind the roof even at the maximum placement offset.
-export const centerJitterPixels = 2;
+// All dimensions are logical world pixels. The painted tower is ten pixels
+// from the west edge of its frame. Both placement and clearance use this anchor.
+export function towerOffset(view: View, at: number) {
+  return at === view.fortress || view.reports.some((report) => report.at === at)
+    ? 0
+    : 5;
+}
 
-// Estimates for the current atlas, in logical pixels from the tile's top edge.
-// Recheck the Ironfall proof if the tree or building crops change.
-const foundationY = 40;
-const entranceHalfWidth = 7;
-const trunkOffsetPerDiameter = 0.4;
+interface Foundation {
+  centerX: number;
+  baseY: number;
+  halfWidth: number;
+  passage: number;
+}
 
-// Partition the sorted draw list without changing the underlying placements.
-// Only a known building can move a crown into the foreground pass.
-export function planForeground(view: View, details: Detail[]) {
+function towerFoundation(view: View, at: number): Foundation {
+  return {
+    centerX: x(at) * tilePixels + towerOffset(view, at) + 10,
+    baseY: y(at) * tilePixels + 39,
+    halfWidth: 9,
+    passage: 4,
+  };
+}
+
+function foundations(view: View): Foundation[] {
   const buildings = [
     view.fortress,
     ...view.reports
       .filter((site) => !isNodeRidge(view, site))
       .map((site) => site.at),
   ];
-  const foreground: Detail[] = [];
-  const background: Detail[] = [];
-  for (const detail of details) {
-    const tree = detail.frame === "pineCrown" || detail.frame === "oakCrown";
-    const building = tree
-      ? buildings.find((at) => overlapsFoundation(detail, at))
-      : undefined;
-    if (building === undefined) background.push(detail);
-    else foreground.push(clearDoorway(detail, building));
-  }
-  return { background, foreground };
+  return [
+    ...buildings.map((at) => ({
+      centerX: x(at) * tilePixels + half,
+      baseY: y(at) * tilePixels + 40,
+      halfWidth: 22,
+      passage: 7,
+    })),
+    ...view.wardstones.map(({ at }) => towerFoundation(view, at)),
+  ];
 }
 
-function overlapsFoundation(tree: Detail, at: number) {
-  const radius = tree.diameter / 2;
-  const distanceX = Math.abs(tree.centerX - (x(at) * tilePixels + half));
-  const centerY = tree.centerY - y(at) * tilePixels;
-  // The bottom few pixels are the painted shadow below the trunk.
-  const trunkY = centerY + tree.diameter * trunkOffsetPerDiameter;
+// The atlas includes a ground shadow below the trunk or the foot of the rocks.
+export function groundContact(detail: Detail) {
+  const inset = detail.frame === "outcrop" ? 0.34 : 0.4;
+  return detail.centerY + Math.round(detail.diameter * inset);
+}
+
+function overlapsFront(detail: Detail, foundation: Foundation) {
+  // Only the middle of an outcrop reaches its full height.
+  const radius = detail.diameter * (detail.frame === "outcrop" ? 0.29 : 0.5);
   return (
-    centerY > half + centerJitterPixels &&
-    distanceX < half + radius &&
-    centerY - radius < tilePixels &&
-    trunkY > foundationY
+    groundContact(detail) > foundation.baseY &&
+    detail.centerY - radius < foundation.baseY + 4 &&
+    Math.abs(detail.centerX - foundation.centerX) <
+      foundation.halfWidth + radius
   );
 }
 
-function clearDoorway(tree: Detail, at: number): Detail {
-  const offset = tree.centerX - (x(at) * tilePixels + half);
-  const radius = tree.diameter / 2;
-  if (Math.abs(offset) >= radius + entranceHalfWidth) return tree;
-  // Keep the tree on its side of the entrance and within the site's width.
-  const side = offset < 0 ? -1 : 1;
-  const diameter = Math.min(tree.diameter, half - entranceHalfWidth);
-  const centerX =
-    x(at) * tilePixels +
-    half +
-    side * entranceHalfWidth +
-    Math.floor((side * diameter) / 2);
-  const shrink = tree.diameter - diameter;
+// Scale about the trunk or rock base so that the drawing order stays valid.
+function rootedGroup(detail: Detail, centerX: number, diameter: number) {
+  const group = { ...detail, diameter, centerX };
+  group.centerY += groundContact(detail) - groundContact(group);
+  return group;
+}
+
+// A cluster spanning a threshold can have a low group south of the steps
+// and a taller group on the wider flank. Stay within the original footprint.
+function clearApproach(detail: Detail, foundation: Foundation): Detail[] {
+  const left = detail.centerX - Math.floor(detail.diameter / 2);
+  const right = left + detail.diameter;
+  const west = foundation.centerX - foundation.passage;
+  const east = foundation.centerX + foundation.passage;
+  if (right <= west || left >= east) return [detail];
+  const groups: Detail[] = [];
+  const clearance = groundContact(detail) - (foundation.baseY + 1);
+  const lowDiameter = Math.min(detail.diameter, clearance);
+  if (lowDiameter >= 10)
+    groups.push(rootedGroup(detail, detail.centerX, lowDiameter));
+  const westRoom = west - left;
+  const eastRoom = right - east;
+  const diameter = Math.max(westRoom, eastRoom);
+  if (diameter >= 10 && diameter > lowDiameter - 3) {
+    const centerX =
+      westRoom > eastRoom
+        ? left + Math.floor(diameter / 2)
+        : east + Math.floor(diameter / 2);
+    groups.push(rootedGroup(detail, centerX, diameter));
+  }
+  return groups;
+}
+
+function reliefOrder(detail: Detail) {
+  if (detail.frame === "summit") return 2;
+  if (detail.frame === "node") return 1;
+  return 0;
+}
+
+function compareDepth(back: Detail, front: Detail) {
+  return (
+    reliefOrder(back) - reliefOrder(front) ||
+    groundContact(back) - groundContact(front)
+  );
+}
+
+// Replant low growth or rubble beside the steps, within the same tile.
+// At a shared site the building needs the eastern side for its own doorway.
+function foundationDetails(view: View): Detail[] {
+  const edging: Detail[] = [];
+  for (const { at } of view.wardstones) {
+    const terrain = view.terrain[at];
+    if (terrain !== "Forest" && terrain !== "Ridge") continue;
+    const { centerX: base, passage } = towerFoundation(view, at);
+    const sample = variation(base, y(at));
+    function add(centerX: number, diameter: number) {
+      const frame =
+        terrain === "Ridge"
+          ? "outcrop"
+          : sample(3) === 0
+            ? "pineCrown"
+            : "oakCrown";
+      edging.push({
+        centerX,
+        centerY: y(at) * tilePixels + tilePixels - Math.ceil(diameter / 2),
+        diameter,
+        frame,
+        remembered: !view.visible.has(at),
+        mirrored: sample(2) === 0,
+      });
+    }
+    const westRoom = base - passage - x(at) * tilePixels;
+    add(base - passage - Math.ceil(westRoom / 2), westRoom);
+    if (towerOffset(view, at) > 0) {
+      const diameter = 14 + sample(6);
+      add(base + passage + Math.floor(diameter / 2), diameter);
+    }
+  }
+  return edging;
+}
+
+// When a central cluster straddles the foundation, preserve its northern edge
+// and keep the remaining trunks behind the building.
+function trimBehind(detail: Detail, foundation: Foundation) {
+  const overlap = groundContact(detail) - foundation.baseY;
+  const diameter = detail.diameter - overlap - 4;
   return {
-    ...tree,
+    ...detail,
     diameter,
-    centerX,
-    // Keep the trunk at the same depth when the crown shrinks.
-    centerY: tree.centerY + Math.round(shrink * trunkOffsetPerDiameter),
+    centerY: detail.centerY - Math.ceil((detail.diameter - diameter) / 2),
+  };
+}
+
+export function planForeground(view: View, details: readonly Detail[]) {
+  const structures = foundations(view);
+  const foreground = foundationDetails(view);
+  const background: Detail[] = [];
+  for (const detail of details) {
+    // An impassable summit and a node must retain their identifying silhouette.
+    if (detail.frame === "summit" || detail.frame === "node") {
+      background.push(detail);
+      continue;
+    }
+    const first = structures.findIndex((foundation) =>
+      overlapsFront(detail, foundation),
+    );
+    if (first < 0) {
+      background.push(detail);
+      continue;
+    }
+    const foundation = structures[first];
+    if (detail.centerY < foundation.baseY - 10) {
+      background.push(trimBehind(detail, foundation));
+      continue;
+    }
+    // A landmark and its tower can share an approach. Clear both entrances.
+    let groups = clearApproach(detail, foundation);
+    for (let index = first + 1; index < structures.length; index++) {
+      const neighbor = structures[index];
+      if (!overlapsFront(detail, neighbor)) continue;
+      groups = groups.flatMap((group) => clearApproach(group, neighbor));
+    }
+    foreground.push(...groups);
+  }
+  return {
+    background: background.sort(compareDepth),
+    foreground: foreground.sort(compareDepth),
   };
 }

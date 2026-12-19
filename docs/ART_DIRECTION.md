@@ -44,6 +44,10 @@ Start from these material ramps in the [reference generator](../scripts/palette.
 | Vaelith's cloak | `#461930` | `#AB2A25` | `#FB7850` |
 | Roof and snow | `#242451` | `#5366A7` | `#F5FAFC` |
 
+## Terrain integration
+
+Every new terrain feature, site and structure must look rooted in the landscape. Preserve the surrounding terrain’s natural joins across tile boundaries. Use the place where a feature touches the ground to decide what passes in front of it. For example, if a tree trunk stands in front of a wall, its crown must overlap that wall too. Keep entrances, travel routes and distinctive silhouettes readable. Verify the result with the [terrain review checks](../art/README.md#required-checks-for-terrain-features).
+
 - Break repeated contours across tile edges. Join crowns and foothills over shared ground. Keep a one-tile glade open, a pass legible and the dry bank continuous with its neighboring soil.
 - Keep the 4 × 4 ordered fog pattern anchored to logical map pixels. Dither into the known side. Preserve solid unexplored ground and a lighter veil over remembered terrain.
 - Draw a site as a feature on existing ground. Supply a ground anchor and an entrance clearance with each new design. The current depth estimate places the foundation 40 logical pixels below the tile top and reserves seven pixels on either side of centre. A foreground crown can cover the lower masonry while leaving the door open.
@@ -51,7 +55,9 @@ Start from these material ramps in the [reference generator](../scripts/palette.
 
 For [nodes](GAME_DESIGN.md#nodes), draw the landform first. Carry slopes, canopy or water through the tile and give the school a characteristic silhouette and a small material cue. Avoid circular bases and uniform outlines around natural features. Amberheart uses the mountain frame budget. Its two low crags and gold seams must read differently from a blocked white summit. Keep this distinction visible under the memory veil. Compare [normal density](../art/proofs/amberheart-1x.png) and [double density](../art/proofs/amberheart-2x.png) after running `pnpm art:proof`.
 
-Give built anchors a foundation at the same depth as nearby buildings. The wardstone’s steps reach 42 logical pixels down the tile. Place its beacon ten pixels from the west edge beside a landmark and fifteen on tiles without a landmark. Keep this placement fixed when a unit arrives. The jade light remains visible over Vaelith’s shoulder and goes dark when disabled. Compare [the four settings at normal density](../art/proofs/wardstone-1x.png) and [double density](../art/proofs/wardstone-2x.png).
+Compare the bottom of the trunk or rock with the foundation to decide overlap. A tree rooted in front should cover part of the wall. Leave room for the steps and vary the scale of neighboring growth. Keep the silhouette of a snowcap or mineral ridge intact.
+
+Give built anchors a foundation at the same depth as nearby buildings. The tower wall meets the ground 39 logical pixels from the tile top. Keep four pixels clear on each side of its entrance. The wardstone’s steps reach 42 logical pixels down the tile. Place its beacon ten pixels from the west edge beside a landmark and fifteen on tiles without a landmark. Keep this placement fixed when a unit arrives. The jade light remains visible over Vaelith’s shoulder and goes dark when disabled. Compare [the four settings at normal density](../art/proofs/wardstone-1x.png) and [double density](../art/proofs/wardstone-2x.png).
 
 ## Map overlays
 

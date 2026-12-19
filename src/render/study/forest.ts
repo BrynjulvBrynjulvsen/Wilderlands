@@ -1,12 +1,8 @@
 import { size, tile, type View } from "../../core/valley";
 import { tilePixels } from "../camera";
 
-import {
-  centerJitterPixels,
-  knownGround,
-  variation,
-  type Detail,
-} from "./landscape";
+import { knownGround, variation, type Detail } from "./landscape";
+const centerJitterPixels = 2;
 const half = tilePixels / 2;
 const regionPixels = 3 * tilePixels;
 const directions = [

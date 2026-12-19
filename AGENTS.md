@@ -10,6 +10,10 @@ Use `pnpm smoke:docker` for desktop-independent browser tests with a local Docke
 
 For interaction changes, follow the strategy controls section of docs/GAME_DESIGN.md. Consider familiar 1990s and early 2000s strategy game conventions, visible shortcuts, focus, and accidental repeated input.
 
+## Terrain integration is required
+
+Every new terrain feature, site and structure must blend into the surrounding landscape. Follow the [terrain integration rules](docs/ART_DIRECTION.md#terrain-integration) and include a [connected scene proof](art/README.md#required-checks-for-terrain-features) that shows how it meets nearby ground and overlaps other features.
+
 ## Readability is required
 
 Apply these rules to new and changed code, including tests. During review, check that a reader can identify the intent, inputs, state changes and ordering constraints without tracing every expression.

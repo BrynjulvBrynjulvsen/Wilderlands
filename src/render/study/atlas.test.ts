@@ -5,7 +5,14 @@ import { test, expect, vi, beforeAll, afterAll } from "vitest";
 import { snapshot, reveal, tile, valley, x, y } from "../../core/valley";
 import { previewRoute } from "../../core/movement";
 import { createSceneLayers } from "../scene";
-import { planGroundPatches, planHighlands } from "./landscape";
+import { previewWard } from "../../core/wardstone";
+import {
+  groundContact,
+  planForeground,
+  type Detail,
+  planGroundPatches,
+  planHighlands,
+} from "./landscape";
 import { shore } from "./frames";
 import type { Terrain } from "../../core/valley";
 import { createAtlas, bankShape, type ArtMode } from "./atlas";
@@ -844,3 +851,123 @@ test.each([1, 2])(
     }
   },
 );
+
+test.each([1, 2])(
+  "tower foundations in woodland and highlands at density %i",
+  async (resolution) => {
+    const ground = fixtureView([
+      "...........",
+      ".FFFF.FRRR.",
+      ".FFFF.FRRR.",
+      ".FFFF.FRRR.",
+      ".FFFF.FRRR.",
+      "...........",
+    ]);
+    const scene = { view: ground, selected: false, hover: null, route: null };
+    const app = new Application();
+    const width = 3 * tilePixels;
+    await app.init({
+      width,
+      height: width,
+      resolution,
+      autoStart: false,
+      preference: "canvas",
+      manageImports: false,
+      eventMode: "none",
+    });
+    const layers = createSceneLayers(app, scene, await readAtlas("painted"));
+    try {
+      const canvas = app.canvas as unknown as Canvas;
+      const locations = [tile(2, 2), tile(4, 3), tile(7, 3), tile(8, 2)];
+      const strip = createCanvas(
+        canvas.width * locations.length,
+        canvas.height,
+      );
+      function pixels() {
+        return canvas
+          .getContext("2d")
+          .getImageData(0, 0, canvas.width, canvas.height).data;
+      }
+      function matchesFrame(expected: Uint8ClampedArray) {
+        return pixels().every((value, index) => value === expected[index]);
+      }
+      for (const [column, at] of locations.entries()) {
+        layers.world.position.set(
+          (1 - x(at)) * tilePixels,
+          (1 - y(at)) * tilePixels,
+        );
+        // Start construction on site and then walk away to inspect the footing.
+        const view = { ...ground, stack: { ...ground.stack, at } };
+        const order = {
+          type: "ward" as const,
+          stackId: view.stack.id,
+          revision: view.wardRevision,
+          at,
+          power: 4,
+        };
+        const preview = previewWard(view, order, 0)!;
+        const local = { ...scene, view };
+        layers.update(local, false);
+        const before = pixels();
+        layers.update({ ...local, preview }, false);
+        const proposed = pixels();
+        expect(matchesFrame(before)).toBe(false);
+        layers.update(local, false);
+        expect(matchesFrame(before)).toBe(true);
+        layers.update({ ...scene, view: preview.after }, false);
+        expect(matchesFrame(proposed)).toBe(true);
+        const built = { ...preview.after, stack: ground.stack };
+        layers.update({ ...scene, view: built }, false);
+        strip.getContext("2d").drawImage(canvas, column * canvas.width, 0);
+        const removal = previewWard(built, { ...order, power: null })!;
+        layers.update({ ...scene, view: built, preview: removal }, false);
+        const withdrawn = pixels();
+        layers.update(scene, false);
+        expect(matchesFrame(withdrawn)).toBe(true);
+      }
+      await saveProof(strip, "foundations-" + resolution + "x");
+    } finally {
+      app.destroy(false, { children: true });
+      layers.destroyTextures();
+    }
+  },
+);
+
+test("trunks and rock bases determine which side of the masonry is visible", () => {
+  const ground = fixtureView(["...", "...", "..."]);
+  const at = tile(1, 1);
+  const view = {
+    ...ground,
+    wardstones: [{ at, power: 2, influence: 1, status: "active" as const }],
+  };
+  // A taller tree has a more northern centre but its trunk is closer to the viewer.
+  const front: Detail = {
+    centerX: 47,
+    centerY: 80,
+    diameter: 32,
+    frame: "pineCrown",
+    remembered: false,
+  };
+  const rear: Detail = { ...front, centerY: 81, diameter: 12 };
+  const rock: Detail = {
+    ...front,
+    frame: "outcrop",
+    centerX: 78,
+    centerY: 84,
+    diameter: 24,
+  };
+  const { foreground, background } = planForeground(view, [rear, front, rock]);
+  expect(background).toEqual([rear]);
+  expect(foreground.map((detail) => detail.frame)).toEqual([
+    "outcrop",
+    "pineCrown",
+  ]);
+  expect(foreground.map(groundContact)).toEqual([
+    groundContact(rock),
+    groundContact(front),
+  ]);
+  for (const detail of foreground) {
+    const left = detail.centerX - Math.floor(detail.diameter / 2);
+    expect(left + detail.diameter <= 59 || left >= 67).toBe(true);
+  }
+});

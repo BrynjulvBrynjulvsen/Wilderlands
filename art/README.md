@@ -22,6 +22,12 @@ Every new icon and state variant must match the painted pixel art reference. Use
 
 For map icons, pack the artwork in a transparent 96 × 96 frame and apply the shared palette during packing. Include a scene proof at 100% zoom at both display densities. Review it beside existing painted sites and with an occupying unit. Check remembered, disabled and preview states where applicable. Verify that the silhouette and essential details survive at 48 logical pixels before merging.
 
+## Required checks for terrain features
+
+For every new terrain feature, site or structure, include a repeatable scene in `pnpm art:proof`. Show it in its natural surroundings and at a relevant terrain boundary at both display densities. Check ground contact, shadows, continuous edges, foreground overlap and access to entrances. Compare against the [terrain integration rules](../docs/ART_DIRECTION.md#terrain-integration) at playing size.
+
+For placeable features, check that preview and construction use the same footprint. Cancel the preview and verify the original terrain returns. Check removal where supported and confirm that unseen terrain cannot affect visible placement.
+
 For [magical terrain](../docs/GAME_DESIGN.md#nodes), compare [the ordinary ground and the magical variant](proofs/mineral-ridge-2x.png) in the same neighborhood. Check that the natural joins survive and that the player can read the cost of travel from the terrain. Review [Amberheart](proofs/amberheart-2x.png) bare, warded, occupied, disabled and remembered.
 
 Review the [wardstone at normal density](proofs/wardstone-1x.png) and [double density](proofs/wardstone-2x.png) on meadow, Amberheart, Ironfall and Highkeep. Check that the foundation meets the ground and the beacon remains visible behind the expedition. The packed artwork includes the contact shadow, stairs, masonry and light. Both operating states use the same foundation.
@@ -59,6 +65,8 @@ Check [site movement](proofs/site-movement.png) after running `pnpm art:proof`. 
 Compare [the known sites](proofs/sites.png) with [the same ground without reports](proofs/sites-terrain.png). Highkeep remains in both because it belongs to the player. Ironfall and Thornmaw should sit among trees while Vesper stands on open ground. A small patch of rubble or worn earth is packed into each transparent illustration. Check [remembered sites](proofs/forest-memory.png) for legible, dimmed buildings.
 
 ## Foreground trees
+
+Compare the [terrain surrounding towers](proofs/foundations-1x.png) at normal and [double density](proofs/foundations-2x.png). The columns show dense forest, a forest edge, a wooded slope and a ridge. Check where each tree or outcrop touches the ground relative to the tower steps. Preview a new tower, then cancel and check that the original terrain returns exactly.
 
 Inspect [Ironfall at double density](proofs/ironfall.png). A foreground oak overlaps the lower left stones while the rails and roof stay clear. The connected study estimates trunk depth from each cluster's painted base. Adjust the foundation and entrance measurements in `landscape.ts` if the sprite proportions change.
 
