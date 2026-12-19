@@ -87,3 +87,25 @@ test("find a landmark, inspect another and resume the original order", async ({
   await expect(mine).toContainText("Visited");
   await expect(page.locator(".report")).toContainText("iron veins");
 });
+
+for (const mode of ["study", "forest"]) {
+  test(`the ${mode} atlas loads and keeps ordinary discovery rules`, async ({
+    page,
+  }, info) => {
+    const atlas = page.waitForResponse(
+      (response) =>
+        response.url().includes("northvale") && response.url().endsWith(".png"),
+    );
+    await page.goto("/?art=" + mode);
+    expect((await atlas).ok()).toBe(true);
+    await expect(page.getByRole("button", { name: "End Turn" })).toBeEnabled();
+    await expect(page.locator(".discoveries")).toHaveCount(0);
+    await page.mouse.click(548, 422, { button: "right" });
+    await expect(
+      page.getByRole("button", { name: /Ironfall Mine/ }),
+    ).toBeVisible();
+    await page
+      .locator("#map canvas")
+      .screenshot({ path: info.outputPath("illustrated.png") });
+  });
+}

@@ -3,6 +3,14 @@ import { x, y, type View, type Terrain } from "../core/valley";
 import type { Route } from "../core/movement";
 import { tilePixels } from "./camera";
 import { ground, landmarkMarker, marker } from "./markers";
+import { bankShape, quarters, type StudyAtlas } from "./study/atlas";
+import { planForest } from "./study/forest";
+import {
+  planHighlands,
+  planGroundPatches,
+  planForeground,
+  type Detail,
+} from "./study/landscape";
 
 export interface Scene {
   view: View;
@@ -68,15 +76,28 @@ function drawOverlay(
       .stroke({ color: 0xffffff, width: 2 });
 }
 
-export function createSceneLayers(app: Application, initial: Scene) {
+export function createSceneLayers(
+  app: Application,
+  initial: Scene,
+  atlas?: StudyAtlas,
+) {
   const world = app.stage.addChild(new Container());
   const textures = new Map<string, Texture>();
   const cells = initial.view.terrain.map(() => world.addChild(new Sprite()));
-  const fortress = world.addChild(marker("fortress"));
+  const soil = world.addChild(new Container<Sprite>());
+  const banks = world.addChild(new Container<Sprite>());
+  const relief = world.addChild(new Container<Sprite>());
+  const fortress = world.addChild(
+    atlas?.sprite("fortress") ?? marker("fortress"),
+  );
   const landmarks = world.addChild(new Container());
-  const siteMarkers = new Map<string, Graphics>();
+  const siteMarkers = new Map<string, Graphics | Sprite>();
   const path = world.addChild(new Graphics());
-  const hero = world.addChild(marker("hero"));
+  // The route crosses Highkeep but passes behind reported sites. Nearby
+  // treetops may overlap a facade. Elin must stay visible throughout a walk.
+  if (atlas) world.swapChildren(path, landmarks);
+  const foregroundTrees = world.addChild(new Container<Sprite>());
+  const hero = world.addChild(atlas?.sprite("hero") ?? marker("hero"));
 
   function terrainTexture(terrain: Terrain | null, tileId: number) {
     const variant = terrain
@@ -98,26 +119,116 @@ export function createSceneLayers(app: Application, initial: Scene) {
     return texture;
   }
 
+  function updateSoil(view: View, atlas: StudyAtlas) {
+    const patches = planGroundPatches(view);
+    patches.forEach((patch, index) => {
+      const sprite = soil.children[index] ?? soil.addChild(new Sprite());
+      sprite.visible = true;
+      sprite.texture = atlas.texture(patch.frame);
+      sprite.position.set(
+        patch.centerX - tilePixels / 2,
+        patch.centerY - tilePixels / 2,
+      );
+      sprite.tint = patch.remembered ? 0x849499 : 0xffffff;
+    });
+    for (let index = patches.length; index < soil.children.length; index++)
+      soil.children[index].visible = false;
+  }
+
+  function updateBanks(view: View, atlas: StudyAtlas) {
+    let used = 0;
+    view.terrain.forEach((ground, at) => {
+      if (ground !== "River") return;
+      quarters.forEach((quarter, index) => {
+        const shape = bankShape(view, at, quarter);
+
+        const sprite = banks.children[used] ?? banks.addChild(new Sprite());
+        used++;
+        sprite.visible = true;
+        sprite.texture = atlas.bankTexture(at, shape, index);
+        sprite.tint = cells[at].tint;
+        sprite.position.set(
+          x(at) * tilePixels + (quarter.dx > 0 ? tilePixels / 2 : 0),
+          y(at) * tilePixels + (quarter.dy > 0 ? tilePixels / 2 : 0),
+        );
+      });
+    });
+    for (let index = used; index < banks.children.length; index++)
+      banks.children[index].visible = false;
+  }
+
+  function updateRelief(view: View, atlas: StudyAtlas) {
+    const { crowns, glades } = planForest(view);
+    for (const at of glades) cells[at].texture = atlas.texture("glade");
+    // Sort once per new view. Both passes reuse sprites during camera and hover updates.
+    const details = crowns.concat(planHighlands(view));
+    // Keep impassable snowcaps above the smaller foothills.
+    details.sort((back, front) => {
+      if (back.frame === "summit" && front.frame !== "summit") return 1;
+      if (front.frame === "summit" && back.frame !== "summit") return -1;
+      return back.centerY - front.centerY;
+    });
+    const { background, foreground } = planForeground(view, details);
+    drawDetails(relief, background, atlas);
+    drawDetails(foregroundTrees, foreground, atlas);
+  }
+
+  function drawDetails(
+    layer: Container<Sprite>,
+    details: Detail[],
+    atlas: StudyAtlas,
+  ) {
+    details.forEach((detail, index) => {
+      const sprite = layer.children[index] ?? layer.addChild(new Sprite());
+      sprite.visible = true;
+      sprite.texture = atlas.texture(detail.frame);
+      sprite.position.set(
+        detail.centerX +
+          (detail.mirrored ? detail.diameter : 0) -
+          Math.floor(detail.diameter / 2),
+        detail.centerY - Math.floor(detail.diameter / 2),
+      );
+      sprite.scale.set(detail.diameter / tilePixels);
+      if (detail.mirrored) sprite.scale.x *= -1;
+      sprite.tint = detail.remembered ? 0x849499 : 0xffffff;
+    });
+    for (let index = details.length; index < layer.children.length; index++)
+      layer.children[index].visible = false;
+  }
+
   function updateTerrain(view: View) {
     cells.forEach((sprite, tileId) => {
       const terrain = view.terrain[tileId];
-      sprite.texture = terrainTexture(terrain, tileId);
+      sprite.texture =
+        atlas?.terrain(view, tileId) ?? terrainTexture(terrain, tileId);
       positionOnTile(sprite, tileId);
       const remembered = terrain !== null && !view.visible.has(tileId);
       sprite.tint = remembered ? 0x849499 : 0xffffff;
     });
+    if (atlas?.mode === "forest") {
+      updateSoil(view, atlas);
+      updateBanks(view, atlas);
+      updateRelief(view, atlas);
+    }
     positionOnTile(fortress, view.fortress);
   }
 
   function updateLandmarks(view: View) {
+    // A fresh snapshot may know fewer sites than the previous one.
+    for (const graphic of siteMarkers.values()) graphic.visible = false;
     for (const report of view.reports) {
       let graphic = siteMarkers.get(report.id);
       if (!graphic) {
-        graphic = landmarks.addChild(landmarkMarker(report.kind));
-        positionOnTile(graphic, report.at);
+        graphic = landmarks.addChild(
+          atlas?.sprite(report.kind) ?? landmarkMarker(report.kind),
+        );
         siteMarkers.set(report.id, graphic);
       }
-      graphic.alpha = view.visible.has(report.at) ? 1 : 0.6;
+      positionOnTile(graphic, report.at);
+      const remembered = !view.visible.has(report.at);
+      // Dim the illustration without letting branches show through its walls.
+      if (atlas) graphic.tint = remembered ? 0xabb4ba : 0xffffff;
+      else graphic.alpha = remembered ? 0.6 : 1;
       graphic.visible = view.hero !== report.at;
     }
   }
@@ -145,6 +256,7 @@ export function createSceneLayers(app: Application, initial: Scene) {
   }
 
   function destroyTextures() {
+    atlas?.destroy();
     textures.forEach((texture) => texture.destroy(true));
   }
   return { world, update, drawWalkFrame, destroyTextures };

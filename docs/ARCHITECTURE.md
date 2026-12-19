@@ -46,3 +46,33 @@ Playtest whether the terrain creates meaningful choices. In Northvale the ridge 
 The scenario owns landmark IDs and positions independently of terrain. After initialization, each successful step and each turn change, reveal terrain and observe visible landmarks in scenario order. Discovery owns the reports, ordered by first sighting. A walk or turn fact precedes any new discovery and first investigation facts. Reports persist in session state. A future save will need the original visit and last observation because neither can be reconstructed from the current world alone.
 
 The player snapshot excludes world site definitions. A sighting copies the observable condition. Only the first visit adds a finding. Out-of-sight reports retain the earlier observation until sight returns. Route search has no site costs. Pixi draws markers from reports and React keeps the inspected tile separate from the simulation destination. Hover temporarily overrides inspection. Playback and skipping publish the same completed observations.
+
+### Optional illustrated map
+
+Keep PixiJS. The [Northvale study](../art/README.md) established that a shared sprite atlas can carry the [visual direction](GAME_DESIGN.md#visual-direction) through the existing camera, picking and playback code. The default map still uses placeholder graphics. `?art=study` shows individual illustrated tiles. `?art=forest` adds connected terrain and foreground trees. All three consume the same player view.
+
+#### What the atlas owns
+
+[The importer](../scripts/pack-study.ts) crops the original sheet and paints reusable ground, bank and transparent detail frames offline. [Frame order](../src/render/study/frames.ts) is shared with [the loader](../src/render/study/atlas.ts). A 96 × 96 frame spans 48 × 48 logical map units with nearest sampling. Canvas device resolution and camera zoom are independent. Each mounted renderer owns one atlas source. Destroy the scene children first, then release the frames and their shared source once.
+
+#### What the map computes
+
+Use a small set of painted shapes and select or place them from known neighbors. This preserves control over silhouettes without painting every combination of terrain types. The cost is extra overlapping sprites and work when the view changes.
+
+- Read only player-known terrain. Unknown ground supplies no land evidence for banks and no support for shared corners. A new observation can change a local seam. Derive variation from map coordinates so unrelated discoveries leave existing trees still. Handcrafted and generated maps follow the same rules. Save world state and knowledge independently of the cosmetic placements.
+- [Forest placement](../src/render/study/forest.ts) assigns one owner to each center, shared edge and four-tile corner. Fill three wooded quadrants to round an inside corner. Leave diagonal pairs open. Only a meadow with eight known wooded neighbors gets a glade floor.
+- [Highlands and soil](../src/render/study/landscape.ts) share outcrops between ridges and peaks. Diagonal joins require two known meadow shoulders. Ground patches shade mixed edges while avoiding real meadow and fog. Each river quarter tests two sides and a diagonal to select open water, a straight bank, a bend or a cove. Transparent dry banks expose the ground below.
+- Sites and Highkeep leave the terrain plan intact. A site report controls its marker and can affect how nearby trees are drawn. Moving onto a reported site hides its marker under Elin. Remembered illustrations use tint so branches stay behind opaque walls.
+
+#### Draw order and lifetime
+
+[The connected scene](../src/render/scene.ts) draws from back to front in this order.
+
+1. Ground or fog, soil patches, then river quarters.
+2. Background trees and rocks sorted by vertical center, with summits last so blocked peaks remain legible.
+3. Highkeep, route and selection graphics, then reported sites. The route crosses the fortress but passes behind site entrances.
+4. Foreground crowns, then Elin. Estimate trunk depth from the painted base. Keep the central cluster behind the roof and fit a crossing crown beside the entrance. The shared foundation and doorway measurements are specific to this atlas. Recheck them when changing crops or proportions.
+
+Recompute placement and sorting when the view object changes. Reuse sprite slots and hide surplus ones. Hover and camera changes reuse the current plan. Walk frames move the hero independently. Profile snapshot cost, overdraw and memory on larger worlds before adding chunking or caching.
+
+[Rendering tests](../src/render/study/atlas.test.ts) exercise the Pixi canvas renderer, including visibility changes, mixed borders and the Ironfall doorway. [Browser tests](../e2e/walk.spec.ts) exercise discovery in both illustrated modes. Neither suite measures GPU performance. See the [art review guide](../art/README.md) for reproducible comparisons.

@@ -1,0 +1,49 @@
+# Northvale art study · 19 December 2026
+
+[Play connected terrain](http://127.0.0.1:5173/?art=forest), [inspect individual tiles](http://127.0.0.1:5173/?art=study) or [compare the baseline](http://127.0.0.1:5173/) with the same starting state. Opening a new session resets travel. The study uses the ordinary camera, movement, hidden information and React interface.
+
+## Decision
+
+Keep PixiJS for the next art pass. See the [visual decisions](../docs/GAME_DESIGN.md#visual-direction) and [rendering architecture](../docs/ARCHITECTURE.md#optional-illustrated-map). The renderer already positions sprites on a square grid. The placeholder string patterns are a way to draw temporary textures. Replacing them with a PNG atlas requires no change to the simulation, camera math or input. The current trial uses a single 576 × 960 texture with 58 frames, about 2.11 MiB of decoded RGBA pixels before renderer overhead. Actual GPU memory use remains unmeasured.
+
+## Review at gameplay scale
+
+- At 100%, look for Elin's red cloak and Highkeep's blue roofs against busy terrain. At 125%, check the thin edges of the bow and tower against the 100% view. Nearest sampling preserves crisp edges but fractional pixel ratios can make thin features uneven.
+- Move east once, then hover over Ironfall. The route passes behind the landmark so the mine entrance stays legible. Check whether the destination is obvious. Move back west to see the last report in dimmed terrain.
+- Compare 200% on a standard display with 100% at double pixel density. Both give a 96-pixel frame 96 physical pixels. Extra detail is useful there. At 100% on a standard display it is much easier to read a strong silhouette than the observatory's brass rings.
+
+The strongest remaining visual issue is repeated clusters of identical trees and rocks. The connected study below tests how far we can take the existing silhouettes. Review the more frontal buildings against the overhead terrain. Keep selection and movement readable through every change. For a first motion test, swap a few painted water or pennant frames independently of the movement clock, stop updating while hidden and respect reduced motion. This study is static apart from existing movement.
+
+## Source and build
+
+The built-in OpenAI image generator produced [the original transparent sheet](source/northvale.png) from the [recorded prompt](source/prompt.txt). No third-party game images were supplied. Treat it as visual development material. The source spacing is uneven. The import script records the crop boxes explicitly.
+
+- Run `pnpm art:pack` on Node 24 or 26 to rebuild [the runtime PNG](../src/render/study/northvale.png). It packs the nine illustrations, seeded ground textures, fog, transparent terrain details, 16 whole-tile river masks and 20 channel frames for quarter selection. Only the runtime PNG ships in the app. The Node canvas dependency is for tooling and tests.
+- Run `pnpm art:proof` to generate local PNGs under `art/proofs/`. These use the real Pixi scene and Canvas renderer in Node. The overview fixture deliberately shows all sites for comparison. The fog and memory fixtures exercise different levels of player knowledge. The browser study keeps normal visibility.
+- For browser verification, run `pnpm smoke:docker` with a local Docker engine. Compare the study on actual displays before choosing final resolution, filtering and zoom steps. Offscreen tests do not measure browser frame time, device-specific sampling or GPU memory.
+
+## Connected woodland experiment
+
+[Play the connected version](http://127.0.0.1:5173/?art=forest) or compare [the same test layout at normal scale](proofs/glades.png) and [double density](proofs/glades-2x.png) after running `pnpm art:proof`. The left half uses individual terrain sprites. The right half uses the canopy layer. The upper left ring in each half surrounds one meadow. Compare it with the broken ring and the diagonal gaps on the right. The fixture is separate from the playable valley.
+
+The experiment reuses the original pine and oak artwork. Large groups cover woodland interiors. Smaller trees vary in size and position along the meadow boundary. Three forest quadrants soften a concave corner. Diagonal pairs leave an opening. An entirely enclosed meadow gets a warm patch of light and a shaded rim. The effects are cosmetic. Hover over an uneven edge and check that the cost and movement preview remain understandable.
+
+The atlas now includes two transparent canopy frames and a glade floor. Review [the valley overview](proofs/forest-map.png), [initial fog](proofs/forest-start.png) and [remembered terrain](proofs/forest-memory.png). The current tree clusters can feel dense. Check the readability of single-tile paths before deciding whether to replace the original study.
+
+## Rivers and highlands
+
+Compare the [island, bends and mountain pass](proofs/terrain.png) or [double density version](proofs/terrain-2x.png). On the right, the banks curve around an island and taper around the ends of a channel. Each river quarter chooses from five shapes in four variations. The bank profiles match at the joins. Reusing the atlas costs four quarter sprites per river tile.
+
+The ridges share rocky outcrops. Smaller foothills overlap meadow edges and the trees come closer to the water. Snowcaps draw last in the background relief pass so blocked peaks remain recognizable. In the playable valley, hover across the western river crossing and the ridge east of Elin. Watch for a difference between the apparent terrain and the movement preview, especially where diagonal rocks meet. The original grid still determines movement.
+
+## Mixed borders
+
+Compare [forest, highlands and river](proofs/mixed.png) or [double density](proofs/mixed-2x.png). On the right, look for trees growing between rocks and different ground on opposite banks. The meadow strip below the mountains should stay open. Shared edges and corners use patches of forest litter, loose stone or a mix of both. The dry areas of river sprites are transparent so the underlying soil reaches the waterline.
+
+## Landmark overlays
+
+Compare [the known sites](proofs/sites.png) with [the same ground without reports](proofs/sites-terrain.png). Highkeep remains in both because it belongs to the player. Ironfall and Thornmaw should sit among trees while Vesper stands on open ground. A small patch of rubble or worn earth is packed into each transparent illustration. Check [remembered sites](proofs/forest-memory.png) for legible, dimmed buildings.
+
+## Foreground trees
+
+Inspect [Ironfall at double density](proofs/ironfall.png). A foreground oak overlaps the lower left stones while the rails and roof stay clear. The connected study estimates trunk depth from each cluster's painted base. Adjust the foundation and entrance measurements in `landscape.ts` if the sprite proportions change.

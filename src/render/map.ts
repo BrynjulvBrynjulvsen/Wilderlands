@@ -3,6 +3,7 @@ import { size, x, y } from "../core/valley";
 import { pickTile, zoomAround, tilePixels } from "./camera";
 import { createSceneLayers, type Scene } from "./scene";
 import { playback, type Walk } from "../presentation/playback";
+import { loadStudyAtlas } from "./study/atlas";
 
 export async function mount(
   host: HTMLElement,
@@ -14,6 +15,9 @@ export async function mount(
     scale: (percent: number) => void;
   },
 ) {
+  const art = new URLSearchParams(location.search).get("art");
+  const atlas =
+    art === "study" || art === "forest" ? await loadStudyAtlas(art) : undefined;
   const app = new Application();
   await app.init({
     width: host.clientWidth,
@@ -26,7 +30,7 @@ export async function mount(
   const canvas = app.canvas;
   host.append(canvas);
 
-  const layers = createSceneLayers(app, initial);
+  const layers = createSceneLayers(app, initial, atlas);
   const { world } = layers;
   let scene = initial;
   let tileSize = tilePixels;

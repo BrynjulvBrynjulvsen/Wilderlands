@@ -1,0 +1,31 @@
+export const shore = { open: 0, vertical: 1, horizontal: 2, bend: 3, cove: 4 };
+export const shoreCount = Object.keys(shore).length;
+// Packing order shared by the offline importer and the renderer.
+export const frames = [
+  "grass0",
+  "grass1",
+  "grass2",
+  "grass3",
+  "pine",
+  "oak",
+  "ridge",
+  "peak",
+  "fortress",
+  "mine",
+  "lair",
+  "observatory",
+  "hero",
+  "fog",
+  ...Array.from({ length: 16 }, (_, mask) => "river" + mask),
+  "pineCrown",
+  "oakCrown",
+  "glade",
+  "summit",
+  "outcrop",
+  "duff",
+  "scree",
+  "woodedSlope",
+  ...Array.from({ length: 4 * shoreCount }, (_, index) => "channel" + index),
+] as const;
+export const columns = 6;
+export const bank = { north: 1, east: 2, south: 4, west: 8 };

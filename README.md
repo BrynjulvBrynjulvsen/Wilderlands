@@ -17,14 +17,16 @@ Run `pnpm typecheck`, `pnpm test` and `pnpm build`. These checks require no brow
 
 With a local Docker engine running, run `pnpm smoke:docker`. This builds the game and a Linux image with the locked Playwright version. The initial image build needs internet access. The test runs as a non-root user with loopback networking only, no host mounts and no published ports. The command copies test output including the route screenshot into `test-results/docker/` and removes the test container. The image and build cache stay local.
 
-For a separate Colima VM on this Mac, run the following in a normal terminal. The inline environment keeps VM files under ~/code and leaves the active Docker context alone.
+For the dedicated Colima VM on this Mac, run the following in a normal terminal from the project directory. Lima needs access to the macOS boot session ID, which can be blocked in a restricted agent session.
 
 ```sh
-HOME="$HOME/code/.wilderlands-vm" PATH="/opt/homebrew/opt/docker/bin:$PATH" colima start wilderlands --activate=false --mount none --disk 16 --memory 3
+pnpm colima start
 pnpm smoke:docker
 ```
 
-The script prefers this VM's socket when present, unless DOCKER_HOST or DOCKER_CONTEXT is explicitly set. Use a local engine you trust. Stop the dedicated VM with `HOME="$HOME/code/.wilderlands-vm" PATH="/opt/homebrew/opt/docker/bin:$PATH" colima stop wilderlands`.
+The wrapper uses a private home at `~/code/.wilderlands-vm` and leaves the active Docker context alone. Use `pnpm colima status` to see the profile even when plain `colima list` omits it. Use `pnpm colima stop` when finished. The smoke test prefers this VM's socket when present, unless DOCKER_HOST or DOCKER_CONTEXT is explicitly set. Use a local engine you trust.
+
+For restricted agent sessions, allow the dedicated Unix socket at `~/code/.wilderlands-vm/.colima/wilderlands/docker.sock` using its absolute path. The smoke script uses a separate Docker CLI configuration under the VM home to find Homebrew Buildx when available. An explicit `DOCKER_CONFIG` takes precedence.
 
 On a machine with native browser support, an alternative is `pnpm exec playwright install chromium --only-shell` once, then `pnpm build && pnpm smoke`. Playwright serves dist on loopback port 4186.
 
@@ -35,3 +37,7 @@ Scout east from Highkeep. Hover a landmark, click to inspect it or choose its na
 For a repeatable check, right-click (22, 17) from the start. Inspect Thornmaw Lair from the list after the first walk. The Continue button should still target Ironfall Mine. End Turn and Continue twice. On turn 3, check the mine finding and the new observatory sighting. Return to Highkeep and inspect the mine again for a dated report.
 
 See the [implementation sequence](docs/IMPLEMENTATION_PLAN.md) for the current milestone and playtest questions.
+
+## Illustrated map experiment
+
+Run `pnpm dev` and open [connected terrain](http://127.0.0.1:5173/?art=forest). Compare [individual illustrated tiles](http://127.0.0.1:5173/?art=study) or [the default placeholders](http://127.0.0.1:5173/). Each page starts a fresh game. See the [visual decisions](docs/GAME_DESIGN.md#visual-direction), [rendering architecture](docs/ARCHITECTURE.md#optional-illustrated-map) and [art study](art/README.md) for the source sheet and repeatable comparisons.

@@ -5,10 +5,13 @@
   "packageManager": "pnpm@12.15.0",
   "scripts": {
     "dev": "vite",
+    "art:pack": "node --experimental-strip-types scripts/pack-study.ts",
+    "art:proof": "ART_PROOF=1 vitest run src/render/study",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run src",
     "smoke": "playwright test",
+    "colima": "sh scripts/colima.sh",
     "smoke:docker": "sh scripts/smoke-docker.sh"
   },
   "dependencies": {
@@ -17,6 +20,7 @@
     "react-dom": "^19"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "@playwright/test": "^1.56",
     "@types/node": "^24",
     "@types/react": "^19",

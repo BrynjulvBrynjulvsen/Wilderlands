@@ -1,0 +1,449 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import { createCanvas, loadImage, Image, type Canvas } from "@napi-rs/canvas";
+import { Application, BrowserAdapter, DOMAdapter, Ticker } from "pixi.js";
+import { test, expect, vi, beforeAll, afterAll } from "vitest";
+import { snapshot, reveal, tile, valley, x, y } from "../../core/valley";
+import { previewRoute } from "../../core/movement";
+import { createSceneLayers } from "../scene";
+import { planGroundPatches, planHighlands } from "./landscape";
+import { shore } from "./frames";
+import type { Terrain } from "../../core/valley";
+import { createAtlas, bankShape } from "./atlas";
+import { planForest } from "./forest";
+import { tilePixels } from "../camera";
+
+// Use real Pixi draw calls with an offscreen surface and manually stepped frames.
+const originalAdapter = DOMAdapter.get();
+const autoStart = Ticker.system.autoStart;
+beforeAll(() => {
+  Ticker.system.autoStart = false;
+  vi.stubGlobal("removeEventListener", () => {});
+  vi.stubGlobal("OffscreenCanvas", createCanvas(1, 1).constructor);
+  DOMAdapter.set({
+    ...BrowserAdapter,
+    createCanvas: (width = 1, height = 1) =>
+      createCanvas(width, height) as unknown as HTMLCanvasElement,
+  });
+});
+afterAll(() => {
+  DOMAdapter.set(originalAdapter);
+  Ticker.system.autoStart = autoStart;
+  vi.unstubAllGlobals();
+});
+
+const game = valley();
+const mine = tile(21, 16);
+const region = { left: 7, top: 9, width: 19, height: 13 };
+
+function reviewViews() {
+  // Reveal the landmarks for comparison without adding a reveal option to the game.
+  let visited = game;
+  for (const site of game.sites) {
+    visited = reveal({ ...visited, hero: site.at }).state;
+  }
+  const home = snapshot({ ...visited, hero: game.hero });
+  const allTiles = new Set(game.terrain.keys());
+  const overview = { ...home, terrain: game.terrain, visible: allTiles };
+  return { home, overview };
+}
+
+function colorCount(canvas: Canvas, at: number, pixelsPerTile: number) {
+  const left = (x(at) - region.left) * pixelsPerTile;
+  const top = (y(at) - region.top) * pixelsPerTile;
+  const { data } = canvas
+    .getContext("2d")
+    .getImageData(left, top, pixelsPerTile, pixelsPerTile);
+  return new Set(new Uint32Array(data.buffer, data.byteOffset, data.length / 4))
+    .size;
+}
+
+async function saveProof(canvas: Canvas, name: string) {
+  if (!process.env.ART_PROOF) return;
+  await mkdir("art/proofs", { recursive: true });
+  await writeFile("art/proofs/" + name + ".png", canvas.toBuffer("image/png"));
+}
+
+async function readAtlas(mode: "study" | "forest" = "study") {
+  const image: Image = await loadImage("src/render/study/northvale.png");
+  return createAtlas(image as unknown as HTMLImageElement, mode);
+}
+
+test("unobserved river neighbors do not draw banks", async () => {
+  const atlas = await readAtlas();
+  try {
+    const at = tile(8, 16);
+    const terrain = Array<null | "River" | "Meadow">(game.terrain.length).fill(
+      null,
+    );
+    terrain[at] = "River";
+    const view = { ...snapshot(game), terrain };
+    const unknown = atlas.terrain(view, at);
+    terrain[at + 1] = "River";
+    expect(atlas.terrain(view, at)).toBe(unknown);
+    terrain[at + 1] = "Meadow";
+    expect(atlas.terrain(view, at)).not.toBe(unknown);
+  } finally {
+    atlas.destroy();
+  }
+});
+
+test.each([
+  { zoom: 1, dpr: 1 },
+  { zoom: 1.25, dpr: 1 },
+  { zoom: 2, dpr: 1 },
+  { zoom: 1, dpr: 2 },
+])("Pixi draws the study at zoom $zoom and DPR $dpr", async ({ zoom, dpr }) => {
+  const { home, overview } = reviewViews();
+  const route = previewRoute(overview, mine);
+  const scene = { view: overview, selected: true, hover: null, route };
+  const app = new Application();
+  const cell = tilePixels * zoom;
+  await app.init({
+    width: region.width * cell,
+    height: region.height * cell,
+    resolution: dpr,
+    autoStart: false,
+    preference: "canvas",
+    manageImports: false,
+    eventMode: "none",
+  });
+  const layers = createSceneLayers(app, scene, await readAtlas());
+  try {
+    layers.world.position.set(-region.left * cell, -region.top * cell);
+    layers.world.scale.set(zoom);
+    layers.update(scene, false);
+    const canvas = app.canvas as unknown as Canvas;
+    const pixelsPerTile = cell * dpr;
+    expect(canvas.width).toBe(region.width * pixelsPerTile);
+    // A missing sprite leaves only the handful of colors in the grass palette.
+    for (const location of [
+      game.hero,
+      game.fortress,
+      ...game.sites.map((site) => site.at),
+    ]) {
+      expect(colorCount(canvas, location, pixelsPerTile)).toBeGreaterThan(100);
+    }
+    await saveProof(canvas, "map-" + zoom + "x-" + dpr + "dpr");
+    layers.update({ ...scene, view: home, route: null }, false);
+    expect(home.visible.has(mine)).toBe(false);
+    expect(colorCount(canvas, mine, pixelsPerTile)).toBeGreaterThan(100);
+    if (dpr === 1 && zoom === 1) await saveProof(canvas, "memory");
+    layers.update({ ...scene, view: snapshot(game), route: null }, false);
+    expect(colorCount(canvas, mine, pixelsPerTile)).toBeLessThan(5);
+    if (dpr === 1 && zoom === 1) await saveProof(canvas, "fog");
+  } finally {
+    app.destroy(false, { children: true });
+    layers.destroyTextures();
+  }
+});
+
+const forestFixture = [
+  "..........",
+  ".FFF..FFF.",
+  ".F.F..F.F.",
+  ".FFF..FF..",
+  "......F.F.",
+  "..FFFF..F.",
+  ".FFFF..FF.",
+  "..........",
+];
+
+const terrainFixture = [
+  "..........",
+  ".~~~..PPF.",
+  ".~.~...PF.",
+  ".~~~..RRF.",
+  "....~.R...",
+  ".~~.~..P..",
+  "..~~~.PRR.",
+  "..........",
+];
+const mixedFixture = [
+  "..........",
+  ".FFPP.F~R.",
+  ".FFPR.F~P.",
+  ".RRFF.F~R.",
+  ".PPFF.R~F.",
+  "......P~F.",
+  ".FFRR.R~F.",
+  "..........",
+];
+
+const terrainKey: Record<string, Terrain> = {
+  ".": "Meadow",
+  F: "Forest",
+  R: "Ridge",
+  P: "Peak",
+  "~": "River",
+};
+
+function fixtureView(layout = forestFixture) {
+  const terrain = game.terrain.map((): Terrain => "Meadow");
+  layout.forEach((row, rowIndex) => {
+    for (const [column, ground] of [...row].entries()) {
+      terrain[tile(column, rowIndex)] = terrainKey[ground];
+    }
+  });
+  return { ...snapshot(game), terrain, visible: new Set(terrain.keys()) };
+}
+
+test("only a fully known eight-neighbor ring forms a glade and its center stays open", () => {
+  const view = fixtureView();
+  const { crowns, glades } = planForest(view);
+  expect([...glades]).toEqual([tile(2, 2)]);
+  const center = tilePixels * 2.5;
+  for (const { centerX, centerY, diameter } of crowns) {
+    const distance = Math.max(
+      Math.abs(centerX - center),
+      Math.abs(centerY - center),
+    );
+    expect(distance - diameter / 2).toBeGreaterThanOrEqual(6);
+  }
+  const terrain: ((typeof view.terrain)[number] | null)[] = [...view.terrain];
+  terrain[tile(1, 1)] = null;
+  const partial = planForest({ ...view, terrain });
+  expect(partial.glades.size).toBe(0);
+  for (const crown of partial.crowns) {
+    const fogCenter = tilePixels * 1.5;
+    const distance = Math.max(
+      Math.abs(crown.centerX - fogCenter),
+      Math.abs(crown.centerY - fogCenter),
+    );
+    expect(distance - crown.diameter / 2).toBeGreaterThanOrEqual(
+      tilePixels / 2,
+    );
+  }
+  expect(planForest(view)).toEqual({ crowns, glades });
+});
+
+test("mixed corners and opposite riverbanks respect fog and meadows", () => {
+  const view = fixtureView(mixedFixture);
+  const patches = planGroundPatches(view);
+  function materialAt(column: number, row: number) {
+    return patches.find(
+      (patch) =>
+        patch.centerX === column * tilePixels &&
+        patch.centerY === row * tilePixels,
+    )?.frame;
+  }
+  expect(materialAt(3, 1.5)).toBe("woodedSlope");
+  expect(materialAt(3, 3)).toBe("woodedSlope");
+  expect(materialAt(7, 1.5)).toBe("duff");
+  expect(materialAt(8, 1.5)).toBe("scree");
+  expect(materialAt(7.5, 1.5)).toBeUndefined();
+  expect(materialAt(3, 5)).toBeUndefined();
+  const terrain: (Terrain | null)[] = [...view.terrain];
+  terrain[tile(3, 1)] = null;
+  const partial = planGroundPatches({ ...view, terrain });
+  expect(
+    partial.some(
+      (patch) =>
+        Math.abs(patch.centerX - 3.5 * tilePixels) < tilePixels &&
+        Math.abs(patch.centerY - 1.5 * tilePixels) < tilePixels,
+    ),
+  ).toBe(false);
+});
+
+test("banks connect around an island and stop at unknown ground", () => {
+  const view = fixtureView(terrainFixture);
+  const at = tile(1, 1);
+  expect(bankShape(view, at, { dx: -1, dy: -1 })).toBe(shore.bend);
+  expect(bankShape(view, at, { dx: 1, dy: 1 })).toBe(shore.cove);
+  expect(bankShape(view, at, { dx: -1, dy: 1 })).toBe(shore.vertical);
+  const terrain: (Terrain | null)[] = [...view.terrain];
+  terrain[tile(2, 2)] = null;
+  expect(bankShape({ ...view, terrain }, at, { dx: 1, dy: 1 })).toBe(
+    shore.open,
+  );
+});
+
+test("peaks keep their snowcaps and diagonal foothills avoid fog", () => {
+  const view = fixtureView(terrainFixture);
+  const rocks = planHighlands(view);
+  expect(rocks.filter((rock) => rock.frame === "summit")).toHaveLength(5);
+  const sharedCorner = (rock: (typeof rocks)[number]) =>
+    rock.centerX === tilePixels * 7 && rock.centerY === tilePixels * 5;
+  expect(rocks.filter(sharedCorner)).toHaveLength(1);
+  const terrain: (Terrain | null)[] = [...view.terrain];
+  terrain[tile(7, 4)] = null;
+  expect(planHighlands({ ...view, terrain }).some(sharedCorner)).toBe(false);
+});
+
+test.each([
+  { name: "glades", layout: forestFixture, resolution: 1 },
+  { name: "glades-2x", layout: forestFixture, resolution: 2 },
+  { name: "mixed", layout: mixedFixture, resolution: 1 },
+  { name: "mixed-2x", layout: mixedFixture, resolution: 2 },
+  { name: "terrain", layout: terrainFixture, resolution: 1 },
+  { name: "terrain-2x", layout: terrainFixture, resolution: 2 },
+])(
+  "compare isolated and connected terrain for $name",
+  async ({ name, layout, resolution }) => {
+    const view = fixtureView(layout);
+    const scene = { view, route: null, hover: null, selected: false };
+    const width = layout[0].length * tilePixels;
+    const height = layout.length * tilePixels;
+    const gap = 8;
+    const comparison = createCanvas(
+      (2 * width + gap) * resolution,
+      height * resolution,
+    );
+    const context = comparison.getContext("2d");
+    context.fillStyle = "#14252a";
+    context.fillRect(0, 0, comparison.width, comparison.height);
+    for (const mode of ["study", "forest"] as const) {
+      const app = new Application();
+      await app.init({
+        width,
+        height,
+        resolution,
+        autoStart: false,
+        preference: "canvas",
+        manageImports: false,
+        eventMode: "none",
+      });
+      const layers = createSceneLayers(app, scene, await readAtlas(mode));
+      try {
+        layers.update(scene, false);
+        const canvas = app.canvas as unknown as Canvas;
+        context.drawImage(
+          canvas,
+          mode === "study" ? 0 : (width + gap) * resolution,
+          0,
+        );
+        function pixel(column: number, row: number) {
+          const scale = tilePixels * resolution;
+          return canvas
+            .getContext("2d")
+            .getImageData(column * scale, row * scale, 1, 1).data;
+        }
+        if (layout === mixedFixture) {
+          const water = pixel(7.5, 2.5);
+          expect(water[2]).toBeGreaterThan(water[1]);
+          const pass = pixel(3, 5.5);
+          expect(pass[1]).toBeGreaterThan(pass[0]);
+        } else {
+          const meadow = pixel(2.5, 2.5);
+          expect(meadow[1]).toBeGreaterThan(meadow[2]);
+        }
+      } finally {
+        app.destroy(false, { children: true });
+        layers.destroyTextures();
+      }
+    }
+    await saveProof(comparison, name);
+  },
+);
+
+test("site reports never change the underlying forest, rock or soil", () => {
+  const { overview } = reviewViews();
+  const terrain = [...overview.terrain];
+  terrain[mine] = "Forest";
+  terrain[mine + 1] = "Ridge";
+  const withoutReports = { ...overview, terrain, reports: [] };
+  const withReports = { ...overview, terrain };
+  expect(withReports.reports.some((site) => site.at === mine)).toBe(true);
+  expect(planForest(withReports)).toEqual(planForest(withoutReports));
+  expect(planHighlands(withReports)).toEqual(planHighlands(withoutReports));
+  expect(planGroundPatches(withReports)).toEqual(
+    planGroundPatches(withoutReports),
+  );
+});
+
+test("connected woods keep the route, ranger and fog legible", async () => {
+  const { home, overview } = reviewViews();
+  const scene = {
+    view: overview,
+    route: previewRoute(overview, tile(21, 16)),
+    hover: null,
+    selected: true,
+  };
+  const app = new Application();
+  await app.init({
+    width: region.width * tilePixels,
+    height: region.height * tilePixels,
+    autoStart: false,
+    preference: "canvas",
+    manageImports: false,
+    eventMode: "none",
+  });
+  const layers = createSceneLayers(app, scene, await readAtlas("forest"));
+  try {
+    layers.world.position.set(
+      -region.left * tilePixels,
+      -region.top * tilePixels,
+    );
+    const canvas = app.canvas as unknown as Canvas;
+    layers.update(scene, false);
+    expect(colorCount(canvas, game.hero, tilePixels)).toBeGreaterThan(100);
+    await saveProof(canvas, "forest-map");
+    layers.update({ ...scene, route: null }, false);
+    await saveProof(canvas, "sites");
+    layers.update(
+      { ...scene, view: { ...overview, reports: [] }, route: null },
+      false,
+    );
+    await saveProof(canvas, "sites-terrain");
+    layers.update({ ...scene, view: home, route: null }, false);
+    await saveProof(canvas, "forest-memory");
+    layers.update({ ...scene, view: snapshot(game), route: null }, false);
+    expect(colorCount(canvas, mine, tilePixels)).toBeLessThan(5);
+    await saveProof(canvas, "forest-start");
+  } finally {
+    app.destroy(false, { children: true });
+    layers.destroyTextures();
+  }
+});
+
+test("Ironfall foreground and doorway at double density", async () => {
+  const { overview } = reviewViews();
+  const scene = { view: overview, route: null, selected: false, hover: null };
+  const app = new Application();
+  const width = tilePixels * 3;
+  await app.init({
+    width,
+    height: width,
+    resolution: 2,
+    autoStart: false,
+    preference: "canvas",
+    manageImports: false,
+    eventMode: "none",
+  });
+  const layers = createSceneLayers(app, scene, await readAtlas("forest"));
+  try {
+    const left = (x(mine) - 1) * tilePixels;
+    const top = (y(mine) - 1) * tilePixels;
+    layers.world.position.set(-left, -top);
+    layers.update(scene, false);
+    const canvas = app.canvas as unknown as Canvas;
+    await saveProof(canvas, "ironfall");
+    const context = canvas.getContext("2d");
+    function entrancePixels() {
+      return context.getImageData(132, 138, 24, 38).data;
+    }
+    function leavesAtFoundation() {
+      const pixels = context.getImageData(106, 174, 18, 6).data;
+      let leaves = 0;
+      for (let index = 0; index < pixels.length; index += 4) {
+        if (pixels[index + 1] > pixels[index] + 15) leaves++;
+      }
+      return leaves;
+    }
+    const entrance = entrancePixels();
+    const leaves = leavesAtFoundation();
+    // Compare with the same building on open ground.
+    const terrain = overview.terrain.map(() => "Meadow" as const);
+    layers.update({ ...scene, view: { ...overview, terrain } }, false);
+    // A few antialiased pixels pick up the ground color through the sprite.
+    const openEntrance = entrancePixels();
+    expect(
+      entrance.every(
+        (value, index) => Math.abs(value - openEntrance[index]) <= 5,
+      ),
+    ).toBe(true);
+    expect(leaves).toBeGreaterThan(leavesAtFoundation() + 10);
+  } finally {
+    app.destroy(false, { children: true });
+    layers.destroyTextures();
+  }
+});

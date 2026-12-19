@@ -22,7 +22,9 @@ In roughly twenty turns, can a player discover a place, return home with a reaso
 2. Implement one playable change at a time. Test knowledge boundaries, deterministic transitions and repeated actions. Run type checking, tests, a build and the browser scenario when available. Record gaps.
 3. Play from a fresh start without revealing the solution. Ask what the player intends to do next and why. Record observations and any changed rule before widening scope.
 
-After discovery, compare one original set of terrain, hero and landmark sprites at normal zoom. Check silhouettes over forests, remembered sites in fog and paths over landmarks. Defer animation and asset variations until those map decisions read clearly.
+### Art study after discovery · 19 December 2026
+
+Completed the [Northvale comparison](../art/README.md) with the same scenario and controls. Keep PixiJS and use connected terrain as the [visual reference](GAME_DESIGN.md#visual-direction). The illustrated modes remain opt-in. The next gameplay step is still **2 · First expedition**. When adding the encounter preview, check that the lair, approach route and hero remain distinguishable in the woods at normal zoom. Animation and additional art variations can wait.
 
 ## Beyond the valley
 

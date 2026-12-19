@@ -56,9 +56,18 @@ These are possible directions. Add only the small accommodation in the middle co
 
 ### Visual direction
 
-Original, richly coloured fantasy pixel art with the overhead readability of early 1990s strategy games. Try 48-pixel square terrain tiles first. Use separate layers for ground, landmarks, units, wards and fog. Keep silhouettes legible at normal zoom. Show protection and movement with distinct shapes as well as colour.
+**Northvale study · 19 December 2026**
 
-Start with flat terrain and simple markers. Generate one small reference set of original art for the fortress, mine, lair, observatory and hero. Review them together at gameplay size for perspective, light direction, palette and scale before generating variations. Check tile seams in a repeated grid. Keep source images separate from imported game assets and record provenance.
+Aim for original, richly coloured fantasy pixel art with the overhead readability of early 1990s strategy games and a larger pixel budget. At normal zoom, the player should recognize Elin, pick out a destination and judge a route through the landscape. Keep the square grid reliable for orders while letting natural features cross its edges.
+
+| What we saw | Direction for the next art pass |
+| --- | --- |
+| Repeated tree clusters made a single meadow look like a square courtyard. | Join the canopy across wooded edges. Round its inner corners and leave a sunlit glade when eight forest tiles surround a meadow. Keep diagonal gaps and narrow paths legible. |
+| Grass showed through where woodland met mountains or water. | Carry trees into foothills and forest litter or stone down to the waterline. Keep real meadow openings, crossings and the distinction between passable ridges and blocked snowcaps. |
+| Discovering a site seemed to clear the forest. | Treat each site as a feature on its existing ground. Preserve terrain costs and let its entrance meet the ground with a small patch of rubble or worn earth. |
+| Trees rooted in front of Ironfall disappeared behind its facade. | Let nearby crowns overlap the lower stones. Keep the roof, doorway, tracks and hero readable. Dim remembered sites without making walls translucent. |
+
+Use [the connected study](../art/README.md) as the visual reference. The artwork, zoom steps and tree density remain provisional. Check busy terrain at normal zoom before adding more variants or ambient animation. Future ward boundaries should be distinguishable from routes by shape as well as colour.
 
 ### Working with coding agents
 

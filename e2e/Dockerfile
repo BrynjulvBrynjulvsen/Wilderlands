@@ -9,5 +9,6 @@ RUN npm install --global "$(node -p 'require("./package.json").packageManager')"
 COPY playwright.config.ts ./
 COPY e2e/ ./e2e/
 COPY dist/ ./dist/
+RUN chown node:node /game
 USER node
-CMD ["pnpm", "smoke"]
+CMD ["./node_modules/.bin/playwright", "test"]
