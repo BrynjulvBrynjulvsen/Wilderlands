@@ -230,7 +230,7 @@ The same history can create opportunities. For example, a city where smiths and 
 - **Memory.** Give two downstream communities the same loss and different dispositions. Restore clean water. Both recover access immediately, while their memories of the breach fade at different rates. Compare an upstream community, a second breach and a run where the pollution continues. Can players explain whose trust is at risk and why?
 - **Land use.** Try a fertile riverbank with room for a farm or a future dock. Can the player see why they might reserve the bank before knowing everything upstream? Repeat with different geography and check that the preferred layout changes.
 - **Extraction and water.** Offer a rich deposit upstream of the town’s water intake and a smaller one across the ridge with a longer haul. Try dust that affects nearby homes and runoff that follows the river downstream. Move the intake upstream of both deposits and repeat. Does the preferred mine change? Can the player explain why moving homes away solves only part of the problem?
-- **Adjacency.** Try a market that reduces spoilage at farms sharing an edge with it. Compare placing it among farms with reserving a riverside site beside a future dock. Preview the effect on each existing neighbor and the net change for the city before construction. Test whether shared edges alone make the relationships easy to read.
+- **Adjacency.** [Preview the market fixture](../README.md#district-placement-playtest). Try a market that reduces spoilage at farms sharing an edge with it. Compare placing it among farms with reserving a riverside site beside a future dock. Preview the effect on each existing neighbor and the net change for the city before construction. Test whether shared edges alone make the relationships easy to read.
 - **Shared infrastructure.** Let two worksites share a road into the city. Compare improving the road, guarding the crossing and extending influence. Faster transport, protection against existing enemies and suppression of new threats should each solve a distinct problem.
 - **Defence.** Try enclosing a compact core with a gate on the trade road. What happens to farms outside the walls during a raid? Can the player understand the consequences from the map?
 
@@ -302,6 +302,10 @@ The [implementation sequence](IMPLEMENTATION_PLAN.md) splits discovery from the 
 A sighting adds the name, position and visible condition to Discoveries. Hover for a preview. Left-click a marker to keep its report available or choose a list entry to center the map. Neither changes the current journey. Moving onto a site records its finding once, even when passing through. This avoids a recurring search click. Entry costs the underlying terrain. An occupied lair requires a decision before entry. Visiting Ironfall enables supply orders. Observatory research comes later.
 
 Scroll the Discoveries list independently so selecting another site keeps the inspection heading visible. Reports remain available for the current session. Outside sight the marker dims, the last observation is dated and the first visit stays on record. A return refreshes the condition. Test whether a player can distinguish a report from current intelligence, explain a reason to return and find the site again without a quest marker. A sighting off the route never interrupts a walk.
+
+### Vesper return trial · Stage 4
+
+After the first visit, Vesper’s report asks the visiting expedition to bring the copy to Highkeep. When that stack ends a walk at the fortress the report confirms the copy is there, even if Vesper itself is out of sight. The copy travels with the expedition when it leaves. Passing through home creates no lasting delivery. Test whether the prompt gives players a reason to return before deciding on research costs or unlocks.
 
 ## Sites in a changing region
 

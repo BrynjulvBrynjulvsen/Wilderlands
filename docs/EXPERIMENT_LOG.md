@@ -12,6 +12,21 @@
 
 **Limits.** This pilot exercised coordination and review on documents. It gives no estimate of parallel coding speed or product quality. We did not measure agent cost, elapsed author time or human attention.
 
-## Next run
+## Plan for the second run
 
 Before implementation, agree on the [city fixture](tasks/city-placement.md) and [return semantics](tasks/knowledge-return.md). Stage 4 remains the playable priority. Keep the city experiment opt-in. Record start and finish times, author effort when available, human decisions, blocked minutes, contract revisions, reviewer findings, integration time and owner playtest rework. Compare against a similar single-author task before drawing conclusions about speed.
+
+## 02 · Parallel gameplay implementation
+
+**Question.** Can two authors build independently against the current player view while the lead handles shared interaction and rendering? Both started at `09592d4` on 19 December 2026. The owner authorized the experiment. We used the proposed temporary Vesper prompt and illustrative farm versus dock comparison. No further owner decisions or changes to the simulation contract were needed.
+
+| Assignment | Author window (UTC) | Candidate | Independent reviewer | Result |
+| --- | --- | --- | --- | --- |
+| Vesper return | 20:14:13–20:15:26 | `467c4bd` | return_review | Approved. Verify playback, skip and the full finding after integration. |
+| Market preview | 20:14:04–20:16:27 | `f60b1d9` | district_review | Approved. Verify focus, camera, input and rendering in the combined game. |
+
+The two author windows overlapped for 73 seconds. The longer assignment took 143 seconds. The authors changed 11 files with no overlap, merge conflicts or review rejections. The lead requested rounded corners while the market preview was being drawn. Both authors ran their own typecheck, tests and build. The reviewers inspected the exact diffs and tests without executing the game.
+
+The lead prepared the shared wiring and browser journey while the authors worked. The first approved merge was at 20:16:14 UTC and the second at 20:17:22. The 68 seconds between merges included active integration work. The combined Docker check began at 20:17:31. Both new browser scenarios passed on their first run. Connected proofs at two densities check that cancellation restores the original pixels. The lead also tested a pending movement order during the market trial.
+
+**Interpretation.** Independent read-only features worked well with a named owner for shared files. Both authors still depended on the lead for a playable result. Fix component signatures, test selectors and camera behavior up front again. For a future experiment with a state change, land and test the command and event contract before splitting UI and rule work. No comparable serial run, per-agent cost, precise blocked time or owner playtest feedback is available. The overlap alone cannot establish a speedup.

@@ -1,5 +1,7 @@
 import { Application, Container, Graphics, Sprite, Texture } from "pixi.js";
 import { x, y, type View, type Terrain } from "../core/valley";
+import type { DistrictPreview } from "../core/city/placement";
+import { drawDistrict } from "./study/city/overlay";
 import type { SupplyPreview } from "../core/supply";
 import type { Route } from "../core/movement";
 import type { WardPreview } from "../core/wardstone";
@@ -21,6 +23,7 @@ import {
 
 export interface Scene {
   view: View;
+  district?: DistrictPreview | null;
   supply?: SupplyPreview | null;
   route: Route | null;
   hover: number | null;
@@ -210,6 +213,7 @@ export function createSceneLayers(
   );
   const landmarks = world.addChild(new Container());
   const siteMarkers = new Map<string, Graphics | Sprite>();
+  const districtLayer = world.addChild(new Graphics());
   const path = world.addChild(new Graphics());
   // The route crosses Highkeep but passes behind reported sites. Nearby
   // treetops may overlap a facade. Vaelith must stay visible throughout a walk.
@@ -422,6 +426,7 @@ export function createSceneLayers(
     }
   }
 
+  let lastDistrict: Scene["district"];
   let lastSupply: Scene["supply"];
   let lastView: View | undefined;
   let lastPreview: WardPreview | null = null;
@@ -450,6 +455,10 @@ export function createSceneLayers(
     if (scene.showDomain && (!domain.layer.visible || fieldChanged))
       domain.draw(field);
     domain.layer.visible = !!scene.showDomain;
+    if (lastDistrict !== scene.district) {
+      drawDistrict(districtLayer, scene.district ?? null);
+      lastDistrict = scene.district;
+    }
     if (lastSupply !== scene.supply) {
       drawSupply(supplyTrail, scene.supply);
       lastSupply = scene.supply;

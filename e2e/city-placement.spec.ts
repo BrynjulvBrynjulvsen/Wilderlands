@@ -49,6 +49,9 @@ test("compare market sites without changing a planned journey", async ({
   await expect(panel).toContainText("2 known farms benefit");
   await page.keyboard.press("Escape");
   await expect(districts).toBeFocused();
+  await expect(page.locator(".camera")).toContainText("100%");
+  await page.mouse.move(center.x, center.y);
+  await expect(page.locator(".info")).toContainText("14, 17");
   await expect(journey).toBeVisible();
   await page.keyboard.down("Enter");
   await page.keyboard.down("Enter");

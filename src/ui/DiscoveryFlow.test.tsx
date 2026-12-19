@@ -16,6 +16,7 @@ test("inspection and recentering preserve the order until Vaelith investigates",
   const renderer: Awaited<ReturnType<typeof mount>> = {
     update: vi.fn(),
     center: vi.fn(),
+    previewLocation: vi.fn(),
     zoom: vi.fn(),
     play: (_walk, finish) => finish(),
     skip: vi.fn(),
@@ -55,6 +56,57 @@ test("inspection and recentering preserve the order until Vaelith investigates",
   } finally {
     act(() => root.unmount());
     host.remove();
+    vi.unstubAllGlobals();
+  }
+});
+
+test("the market trial cannot interrupt a walk or replace a pending order", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const previousUrl = location.href;
+  history.replaceState(null, "", "/?city=1");
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const restore = vi.fn();
+  let finishWalk: (() => void) | undefined;
+  const renderer: Awaited<ReturnType<typeof mount>> = {
+    update: vi.fn(),
+    center: vi.fn(),
+    zoom: vi.fn(),
+    previewLocation: vi.fn(() => restore),
+    play: (_, finish) => {
+      finishWalk = finish;
+    },
+    skip: () => finishWalk?.(),
+    destroy: vi.fn(),
+  };
+  vi.mocked(mount).mockResolvedValue(renderer);
+  function button(label: string) {
+    const match = [...host.querySelectorAll("button")].find((control) =>
+      control.textContent?.includes(label),
+    );
+    if (!match) throw Error("Missing button " + label);
+    return match;
+  }
+  try {
+    await act(async () => root.render(<App />));
+    const input = vi.mocked(mount).mock.calls.at(-1)![2];
+    act(() => input.move(tile(21, 16)));
+    expect(button("Districts").disabled).toBe(true);
+    act(() => button("Skip walk").click());
+    act(() => button("Districts").click());
+    expect(renderer.previewLocation).toHaveBeenCalledWith(tile(10, 16));
+    expect(button("Supply ·").disabled).toBe(true);
+    expect(button("Power ·").disabled).toBe(true);
+    act(() => input.move(tile(10, 16)));
+    act(() => button("Cancel").click());
+    expect(restore).toHaveBeenCalledOnce();
+    expect(button("Continue to 22, 17").closest("[hidden]")).toBeNull();
+    expect(host.querySelector(".turn")?.textContent).toBe("Turn 1");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    history.replaceState(null, "", previousUrl);
     vi.unstubAllGlobals();
   }
 });

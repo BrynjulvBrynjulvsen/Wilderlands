@@ -3,6 +3,11 @@ import { createCanvas, loadImage, Image, type Canvas } from "@napi-rs/canvas";
 import { Application, BrowserAdapter, DOMAdapter, Ticker } from "pixi.js";
 import { test, expect, vi, beforeAll, afterAll } from "vitest";
 import { snapshot, reveal, tile, valley, x, y } from "../../core/valley";
+import {
+  farmMarket,
+  riverMarket,
+  previewDistrict,
+} from "../../core/city/placement";
 import { previewRoute } from "../../core/movement";
 import { createSceneLayers } from "../scene";
 import { previewWard } from "../../core/wardstone";
@@ -926,6 +931,57 @@ test.each([1, 2])(
         expect(matchesFrame(withdrawn)).toBe(true);
       }
       await saveProof(strip, "foundations-" + resolution + "x");
+    } finally {
+      app.destroy(false, { children: true });
+      layers.destroyTextures();
+    }
+  },
+);
+
+test.each([1, 2])(
+  "market preview clears without disturbing the journey at density %i",
+  async (resolution) => {
+    const view = snapshot(game);
+    const scene = {
+      view,
+      selected: true,
+      hover: null,
+      route: previewRoute(view, mine),
+    };
+    const app = new Application();
+    await app.init({
+      width: 8 * tilePixels,
+      height: 6 * tilePixels,
+      resolution,
+      autoStart: false,
+      preference: "canvas",
+      manageImports: false,
+      eventMode: "none",
+    });
+    const layers = createSceneLayers(app, scene, await readAtlas("painted"));
+    try {
+      const canvas = app.canvas as unknown as Canvas;
+      layers.world.position.set(-7 * tilePixels, -12 * tilePixels);
+      const context = canvas.getContext("2d");
+      const pixels = () =>
+        context.getImageData(0, 0, canvas.width, canvas.height).data;
+      layers.update(scene, false);
+      const before = pixels();
+      const strip = createCanvas(canvas.width * 2, canvas.height);
+      for (const [index, at] of [farmMarket, riverMarket].entries()) {
+        const district = previewDistrict(view, at);
+        expect(district.blocked).toBeNull();
+        layers.update({ ...scene, district }, false);
+        expect(pixels().some((value, index) => value !== before[index])).toBe(
+          true,
+        );
+        strip.getContext("2d").drawImage(canvas, index * canvas.width, 0);
+        layers.update(scene, false);
+        expect(pixels().every((value, index) => value === before[index])).toBe(
+          true,
+        );
+      }
+      await saveProof(strip, "market-" + resolution + "x");
     } finally {
       app.destroy(false, { children: true });
       layers.destroyTextures();

@@ -70,6 +70,18 @@ export async function mount(
     );
   }
 
+  // The trial can pan and zoom without displacing the expedition on exit.
+  function previewLocation(at: number) {
+    const previous = camera();
+    center(at);
+    return () => {
+      tileSize = previous.tileSize;
+      world.scale.set(tileSize / tilePixels);
+      pan(previous.left, previous.top);
+      actions.scale(Math.round((tileSize / tilePixels) * 100));
+    };
+  }
+
   function zoom(
     direction: number,
     anchor = { x: app.screen.width / 2, y: app.screen.height / 2 },
@@ -164,6 +176,7 @@ export async function mount(
   center();
   return {
     update,
+    previewLocation,
     zoom,
     center,
     play,

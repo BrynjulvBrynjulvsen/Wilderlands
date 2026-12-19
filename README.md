@@ -13,6 +13,14 @@ Use Node 24 or 26 and pnpm 12. Run `pnpm install` and `pnpm dev`, then open the 
 
 Find Vaelith in the first slot of the 3 × 3 grid on the right. Hover for exact HP and right-click her portrait to inspect figures, health and attack. A regular click or Enter on the focused portrait also opens details. Press Esc, right-click Ironfall (22, 17) on the map and wait for the walk to finish. Inspect Vaelith again and check that the expedition has moved and spent its movement. Close the panel. The turn and the Continue order should be unchanged. Enter activates the focused control while the dialog is open.
 
+## Vesper return playtest
+
+Start fresh at 50% zoom and right-click Vesper (25, 11). End Turn and Continue four times. A sighting alone reveals no copy. At the doors, check the finding and return prompt. Order a return to Highkeep (11, 17) and repeat End Turn and Continue five times. Inspect Vesper in Discoveries on turn 10. The copy should be at Highkeep while the party is there. Leave and check again. This trial grants no research or permanent delivery.
+
+## District placement playtest
+
+Open [the opt-in district trial](http://127.0.0.1:5173/?city=1). Right-click (19, 17) and wait for movement to stop. Choose **Districts**. Compare **Farmland** with **Riverbank**. Which site would you keep open for a future dock? Try the forest two tiles north of Highkeep. Pan or zoom, then press Esc. Check the original camera and Continue order. The two farms are illustrative. Nothing is built, spent or saved. Reload without the query to hide the trial.
+
 ## Checks
 
 Run `pnpm typecheck`, `pnpm test` and `pnpm build`. These checks require no browser.

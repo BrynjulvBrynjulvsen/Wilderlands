@@ -70,6 +70,10 @@ Compare the [terrain surrounding towers](proofs/foundations-1x.png) at normal an
 
 Inspect [Ironfall at double density](proofs/ironfall.png). A foreground oak overlaps the lower left stones while the rails and roof stay clear. The connected study estimates trunk depth from each cluster's painted base. Adjust the foundation and entrance measurements in `landscape.ts` if the sprite proportions change.
 
+## Market footprint trial
+
+Compare the [farm and river locations](proofs/market-1x.png) with [double density](proofs/market-2x.png). These marks are a temporary planning overlay. The gold footprint follows the selected tile. Plus signs identify farm benefits and blue marks flag a river edge. Check that the wooded bank stays legible and cancelling restores the map and route pixel for pixel.
+
 ## Dithered fog
 
 Compare [first sight](proofs/forest-start.png) with [the return journey](proofs/forest-memory.png). The connected study uses a 4 × 4 ordered pattern with one logical pixel per dot. Two-pixel dots competed with tree and bank detail at normal zoom. Check fractional zoom for uneven spacing. The mine should remain recognizable after leaving sight and paths should stay legible into the unknown.

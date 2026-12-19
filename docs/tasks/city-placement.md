@@ -1,6 +1,6 @@
 # District placement preview
 
-**Proposal for a future experiment.** Stage 4 remains next. This task can run against a fixed player view without the inscription, research or any other Stage 4 change.
+**Implemented as an opt-in trial.** See the [playtest](../../README.md#district-placement-playtest). The following brief records the original scope. This task can run against a fixed player view without the inscription, research or any other Stage 4 change.
 
 ## Player outcome
 

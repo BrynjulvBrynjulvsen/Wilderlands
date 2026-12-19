@@ -113,6 +113,12 @@ The player snapshot excludes world site definitions. A sighting copies the obser
 
 After reconstructing a route in travel order, annotate the first step with a report of an occupied lair. Use the preceding tile or the traveller's starting tile as the approach. Unknown ground beyond that step affects only the onward estimate. Warnings are derived from the snapshot, require no save fields and never change path selection. React and Pixi share that annotation. One reusable graphic marks the crossing above the landmarks, in world coordinates. Hide it during playback.
 
+### Independent city and exploration trials
+
+The Vesper prompt reads the first visit and the current stack in the published player view. Until a permanent delivery rule exists, standing at Highkeep is the entire condition for the visiting stack to have the copy there. Movement playback and Skip walk publish the same result. Looking at a report cannot mutate it.
+
+The opt-in district trial keeps the candidate tile local to the UI. Two illustrative farms belong to the Northvale experiment and do not enter simulation state. Revisit this boundary when districts become real map features. The preview consumes known terrain, roads and reports, and never grants vision. Its graphics layer belongs to the scene and redraws only when the preview changes. Closing restores the camera, focus and journey. Neither trial requires a save migration.
+
 ### Thornmaw encounters
 
 Move and Continue check actual guards after confirming the next step is affordable. Stop before charging entry. Only then expose the defenders and cost. Keep treasure out of the forecast and movement facts. A pending decision blocks other orders in the core. Its sequence number distinguishes a new approach from a stale response to the previous one. Withdraw cancels the route. Engage rechecks the offer, marks the site cleared, records any trophy and wound, then enters through the ordinary movement and discovery path. A through-route waits for Continue.

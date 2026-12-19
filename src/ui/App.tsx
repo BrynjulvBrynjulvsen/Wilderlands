@@ -23,6 +23,8 @@ import { PowerDialog } from "./PowerDialog";
 import { WardPanel } from "./WardPanel";
 import { DomainPanel } from "./DomainPanel";
 import { toggleWaypoint } from "../core/waypoints";
+import { DistrictPanel } from "./city/DistrictPanel";
+import { farmMarket, previewDistrict } from "../core/city/placement";
 import { SupplyPanel } from "./SupplyPanel";
 import {
   previewSupply,
@@ -101,6 +103,30 @@ export function App() {
   const endTurn = useRef<HTMLButtonElement>(null);
   useEffect(() => bindEndTurn(endTurn.current!), []);
   const map = useRef<Awaited<ReturnType<typeof mount>> | null>(null);
+  const [cityTrial] = useState(
+    () => new URLSearchParams(window.location.search).get("city") === "1",
+  );
+  const districtButton = useRef<HTMLButtonElement>(null);
+  const restoreCamera = useRef<(() => void) | null>(null);
+  const [districtAt, chooseDistrict] = useState<number | null>(null);
+  const district = useMemo(
+    () => (districtAt === null ? null : previewDistrict(view, districtAt)),
+    [view, districtAt],
+  );
+  function openDistrict() {
+    if (!map.current) return;
+    setError("");
+    setHover(null);
+    restoreCamera.current = map.current.previewLocation(view.fortress);
+    chooseDistrict(farmMarket);
+  }
+  function closeDistrict() {
+    chooseDistrict(null);
+    setHover(null);
+    restoreCamera.current?.();
+    restoreCamera.current = null;
+    districtButton.current?.focus();
+  }
   function reviseWard(next: WardOrder) {
     if (next.at !== order?.at) map.current?.center(next.at);
     setHover(null);
@@ -128,17 +154,18 @@ export function App() {
     });
   }
   useEffect(() => {
-    if (!order && !trail) return;
+    if (!order && !trail && !district) return;
     function guardPreview(event: KeyboardEvent) {
       if (event.key === "Escape" && !event.repeat) {
-        setOrder(null);
-        closeSupply();
+        if (district) closeDistrict();
+        else if (order) setOrder(null);
+        else closeSupply();
       }
       if (event.key === "Enter" && event.repeat) event.preventDefault();
     }
     document.addEventListener("keydown", guardPreview);
     return () => document.removeEventListener("keydown", guardPreview);
-  }, [order, trail]);
+  }, [order, trail, district]);
   const target =
     view.encounter?.at ??
     hover ??
@@ -147,16 +174,28 @@ export function App() {
     view.stack.destination ??
     view.stack.at;
 
-  const route =
-    selected && !preview && !supply ? previewRoute(view, target) : null;
+  const planning = !!district || !!supply;
+  const savedRoute = useMemo(
+    () =>
+      view.stack.destination === null
+        ? null
+        : previewRoute(view, view.stack.destination),
+    [view],
+  );
+  const route = district
+    ? savedRoute
+    : selected && !planning && !preview
+      ? previewRoute(view, target)
+      : null;
   const scene = {
     view,
-    selected: selected && !supply,
-    hover: supply ? null : hover,
+    district,
+    selected: selected && !planning,
+    hover: planning ? null : hover,
     supply,
     route,
-    inspected: supply ? null : (order?.at ?? inspected),
-    showDomain: !supply && (showDomain || !!preview),
+    inspected: planning ? null : (order?.at ?? inspected),
+    showDomain: !planning && (showDomain || !!preview),
     preview,
   };
 
@@ -174,6 +213,7 @@ export function App() {
   }
 
   function dispatch(command: Command) {
+    if (district) return;
     if (trail && command.type !== "supply" && command.type !== "reinforce")
       return;
     if (powerOpen && command.type !== "allocate") return;
@@ -231,11 +271,16 @@ export function App() {
     let disposed = false;
     mount(host.current!, scene, {
       hover: (tileId) => {
+        if (latest.current.scene.district) return;
         setHover(tileId);
         setError("");
       },
       select: (tileId) => {
         if (latest.current.scene.preview) return;
+        if (latest.current.scene.district) {
+          if (tileId !== null) chooseDistrict(tileId);
+          return;
+        }
         const plan = latest.current.scene.supply;
         if (plan) {
           if (
@@ -280,10 +325,7 @@ export function App() {
       map.current = null;
     };
   }, []);
-  const savedRoute =
-    view.stack.destination === null
-      ? null
-      : previewRoute(view, view.stack.destination);
+
   const canContinue = savedRoute?.steps[0]?.turn === view.turn;
 
   function continueJourney() {
@@ -303,7 +345,7 @@ export function App() {
           disabled={
             !ready ||
             busy ||
-            !!supply ||
+            planning ||
             !!preview ||
             !!victory ||
             !!view.encounter
@@ -319,6 +361,7 @@ export function App() {
             disabled={
               !ready ||
               busy ||
+              !!district ||
               !!preview ||
               !!victory ||
               !!view.encounter ||
@@ -369,22 +412,40 @@ export function App() {
           >
             +
           </button>
-          <button disabled={busy || !!supply} onClick={centerExpedition}>
+          <button disabled={busy || planning} onClick={centerExpedition}>
             Center expedition
           </button>
           <button
-            disabled={busy || !ready || !!preview || !!supply}
+            disabled={busy || !ready || !!preview || planning}
             aria-pressed={scene.showDomain}
             onClick={() => setShowDomain((enabled) => !enabled)}
           >
             Domain
           </button>
           <button
-            disabled={busy || !ready || !!preview || !!supply}
+            disabled={busy || !ready || !!preview || planning}
             onClick={openWard}
           >
             Wardstone
           </button>
+          {cityTrial && (
+            <button
+              ref={districtButton}
+              aria-pressed={!!district}
+              disabled={
+                !ready ||
+                busy ||
+                !!preview ||
+                !!supply ||
+                powerOpen ||
+                !!view.encounter ||
+                !!victory
+              }
+              onClick={district ? closeDistrict : openDistrict}
+            >
+              Districts
+            </button>
+          )}
         </div>
       </section>
       {order && preview && (
@@ -396,6 +457,13 @@ export function App() {
           revise={reviseWard}
           cancel={() => setOrder(null)}
           confirm={() => dispatch(order)}
+        />
+      )}
+      {district && (
+        <DistrictPanel
+          plan={district}
+          choose={chooseDistrict}
+          close={closeDistrict}
         />
       )}
       {supply && (
@@ -410,7 +478,7 @@ export function App() {
           close={closeSupply}
         />
       )}
-      <aside hidden={!!preview || !!supply}>
+      <aside hidden={!!preview || planning}>
         <h2>
           {view.stack.units.length === 1 ? view.stack.units[0].name : "Company"}{" "}
           <span>{selected ? "Selected" : "Idle"}</span>
@@ -482,7 +550,7 @@ export function App() {
               !!view.encounter ||
               !!victory ||
               !!preview ||
-              !!supply ||
+              planning ||
               powerOpen
             }
             onClick={() => dispatch({ type: "end" })}
@@ -512,7 +580,9 @@ export function App() {
         />
       )}
       <nav>
-        {supply ? (
+        {district ? (
+          <span>Click a tile to inspect · Drag to pan · Esc to close</span>
+        ) : supply ? (
           <span>
             {hover !== null && <b>{formatCoordinates(hover)}　</b>}Gold ·
             Route　 Mint · Road　 Dots · Outside sight　{" "}
