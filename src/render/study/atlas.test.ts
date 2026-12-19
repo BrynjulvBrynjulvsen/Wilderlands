@@ -596,3 +596,73 @@ test.each([
     }
   },
 );
+
+test("reported sites stay under Elin from arrival through the next walk", async () => {
+  const { overview } = reviewViews();
+  const scene = { view: overview, route: null, selected: false, hover: null };
+  const app = new Application();
+  const frameWidth = tilePixels * 2;
+  const frameHeight = tilePixels;
+  await app.init({
+    width: frameWidth,
+    height: frameHeight,
+    resolution: 2,
+    autoStart: false,
+    preference: "canvas",
+    manageImports: false,
+    eventMode: "none",
+  });
+  const layers = createSceneLayers(app, scene, await readAtlas("painted"));
+  try {
+    const canvas = app.canvas as unknown as Canvas;
+    const strip = createCanvas(
+      canvas.width * 4,
+      canvas.height * overview.reports.length,
+    );
+    const context = strip.getContext("2d");
+    function sitePixels() {
+      const side = canvas.height;
+      return canvas
+        .getContext("2d")
+        .getImageData(canvas.width - side, 0, side, side).data;
+    }
+    for (const [row, report] of overview.reports.entries()) {
+      const site = report.at;
+      const west = site - 1;
+      layers.world.position.set(-x(west) * tilePixels, -y(site) * tilePixels);
+      layers.update({ ...scene, view: { ...overview, hero: west } }, false);
+      const unoccupied = sitePixels();
+      function capture(column: number) {
+        context.drawImage(canvas, column * canvas.width, row * canvas.height);
+      }
+      capture(0);
+      layers.drawWalkFrame(west, site, 0.5);
+      const halfway = sitePixels();
+      layers.drawWalkFrame(west, site, 1);
+      const arrival = sitePixels();
+      layers.update({ ...scene, view: { ...overview, hero: site } }, false);
+      capture(1);
+      expect(
+        sitePixels().every((value, index) => value === arrival[index]),
+        report.name + " on arrival",
+      ).toBe(true);
+      layers.drawWalkFrame(site, west, 0.5);
+      capture(2);
+      expect(
+        sitePixels().every((value, index) => value === halfway[index]),
+        report.name + " halfway back",
+      ).toBe(true);
+      // Elin has cleared the site, but the multi-step walk is still playing.
+      layers.drawWalkFrame(west, west - 1, 0.25);
+      capture(3);
+      expect(
+        sitePixels().every((value, index) => value === unoccupied[index]),
+        report.name + " during departure",
+      ).toBe(true);
+    }
+    await saveProof(strip, "site-movement");
+  } finally {
+    app.destroy(false, { children: true });
+    layers.destroyTextures();
+  }
+});

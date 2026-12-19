@@ -277,7 +277,9 @@ export function createSceneLayers(
       // Dim the illustration without letting branches show through its walls.
       if (atlas) graphic.tint = remembered ? 0xabb4ba : 0xffffff;
       else graphic.alpha = remembered ? 0.6 : 1;
-      graphic.visible = view.hero !== report.at;
+      // Only the hero moves during playback. Leave the site beneath her
+      // so each step away immediately uncovers the building.
+      graphic.visible = true;
     }
   }
 

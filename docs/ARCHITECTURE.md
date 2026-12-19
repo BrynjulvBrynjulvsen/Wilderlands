@@ -64,7 +64,7 @@ Use a small set of painted shapes and select or place them from known neighbors.
 - Read only player-known terrain. Unknown ground supplies no land evidence for banks and no support for shared corners. A new observation can change a local seam. Derive variation from map coordinates so unrelated discoveries leave existing trees still. Handcrafted and generated maps follow the same rules. Save world state and knowledge independently of the cosmetic placements.
 - [Forest placement](../src/render/study/forest.ts) assigns one owner to each center, shared edge and four-tile corner. Fill three wooded quadrants to round an inside corner. Leave diagonal pairs open. Only a meadow with eight known wooded neighbors gets a glade floor.
 - [Highlands and soil](../src/render/study/landscape.ts) share outcrops between ridges and peaks. Diagonal joins require two known meadow shoulders. Ground patches shade mixed edges while avoiding real meadow and fog. Each river quarter tests two sides and a diagonal to select open water, a straight bank, a bend or a cove. Transparent dry banks expose the ground below.
-- Sites and Highkeep leave the terrain plan intact. A site report controls its marker and can affect how nearby trees are drawn. Moving onto a reported site hides its marker under Elin. Remembered illustrations use tint so branches stay behind opaque walls.
+- Sites and Highkeep leave the terrain plan intact. A site report controls its marker and can affect how nearby trees are drawn. Keep reported sites drawn beneath Elin, just like Highkeep. Moving away uncovers the building frame by frame, even before the session publishes the next view. Remembered illustrations use tint so branches stay behind opaque walls.
 
 #### Draw order and lifetime
 

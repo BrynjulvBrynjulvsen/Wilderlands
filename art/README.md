@@ -44,6 +44,8 @@ Compare [forest, highlands and river](proofs/mixed.png) or [double density](proo
 
 ## Landmark overlays
 
+Check [site movement](proofs/site-movement.png) after running `pnpm art:proof`. Each row shows a site before arrival, while occupied, halfway through departure and during the following step. Only the part behind Elin should be obscured.
+
 Compare [the known sites](proofs/sites.png) with [the same ground without reports](proofs/sites-terrain.png). Highkeep remains in both because it belongs to the player. Ironfall and Thornmaw should sit among trees while Vesper stands on open ground. A small patch of rubble or worn earth is packed into each transparent illustration. Check [remembered sites](proofs/forest-memory.png) for legible, dimmed buildings.
 
 ## Foreground trees
