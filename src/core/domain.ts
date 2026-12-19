@@ -63,7 +63,7 @@ export function hasControl({
 }
 
 function readField(
-  view: Pick<View, "terrain" | "fortress" | "wardstone">,
+  view: Pick<View, "terrain" | "fortress" | "wardstones">,
   target: number,
   sites: readonly (SiteReport | Site)[],
 ) {
@@ -96,19 +96,25 @@ function readField(
     strength: 8,
     target,
   });
-  const stone = view.wardstone;
-  const ward =
-    stone?.status === "active"
-      ? projectedStrength({
-          origin: stone.at,
-          strength: stone.influence,
-          target,
-        })
-      : 0;
+  let ward = 0;
+  let strongestWard: number | null = null;
+  for (const stone of view.wardstones) {
+    if (stone.status !== "active") continue;
+    const strength = projectedStrength({
+      origin: stone.at,
+      strength: stone.influence,
+      target,
+    });
+    if (strength > ward) {
+      ward = strength;
+      strongestWard = stone.at;
+    }
+  }
   const projection = Math.max(highkeep, ward);
   return {
     highkeep,
     ward,
+    strongestWard,
     contributions,
     power,
     projection,
@@ -121,7 +127,11 @@ export function inspectDomain(view: View, target: number) {
   return reading && { ...reading, remembered: !view.visible.has(target) };
 }
 
-export function nodeSupply(game: Game) {
+export function nodeSupply(
+  game: Pick<View, "terrain" | "fortress" | "wardstones"> & {
+    sites: readonly (Site | SiteReport)[];
+  },
+) {
   let supply = 0;
   for (const site of game.sites) {
     if (site.kind !== "node" || site.condition !== "cleared") continue;

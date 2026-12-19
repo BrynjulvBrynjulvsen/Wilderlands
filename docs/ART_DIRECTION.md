@@ -21,7 +21,7 @@ The limits below describe the painted subject at its intended size, excluding th
 | Ground or mountain | 96 × 96 | 48 × 48 | Traversable ridge versus blocked snowcap |
 | Travelling hero | 80 × 88 | 40 × 44 | Cloak, facing and weapon silhouette |
 | Fortress or ordinary site | 88 × 88 | 44 × 44 | Roof or arch and a distinct approach |
-| Wardstone | 36 × 44 | 18 × 22 | Pale standing stone, lit rune and brass foot in the upper left |
+| Wardstone | 40 × 80 | 20 × 40 | Narrow masonry tower, brass crown, jade beacon and steps |
 | Main forest cluster | 80 × 80 | 40 × 40 | Joined mass with a lit upper edge |
 | Small cluster | 48 × 48 | 24 × 24 | Recognizable canopy at a boundary |
 | Single tree | 24 × 32 | 12 × 16 | Crown and contact with ground |
@@ -49,7 +49,9 @@ Start from these material ramps in the [reference generator](../scripts/palette.
 - Draw a site as a feature on existing ground. Supply a ground anchor and an entrance clearance with each new design. The current depth estimate places the foundation 40 logical pixels below the tile top and reserves seven pixels on either side of centre. A foreground crown can cover the lower masonry while leaving the door open.
 - Keep the hero above the scene and the route identifiable on both bright grass and dark forest. Check geometry as well as colour when introducing ward or encounter overlays.
 
-Amberheart uses the ordinary site budget. Its brightest facet sits near the top of the crystal cluster, leaving the broken basalt ring visible around an occupying hero. The wardstone shares the same tile frame with transparent padding. Keep its rune bright jade when active and cold grey when disabled. Compare [normal density](../art/proofs/amberheart-1x.png) and [double density](../art/proofs/amberheart-2x.png) after running `pnpm art:proof`.
+For [nodes](GAME_DESIGN.md#nodes), draw the landform first. Carry slopes, canopy or water through the tile and give the school a characteristic silhouette and a small material cue. Avoid circular bases and uniform outlines around natural features. Amberheart uses the mountain frame budget. Its two low crags and gold seams must read differently from a blocked white summit. Keep this distinction visible under the memory veil. Compare [normal density](../art/proofs/amberheart-1x.png) and [double density](../art/proofs/amberheart-2x.png) after running `pnpm art:proof`.
+
+Give built anchors a foundation at the same depth as nearby buildings. The wardstone’s steps reach 42 logical pixels down the tile. Place its beacon ten pixels from the west edge beside a landmark and fifteen on tiles without a landmark. Keep this placement fixed when a unit arrives. The jade light remains visible over Vaelith’s shoulder and goes dark when disabled. Compare [the four settings at normal density](../art/proofs/wardstone-1x.png) and [double density](../art/proofs/wardstone-2x.png).
 
 ## Map overlays
 
@@ -59,7 +61,7 @@ Use the [shared 4 × 4 dither pattern](../src/render/dither.ts) for subtle tints
 
 The [Domain playtest](../README.md#domain-playtest) is the reference for area overlays. Its bends have an 18-logical-pixel radius and its two-pixel rim uses jade and mint over a dark outline. At 75%, 100% and 125% zoom, check the eastern meadow tip, the forest inlets, the route to Ironfall and the fading ends of the line at the fog.
 
-In the [wardstone preview](../README.md#wardstone-playtest), the contour shows the proposed field. Use mint plus signs for gains and coral minus signs for losses. Keep these temporary marks in the upper right of each tile and the stone in the upper left. Leave the centre clear for units and sites.
+In the [wardstone preview](../README.md#wardstone-playtest), the contour shows the proposed field. Use mint plus signs for gains and coral minus signs for losses. Keep these temporary marks in the upper right of each tile. Preview the tower at its final position and depth. Leave the centre clear for units and site entrances.
 
 ## How to review an asset
 

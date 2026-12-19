@@ -1,13 +1,17 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { earthNode, type SiteReport } from "../core/discovery";
 import { inspectDomain } from "../core/domain";
 import {
   availablePower,
-  fundedPower,
+  wardFunding,
+  nearbyWard,
+  minimumWardDistance,
+  commitmentLimit,
   type WardOrder,
   type WardPreview,
 } from "../core/wardstone";
 import type { View } from "../core/valley";
+import { SupplyForecast } from "./SupplyForecast";
 import { formatCoordinates } from "./TileInfo";
 
 interface Props {
@@ -61,8 +65,9 @@ function costLabel({ view, preview, order }: Props) {
 
 function confirmationLabel({ view, order }: Props) {
   if (order.power === null) return "Remove stone";
-  if (!view.wardstone) return "Build stone";
-  if (view.wardstone.at !== order.at) return "Move stone";
+  if (order.moveFrom !== undefined) return "Move stone";
+  if (!view.wardstones.some((stone) => stone.at === order.at))
+    return "Build stone";
   return "Apply power";
 }
 
@@ -117,31 +122,52 @@ export function WardPanel(props: Props) {
   const { view, order, preview, revise, confirm, cancel } = props;
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => heading.current?.focus(), []);
-  const current = view.wardstone;
-  // The current site may have an unfunded request or a dormant stone.
-  // A new site must start with a funded commitment of at least one.
+  const here = view.stack.at;
+  const existing = view.wardstones.find((stone) => stone.at === order.at);
+  const sourceAt = order.moveFrom ?? existing?.at;
+  const [selected, setSelected] = useState(sourceAt);
+  const current = view.wardstones.find((stone) => stone.at === selected);
+  const local = view.wardstones.some((stone) => stone.at === here);
   const requestedAtStone = useRef(current?.power ?? 0);
   const directedPower = view.power.allocation.influence;
   const removing = order.power === null;
-  const unchanged = current?.power === order.power && current.at === order.at;
+  const unchanged = existing?.power === order.power;
   const canPay = view.stack.points >= preview.cost;
-
   const place = view.reports.find((site) => site.at === order.at)?.name;
+  const free = availablePower(view);
+  const limit = commitmentLimit(view, sourceAt);
+  const tooClose = nearbyWard(view, { at: here });
+  const moveLimit = commitmentLimit(view, current?.at);
+  const moveBlocked = nearbyWard(view, { at: here, moveFrom: current?.at });
+  const funding = wardFunding(view);
+  const remote = current && !local;
   function choosePower(power: number) {
-    if (order.at === current?.at) requestedAtStone.current = power;
+    if (existing) requestedAtStone.current = power;
     revise({ ...order, power });
   }
-  function chooseSite(at: number) {
-    if (!current) return;
-    if (at === current.at) {
-      revise({ ...order, at, power: requestedAtStone.current });
-      return;
-    }
-    const startingPower = Math.max(
-      1,
-      Math.min(requestedAtStone.current, directedPower),
-    );
-    if (order.at !== at) revise({ ...order, at, power: startingPower });
+  function focusStone(at: number) {
+    const stone = view.wardstones.find((candidate) => candidate.at === at);
+    if (!stone) return;
+    setSelected(at);
+    requestedAtStone.current = stone.power;
+    revise({
+      ...order,
+      at,
+      power: stone.status === "disabled" ? null : stone.power,
+      moveFrom: undefined,
+    });
+  }
+  function draftPlacement(action: "build" | "move") {
+    const moving = action === "move";
+    const amount = moving
+      ? Math.max(1, Math.min(requestedAtStone.current, moveLimit))
+      : Math.min(4, free);
+    revise({
+      ...order,
+      at: here,
+      power: amount,
+      moveFrom: moving ? current?.at : undefined,
+    });
   }
   return (
     <aside className="ward-panel" aria-label="Wardstone preview">
@@ -155,37 +181,82 @@ export function WardPanel(props: Props) {
         {place ?? view.terrain[order.at]} ·{" "}
         {order.at === view.stack.at ? "Expedition here" : "Remote"}
       </div>
-      {current &&
-        current.at !== view.stack.at &&
-        current.status === "active" && (
+      {view.wardstones.length > 1 && (
+        <select
+          aria-label="Manage wardstone"
+          value={selected}
+          onChange={(event) => focusStone(Number(event.target.value))}
+        >
+          {funding.map(({ stone, funded }) => (
+            <option key={stone.at} value={stone.at}>
+              {formatCoordinates(stone.at)} ·{" "}
+              {view.reports.find((report) => report.at === stone.at)?.name ??
+                view.terrain[stone.at]}{" "}
+              · {funded}/{stone.power}
+            </option>
+          ))}
+        </select>
+      )}
+      {remote && (
+        <>
           <div className="ward-sites">
             <button
-              aria-pressed={order.at === current.at}
-              onClick={() => chooseSite(current.at)}
+              aria-pressed={existing === current}
+              onClick={() =>
+                revise({
+                  ...order,
+                  moveFrom: undefined,
+                  at: current.at,
+                  power:
+                    current.status === "disabled"
+                      ? null
+                      : requestedAtStone.current,
+                })
+              }
             >
               At stone
             </button>
             <button
-              disabled={directedPower === 0}
-              aria-pressed={order.at === view.stack.at}
-              onClick={() => chooseSite(view.stack.at)}
+              disabled={!free || !!tooClose}
+              aria-pressed={!existing && order.moveFrom === undefined}
+              onClick={() => draftPlacement("build")}
+            >
+              Build here
+            </button>
+            <button
+              disabled={
+                !moveLimit || !!moveBlocked || current.status === "disabled"
+              }
+              aria-pressed={order.moveFrom !== undefined}
+              onClick={() => draftPlacement("move")}
             >
               Move here
             </button>
           </div>
-        )}
+          {tooClose ? (
+            <div className="ward-note">
+              Build at least {minimumWardDistance} tiles from{" "}
+              {formatCoordinates(tooClose.at)}.
+            </div>
+          ) : !free ? (
+            <div className="ward-note">
+              Free at least 1 influence to build another stone.
+            </div>
+          ) : null}
+        </>
+      )}
       <div className="ward-power">
         <small>
           Set power{" "}
           <b>
-            {availablePower(preview.after)} / {directedPower} free
+            {availablePower(preview.initial)} / {directedPower} free
           </b>
         </small>
-        {current && (
+        {current && (existing || order.moveFrom !== undefined) && (
           <div className="ward-note">
             {unchanged
               ? "Funding " +
-                fundedPower(view) +
+                funding.find((entry) => entry.stone === current)?.funded +
                 " of " +
                 current.power +
                 " requested per turn"
@@ -201,13 +272,16 @@ export function WardPanel(props: Props) {
             Allocate power to influence to fund this stone.
           </div>
         )}
-        {current?.status !== "disabled" && (
+        {existing?.status !== "disabled" && (
           <div className="strengths" role="group" aria-label="Invest power">
             {Array.from({ length: directedPower + 1 }, (_, index) => index).map(
               (power) => (
                 <button
                   key={power}
-                  disabled={power === 0 && current?.at !== order.at}
+                  disabled={
+                    (!existing && power === 0) ||
+                    power > Math.max(limit, existing?.power ?? 0)
+                  }
                   aria-pressed={order.power === power}
                   onClick={() => choosePower(power)}
                 >
@@ -217,11 +291,18 @@ export function WardPanel(props: Props) {
             )}
           </div>
         )}
-        {current && (
+        {current && (existing || order.moveFrom !== undefined) && (
           <button
             className="remove-ward"
             aria-pressed={removing}
-            onClick={() => revise({ ...order, at: current.at, power: null })}
+            onClick={() =>
+              revise({
+                ...order,
+                at: current.at,
+                moveFrom: undefined,
+                power: null,
+              })
+            }
           >
             Preview removal
           </button>
@@ -230,7 +311,7 @@ export function WardPanel(props: Props) {
       {!removing && <InfluenceForecast {...props} />}
       <div className="info ward-summary">
         <small>
-          Known ground <b>Turn {view.turn + preview.turnOffset}</b>
+          Known ground <b>Turn {preview.after.turn}</b>
         </small>
         <div className="ward-counts">
           <strong>+{preview.gained.size} gained</strong>
@@ -257,6 +338,9 @@ export function WardPanel(props: Props) {
         <div className="ward-note">* Estimates outside sight</div>
       </div>
       <footer>
+        <div aria-live="polite">
+          <SupplyForecast changes={preview.supplyChanges} />
+        </div>
         <div className="ward-cost" id="ward-action-help" aria-live="polite">
           {unchanged
             ? "Power unchanged. Choose a different number above to apply."

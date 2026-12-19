@@ -12,7 +12,7 @@ import { reveal, snapshot, tile, valley, type Game } from "./valley";
 import {
   availablePower,
   forecastFunding,
-  fundedPower,
+  wardFunding,
   previewWard,
 } from "./wardstone";
 import { inspectDomain } from "./domain";
@@ -134,12 +134,12 @@ test("cutting funding respects inertia, restores the standing request and invali
   } as const;
   const built = resolve(arrived, build).state;
   const held = end(end(end(built)));
-  const before = held.wardstone;
+  const before = held.wardstones[0];
   expect(before?.influence).toBe(4.4);
   const cut = allocate(held, researchAllocation);
-  expect(cut.wardstone).toBe(before);
+  expect(cut.wardstones[0]).toBe(before);
   expect(availablePower(cut)).toBe(0);
-  expect(fundedPower(cut)).toBe(3);
+  expect(wardFunding(cut)[0].funded).toBe(3);
   const overBudget = { ...build, power: 4, revision: cut.wardRevision };
   expect(resolve(cut, overBudget).state).toBe(cut);
   expect(previewWard(snapshot(cut), overBudget)).toBeNull();
@@ -153,17 +153,17 @@ test("cutting funding respects inertia, restores the standing request and invali
     turn: cut.turn + 1,
   });
   const faded = end(cut);
-  expect(faded.wardstone?.influence).toBe(forecast.next);
+  expect(faded.wardstones[0]?.influence).toBe(forecast.nextWards[0].influence);
   expect(inspectDomain(snapshot(faded), mine)?.controlled).toBe(false);
   const restored = allocate(faded, start.power.allocation);
-  expect(fundedPower(restored)).toBe(5);
-  expect(end(restored).wardstone?.influence).toBe(4.4);
+  expect(wardFunding(restored)[0].funded).toBe(5);
+  expect(end(restored).wardstones[0]?.influence).toBe(4.4);
   const zero = allocate(held, { influence: 0, mana: 3, research: 6, skill: 3 });
   expect(
     previewWard(snapshot(zero), { ...build, revision: zero.wardRevision })
-      ?.after.wardstone?.influence,
+      ?.after.wardstones[0]?.influence,
   ).toBe(0);
-  expect(end(zero).wardstone?.influence).toBe(2.2);
+  expect(end(zero).wardstones[0]?.influence).toBe(2.2);
 });
 
 test("sighting limits also apply to power forecasts", () => {
@@ -190,7 +190,9 @@ test("the forecast labels a remembered mine and ignores unseen changes to it", (
   const returned = reveal({
     ...scouted,
     stack: start.stack,
-    wardstone: { at: mine, influence: 0, power: 5, status: "active" as const },
+    wardstones: [
+      { at: mine, influence: 0, power: 5, status: "active" as const },
+    ],
   }).state;
   const forecast = forecastFunding(snapshot(returned));
   expect(forecast.changes).toContainEqual({

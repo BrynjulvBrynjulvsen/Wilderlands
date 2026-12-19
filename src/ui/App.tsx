@@ -62,7 +62,9 @@ export function App() {
   }
   function openWard() {
     setError("");
-    const current = view.wardstone;
+    const current =
+      view.wardstones.find((stone) => stone.at === view.stack.at) ??
+      view.wardstones[0];
     if (!current && view.power.allocation.influence === 0) {
       setPowerOpen(true);
       return;

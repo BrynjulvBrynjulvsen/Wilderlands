@@ -1,6 +1,6 @@
 import {
   availablePower,
-  fundedPower,
+  wardFunding,
   type WardPreview,
 } from "../core/wardstone";
 import { influenceCap } from "../core/influence";
@@ -18,6 +18,11 @@ export function DomainPanel({
   preview: WardPreview | null;
 }) {
   const reading = inspectDomain(view, target);
+  const funding = wardFunding(view);
+  const source =
+    funding.find(
+      ({ stone }) => stone.at === (reading?.strongestWard ?? target),
+    ) ?? (view.wardstones.length === 1 ? funding[0] : undefined);
   const change = preview?.gained.has(target)
     ? "Gained"
     : preview?.lost.has(target)
@@ -35,10 +40,10 @@ export function DomainPanel({
             {reading.remembered && " · Estimate"}
           </h3>
           <div className="comparison">
-            {view.wardstone ? "Influence" : "Highkeep"}{" "}
+            {view.wardstones.length ? "Influence" : "Highkeep"}{" "}
             <b>{reading.projection}</b> vs. land <b>{reading.power.total}</b>
           </div>
-          {view.wardstone && (
+          {view.wardstones.length > 0 && (
             <div className="ward-sources">
               Highkeep {reading.highkeep} · Stone {reading.ward} · Strongest
               wins
@@ -64,14 +69,14 @@ export function DomainPanel({
         </>
       )}
       {preview && (
-        <div className="ward-free">
-          Forecast · Turn {view.turn + preview.turnOffset}
-        </div>
+        <div className="ward-free">Forecast · Turn {preview.after.turn}</div>
       )}
-      {!preview && view.wardstone && (
+      {!preview && source && (
         <div className="ward-free">
-          Stone influence · {view.wardstone.influence} /{" "}
-          {influenceCap(fundedPower(view))} cap
+          {view.wardstones.length === 1
+            ? "Stone influence"
+            : "Stone " + formatCoordinates(source.stone.at)}{" "}
+          · {source.stone.influence} / {influenceCap(source.funded)} cap
         </div>
       )}
       {!preview && (

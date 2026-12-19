@@ -108,9 +108,22 @@ For the first trial, control also prevents new local hostile spawns. Losing cont
 
 A node radiates its school into surrounding tiles and offers substantial power to a wizard who can hold it. Its location should create a decision even before capture. A nearby Earth node might make the shortest route to a mine expensive to sustain while offering a reason to mount a separate expedition.
 
-**Amberheart · Playable in 3C.4.** The ridge at (19, 10) has Earth 2. Its node adds Earth 3, falling by one per tile of distance rounded up, even after capture. Bypassing the sentinels saves a wound and leaves the single wardstone available for Ironfall. To draw power, defeat the sentinels and project more than five influence here. This encounter grants neither treasure nor a hero specialization. The node supplies raw power only.
+**Visual direction under study.** Give each node a recognizable place in its landscape. The ground determines travel and the node supplies additional magic, guardians and power. When generating a region, choose a compatible landform and a reachable approach together. A coastal ruin might be worked from a tidal causeway. A truly submerged ruin would need a separate rule for reaching and holding it. Check that the approach makes sense for the intended stage of play.
 
-At End Turn, collect the existing allocation and advance influence, then check the cleared node for control. Holding it adds six to the next budget. For this trial, gains go to Mana until redirected. Losses reduce Mana, Skill, Research and finally Influence in that order. Gauge locks apply only to manual edits. Stage 3C.5 will preview these adjustments and their impact on coverage.
+| School | Candidate form | How to recognize it on the map |
+| --- | --- | --- |
+| Earth | Mineral ridge | Two crags split by luminous amber seams, with a pass through the foothills |
+| Fire / Chaos | Volcano | A dark caldera with glowing vents and a scorched slope |
+| Nature | Enchanted forest | A towering ancient crown joined to the surrounding canopy by spreading roots |
+| Sorcery | Sunken city | Broken towers in the shallows and pale streets beneath the water |
+| Death | Cursed tomb | A burial mound with a sunken entrance and a stand of blighted trees |
+| Life | Sacred temple | A spring running from a bright sanctuary into fertile terraces |
+
+Only Earth is playable. Keep the school legible from shape as well as colour. Reserve each node’s distinctive feature for places that yield power so an ordinary crypt or temple can contribute local magic without promising a node.
+
+**Amberheart · Playable in 3C.4.** The ridge at (19, 10) has Earth 2. Its node adds Earth 3, falling by one per tile of distance rounded up, even after capture. Bypassing the sentinels saves a wound and leaves the starting Influence budget available for Ironfall. To draw power, defeat the sentinels and project more than five influence here. This encounter grants neither treasure nor a hero specialization. The node supplies raw power only.
+
+At End Turn, collect the existing allocation and advance influence, then check the cleared node for control. Holding it adds six to the next budget. For this trial, gains go to Mana until redirected. Losses reduce Mana, Skill, Research and finally Influence in that order. Gauge locks apply only to manual edits. **Power** previews the turn and rates of each supply change, plus the net change in known ground once the ward settles. **Wardstone** shows those rates alongside the turn slider and map. Moving a stone can temporarily interrupt supply. The new stone starts at zero, grows on the existing allocation and can regain control even if its funding falls in the meantime. Recovered power goes to Mana and leaves any reduced allocations in place. Treat a remembered node as an estimate.
 
 ### Fortress and anchors
 
@@ -128,7 +141,7 @@ Try 12 raw power each turn from Highkeep. Begin with six for influence and two e
 
 Choose **Power** in the header. The gauges show whole points per turn and rounded percentages. Lock a gauge to keep its amount fixed while editing another. Apply the draft to replace the standing allocation. Esc discards the draft. Locks are editing preferences for this session. They survive closing the dialog.
 
-Mana, research and skill accumulate once per End Turn. Spell costs, research projects and casting thresholds come later. Influence funds the wardstone up to its requested amount. Unused influence expires. Reducing the budget preserves the request, so raising it again restores funding automatically. The stone still needs time to recover its field. When comparing a move with staying put, remember the original site’s draft. A new placement requires at least one funded point, even if the existing stone is dormant or underfunded.
+Mana, research and skill accumulate once per End Turn. Spell costs, research projects and casting thresholds come later. Influence funds wardstones in construction order up to their requested amounts. A shortage affects the newest towers first. Moving a tower preserves its priority. Unused influence expires. Reducing the budget preserves the request, so raising it again restores funding automatically. The stone still needs time to recover its field. When comparing a move with staying put, remember the original site’s draft. A new placement requires at least one funded point, even if the existing stone is dormant or underfunded.
 
 ### Power and influence over time
 
@@ -152,7 +165,9 @@ A new or relocated stone starts at zero. Changing the investment keeps its exist
 
 Walk to Ironfall (22, 17). Compare four points with five before building. A tie leaves the mine wild. Five holds it after three End Turns and leaves one point free. Six reaches control a turn earlier. From the approach west of Thornmaw (19, 21), five holds the den but leaves the wolves in place. A controlled, cleared den resists ordinary reoccupation while control lasts. No turn requires tending the stone.
 
-Try one wardstone. Any expedition can build or relocate it on its own tile for 10 MP. Adjust power or remove the stone remotely for free. Removal returns the commitment. Disablement stops projection but keeps the points reserved until removal. Preview the strongest field after each change, including retained ground and reported sites. The preview grants no sight. Leave upkeep, attackers and ore output for later experiments.
+**Multiple wardstones · Playable.** Any expedition can build a new tower or relocate a selected one to its tile for 10 MP. The trial minimum is four tiles between centers, measured in a straight line. This keeps neighboring towers from crowding one site while allowing separate towers at Ironfall and Thornmaw. Dormant and disabled structures still occupy space. Highkeep is exempt. Require at least one free point to build and let the shared budget limit simultaneous funding.
+
+Choose **Build here** to keep existing towers or **Move here** to relocate the selected tower. The latter releases the old position immediately on confirmation and starts the new field at zero. Use the location list to select a tower for remote orders. Adjust power or remove the stone remotely for free. Removal returns the commitment. Disablement stops projection but keeps the points reserved until removal. Preview the strongest field after each change, including retained ground and reported sites. The preview grants no sight. Leave upkeep, attackers and ore output for later experiments.
 
 ### Anchors as strategic assets
 

@@ -10,6 +10,7 @@ import { bankShape, quarters, type StudyAtlas } from "./study/atlas";
 import { planForest } from "./study/forest";
 import { visibilityAt, visibility, veilShape } from "./study/fog";
 import {
+  isNodeRidge,
   planHighlands,
   planGroundPatches,
   planForeground,
@@ -121,20 +122,34 @@ export function createSceneLayers(
   // The route crosses Highkeep but passes behind reported sites. Nearby
   // treetops may overlap a facade. Vaelith must stay visible throughout a walk.
   if (atlas) world.swapChildren(path, landmarks);
+  const towers = world.addChild(new Container<Sprite | Graphics>());
   const foregroundTrees = world.addChild(new Container<Sprite>());
   const warning = world.addChild(new Graphics());
   const hero = world.addChild(atlas?.sprite("hero") ?? marker("hero"));
-  const stone = world.addChild(atlas?.sprite("wardstone") ?? new Graphics());
-  function updateWardstone({ wardstone }: View) {
-    if (stone instanceof Graphics) return drawStone(stone, wardstone);
-    stone.visible = !!wardstone;
-    if (!wardstone || !atlas) return;
-    positionOnTile(stone, wardstone.at);
-    stone.texture = atlas.texture(
-      wardstone.status === "active" ? "wardstone" : "wardstoneDisabled",
-    );
-  }
+  // Only the placeholder rune belongs above the hero.
+  if (!atlas) world.setChildIndex(towers, world.getChildIndex(hero));
   const changes = world.addChild(new Graphics());
+
+  function updateWardstones({ wardstones, fortress, reports }: View) {
+    for (const graphic of towers.children) graphic.visible = false;
+    wardstones.forEach((wardstone, index) => {
+      const stone =
+        towers.children[index] ??
+        towers.addChild(atlas?.sprite("wardstone") ?? new Graphics());
+      stone.visible = true;
+      if (stone instanceof Graphics) return drawStone(stone, wardstone);
+      if (!atlas) return;
+      positionOnTile(stone, wardstone.at);
+      // Flank entrances and keep the beacon visible above the expedition.
+      const sharesSite =
+        wardstone.at === fortress ||
+        reports.some((report) => report.at === wardstone.at);
+      if (!sharesSite) stone.x += 5;
+      stone.texture = atlas.texture(
+        wardstone.status === "active" ? "wardstone" : "wardstoneDisabled",
+      );
+    });
+  }
 
   function terrainTexture(terrain: Terrain | null, tileId: number) {
     const variant = terrain
@@ -197,12 +212,16 @@ export function createSceneLayers(
     for (const at of glades) cells[at].texture = atlas.texture("glade");
     // Sort once per new view. Both passes reuse sprites during camera and hover updates.
     const details = crowns.concat(planHighlands(view));
-    // Keep impassable snowcaps above the smaller foothills.
-    details.sort((back, front) => {
-      if (back.frame === "summit" && front.frame !== "summit") return 1;
-      if (front.frame === "summit" && back.frame !== "summit") return -1;
-      return back.centerY - front.centerY;
-    });
+    // Keep the mineral seam above foothills and impassable snowcaps above both.
+    function reliefOrder(detail: Detail) {
+      if (detail.frame === "summit") return 2;
+      if (detail.frame === "node") return 1;
+      return 0;
+    }
+    details.sort(
+      (back, front) =>
+        reliefOrder(back) - reliefOrder(front) || back.centerY - front.centerY,
+    );
     const { background, foreground } = planForeground(view, details);
     drawDetails(relief, background, atlas);
     drawDetails(foregroundTrees, foreground, atlas);
@@ -300,6 +319,8 @@ export function createSceneLayers(
     // A fresh snapshot may know fewer sites than the previous one.
     for (const graphic of siteMarkers.values()) graphic.visible = false;
     for (const report of view.reports) {
+      // A mineral ridge is already in the relief pass, below foothills and fog.
+      if (atlas?.connected && isNodeRidge(view, report)) continue;
       let graphic = siteMarkers.get(report.id);
       if (!graphic) {
         graphic = landmarks.addChild(
@@ -329,7 +350,7 @@ export function createSceneLayers(
     const field = preview?.after ?? scene.view;
     const fieldChanged = lastView !== scene.view || preview !== lastPreview;
     if (fieldChanged) {
-      updateWardstone(field);
+      updateWardstones(field);
       drawChanges(changes, preview);
     }
     lastPreview = preview;

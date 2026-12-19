@@ -60,11 +60,25 @@ At a window height of 720 or 600 pixels, scroll Discoveries and select Thornmaw 
 3. Walk one tile west. Open Wardstone. Try **Move here** with five, then six points. Compare the first turn and the settled field. Preview removal to see the ground Highkeep keeps. Esc cancels without spending movement or power.
 4. Reload and order a walk to (19, 21), immediately west of Thornmaw. End Turn and Continue twice. Build with five points. End Turn three times. The den comes under control and the wolves remain. Engage one tile east. After victory, open Wardstone and preview removal. Check that the cleared den becomes vulnerable without immediately gaining a new pack.
 
+## Multiple wardstones playtest
+
+1. On a fresh map build a three-point wardstone at (14, 17). Right-click (18, 17). The first walk stops one tile short. Open **Wardstone** and check that **Build here** explains the four-tile minimum. **Move here** can still relocate the original stone.
+2. Cancel, end the turn and continue. At (18, 17), choose **Wardstone → Build here → Build stone**. Both towers should remain on the map with three points each.
+3. Open **Power** and lower Influence to four. The older tower should receive three points and the newer one should receive one. Cancel. Open **Wardstone**, choose the original tower in the list and preview removal. Check that the other tower remains.
+
+For a longer test, hold Amberheart as below, then raise Influence to eleven in **Power**. Travel to Ironfall and build a five-point stone alongside the six-point commitment at Amberheart. Three turns later both sites should be controlled. Remove the Amberheart stone and check that Ironfall remains held when the budget drops to twelve.
+
 ## Amberheart playtest
 
 1. Reload and right-click (19, 10), five tiles east and seven north of Vaelith. Use End Turn and Continue until the sentinels stop you on turn 4. Inspect the ridge in Domain along the way. Amberheart adds three Earth at its center and two one step south.
 2. Engage and close the victory report. Build a six-power wardstone on the crystals. At five the ward can only tie the ridge and node. Check that the preview shows Amberheart gaining control at 5.3 influence on turn 7.
 3. End three turns. Open **Power** on turn 7. The budget should be 18, with Mana showing 12 → 20. Remove the wardstone and end once more. The budget returns to 12 and the crystals still radiate Earth.
+
+## Supply forecast playtest
+
+1. Hold Amberheart on turn 7 as above. Open **Power** and lower Influence to zero. Look for the projected loss of control, Power 18 → 12 and Mana 12 → 6 on turn 8. The Mana balance still includes this turn’s full allocation.
+2. Cancel with Esc. Choose **Wardstone** and **Preview removal**. Check the map for lost ground and compare the standing allocation’s Mana 8 → 2. Remove the stone. This turn still has 18 power. End Turn once and check for 12 power and 20 stored mana.
+3. Rebuild with six power. The preview should show the bonus returning three turns later. Scrub the turn slider and check that the actual turn and budget stay fixed until you act.
 
 ## Power allocation playtest
 

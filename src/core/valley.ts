@@ -23,7 +23,7 @@ export interface Game {
   turn: number;
   encounter: Encounter | null;
   power: Power;
-  wardstone: Wardstone | null;
+  wardstones: readonly Wardstone[];
   wardRevision: number;
   lastEncounterId: number;
   trophies: readonly Trophy[];
@@ -207,7 +207,7 @@ export function valley(): Game {
     turn: 1,
     encounter: null,
     power: highkeepPower(),
-    wardstone: null,
+    wardstones: [],
     wardRevision: 0,
     lastEncounterId: 0,
     trophies: [],

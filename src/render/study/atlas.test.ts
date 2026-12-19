@@ -339,7 +339,7 @@ test.each([
   },
 );
 
-test("site reports never change the underlying forest, rock or soil", () => {
+test("a reported node replaces only the central ridge painting and leaves terrain placement intact", () => {
   const { overview } = reviewViews();
   const terrain = [...overview.terrain];
   terrain[mine] = "Forest";
@@ -348,7 +348,18 @@ test("site reports never change the underlying forest, rock or soil", () => {
   const withReports = { ...overview, terrain };
   expect(withReports.reports.some((site) => site.at === mine)).toBe(true);
   expect(planForest(withReports)).toEqual(planForest(withoutReports));
-  expect(planHighlands(withReports)).toEqual(planHighlands(withoutReports));
+  const rocks = planHighlands(withReports);
+  const node = overview.reports.find((report) => report.kind === "node")!;
+  const mineralRidges = rocks.filter((rock) => rock.frame === "node");
+  expect(mineralRidges).toHaveLength(1);
+  expect(mineralRidges[0]).toMatchObject({
+    centerX: (x(node.at) + 0.5) * tilePixels,
+    centerY: (y(node.at) + 0.5) * tilePixels,
+  });
+  const ordinary = rocks.map((rock) =>
+    rock.frame === "node" ? { ...rock, frame: "outcrop" } : rock,
+  );
+  expect(ordinary).toEqual(planHighlands(withoutReports));
   expect(planGroundPatches(withReports)).toEqual(
     planGroundPatches(withoutReports),
   );
@@ -707,7 +718,7 @@ test.each([1, 2])(
         (1 - y(node.at)) * tilePixels,
       );
       const canvas = app.canvas as unknown as Canvas;
-      const strip = createCanvas(canvas.width * 4, canvas.height);
+      const strip = createCanvas(canvas.width * 5, canvas.height);
       const side = tilePixels * resolution;
       function render(column: number, view: typeof overview) {
         layers.update({ ...scene, view }, false);
@@ -715,14 +726,24 @@ test.each([1, 2])(
         return canvas.getContext("2d").getImageData(side, side, side, side)
           .data;
       }
+      const ordinary = render(0, {
+        ...overview,
+        reports: overview.reports.filter((report) => report.id !== node.id),
+      });
+      const comparison = createCanvas(canvas.width * 2, canvas.height);
+      const comparisonBrush = comparison.getContext("2d");
+      comparisonBrush.drawImage(canvas, 0, 0);
       const bare = render(0, overview);
+      expect(bare.some((value, index) => value !== ordinary[index])).toBe(true);
+      comparisonBrush.drawImage(canvas, canvas.width, 0);
+      await saveProof(comparison, "mineral-ridge-" + resolution + "x");
       const wardstone = {
         at: node.at,
         status: "active" as const,
         power: 6,
         influence: 6,
       };
-      const held = { ...overview, wardstone };
+      const held = { ...overview, wardstones: [wardstone] };
       const active = render(1, held);
       const occupied = render(2, {
         ...held,
@@ -730,7 +751,7 @@ test.each([1, 2])(
       });
       const disabled = render(3, {
         ...held,
-        wardstone: { ...wardstone, status: "disabled" },
+        wardstones: [{ ...wardstone, status: "disabled" }],
       });
       expect(active.some((value, index) => value !== bare[index])).toBe(true);
       expect(active.some((value, index) => value !== disabled[index])).toBe(
@@ -739,10 +760,10 @@ test.each([1, 2])(
       expect(active.some((value, index) => value !== occupied[index])).toBe(
         true,
       );
-      // The ward may only cover the upper-left quarter of the site.
+      // Leave the eastern approach open, including the area next to the steps.
       const bytesPerRow = side * 4;
       for (let row = 0; row < side; row++) {
-        const firstClearColumn = row < side / 2 ? side / 2 : 0;
+        const firstClearColumn = 27 * resolution;
         const start = row * bytesPerRow + firstClearColumn * 4;
         const end = (row + 1) * bytesPerRow;
         expect(
@@ -751,8 +772,72 @@ test.each([1, 2])(
             .every((value, index) => value === bare[start + index]),
         ).toBe(true);
       }
+      const remembered = render(4, { ...overview, visible: new Set<number>() });
+      expect(remembered.some((value, index) => value !== bare[index])).toBe(
+        true,
+      );
       expect(render(0, overview)).toEqual(bare);
       await saveProof(strip, "amberheart-" + resolution + "x");
+    } finally {
+      app.destroy(false, { children: true });
+      layers.destroyTextures();
+    }
+  },
+);
+
+test.each([1, 2])(
+  "a built ward remains in place as Vaelith leaves at density %i",
+  async (resolution) => {
+    const { overview } = reviewViews();
+    const node = overview.reports.find((report) => report.kind === "node")!;
+    const side = tilePixels * resolution;
+    const app = new Application();
+    await app.init({
+      width: 3 * tilePixels,
+      height: 3 * tilePixels,
+      resolution,
+      autoStart: false,
+      preference: "canvas",
+      manageImports: false,
+      eventMode: "none",
+    });
+    const scene = { view: overview, route: null, selected: false, hover: null };
+    const layers = createSceneLayers(app, scene, await readAtlas("painted"));
+    try {
+      const canvas = app.canvas as unknown as Canvas;
+      const wardstone = { status: "active" as const, power: 6, influence: 6 };
+      const settings = createCanvas(canvas.width * 4, canvas.height * 2);
+      const context = settings.getContext("2d");
+      const sites = [game.stack.at, node.at, mine, overview.fortress];
+      for (const [index, at] of sites.entries()) {
+        layers.world.position.set(
+          (1 - x(at)) * tilePixels,
+          (1 - y(at)) * tilePixels,
+        );
+        const built = { ...overview, wardstones: [{ ...wardstone, at }] };
+        const away = { ...built, stack: { ...built.stack, at: tile(0, 0) } };
+        layers.update({ ...scene, view: away }, false);
+        context.drawImage(canvas, index * canvas.width, 0);
+        layers.update(
+          { ...scene, view: { ...built, stack: { ...built.stack, at } } },
+          false,
+        );
+        context.drawImage(canvas, index * canvas.width, canvas.height);
+        layers.drawWalkFrame(at, at + 1, 1);
+        const uncovered = canvas
+          .getContext("2d")
+          .getImageData(side, side, side, side).data;
+        const beforeArrival = context.getImageData(
+          index * canvas.width + side,
+          side,
+          side,
+          side,
+        ).data;
+        expect(
+          uncovered.every((value, offset) => value === beforeArrival[offset]),
+        ).toBe(true);
+      }
+      await saveProof(settings, "wardstone-" + resolution + "x");
     } finally {
       app.destroy(false, { children: true });
       layers.destroyTextures();

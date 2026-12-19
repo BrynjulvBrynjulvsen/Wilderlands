@@ -703,6 +703,8 @@ test("Amberheart supplies next turn's power only after the ward overtakes the ri
   await expect(
     page.locator(".ward-report").filter({ hasText: "Amberheart" }),
   ).toContainText("+6 power");
+  await expect(page.locator(".supply")).toContainText("Turn 7 · Power 12 → 18");
+  await expect(page.locator(".supply")).toContainText("Mana 2 → 8");
   await page.getByRole("button", { name: "Build stone" }).click();
   for (const turn of [5, 6, 7]) {
     await expect(power).toContainText("12 / turn");
@@ -712,4 +714,80 @@ test("Amberheart supplies next turn's power only after the ward overtakes the ri
   await expect(power).toContainText("18 / turn");
   await power.click();
   await expect(page.locator(".mana .balance")).toHaveText("12 → 20");
+  const dialog = page.getByRole("dialog", { name: "Power allocation" });
+  await dialog.getByRole("slider", { name: "Influence" }).press("Home");
+  await expect(dialog).toContainText("Turn 8 · Power 18 → 12");
+  await expect(dialog).toContainText("Mana 12 → 6");
+  await expect(dialog).toContainText("Amberheart · Wild on turn 8");
+  await page.screenshot({ path: info.outputPath("supply.png"), scale: "css" });
+  await page.keyboard.press("Escape");
+  const ward = page.getByRole("button", { name: "Wardstone", exact: true });
+  await ward.click();
+  await page.getByRole("button", { name: "Preview removal" }).click();
+  await expect(page.locator(".supply")).toContainText("Turn 8 · Power 18 → 12");
+  await expect(page.locator(".supply")).toContainText("Mana 8 → 2");
+  await page.screenshot({
+    path: info.outputPath("supply-removal.png"),
+    scale: "css",
+  });
+  await page.getByRole("button", { name: "Remove stone" }).click();
+  await expect(power).toContainText("18 / turn");
+  await power.click();
+  await expect(dialog).toContainText("Turn 8 · Power 18 → 12");
+  await page.keyboard.press("Escape");
+  await end.click();
+  await expect(power).toContainText("12 / turn");
+  await power.click();
+  await expect(page.locator(".mana .balance")).toHaveText("20 → 22");
+});
+
+test("build two wards four tiles apart and remove only the selected tower", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  const open = page.getByRole("button", { name: "Wardstone", exact: true });
+  const panel = page.getByRole("complementary", { name: "Wardstone preview" });
+  const buildHere = panel.getByRole("button", { name: "Build here" });
+  const build = panel.getByRole("button", { name: "Build stone" });
+  await open.click();
+  await panel.getByRole("button", { name: "3", exact: true }).click();
+  await build.click();
+  await page.mouse.click(500 + 4 * 48, 422, { button: "right" });
+  await expect(page.locator(".points")).toHaveText("0 / 40");
+  await open.click();
+  await expect(buildHere).toBeDisabled();
+  await expect(panel).toContainText("at least 4 tiles from 14, 17");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "End Turn" }).click();
+  await page.getByRole("button", { name: "Continue to 18, 17" }).click();
+  await open.click();
+  await buildHere.click();
+  await expect(
+    panel.getByRole("button", { name: "4", exact: true }),
+  ).toBeDisabled();
+  await build.click();
+  await expect(page.locator(".points")).toHaveText("20 / 40");
+  await page.getByRole("button", { name: /^Power ·/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Power allocation" });
+  const influence = dialog.getByRole("slider", { name: "Influence" });
+  await influence.press("ArrowDown");
+  await influence.press("ArrowDown");
+  await expect(dialog).toContainText("14, 17 · 3 of 3 funded");
+  await expect(dialog).toContainText("18, 17 · 1 of 3 funded");
+  await page.keyboard.press("Escape");
+  await open.click();
+  const select = panel.getByRole("combobox", { name: "Manage wardstone" });
+  await expect(select.locator("option")).toHaveCount(2);
+  await select.selectOption({ index: 0 });
+  await expect(panel).toContainText("14, 17");
+  await page.screenshot({
+    path: info.outputPath("two-wards.png"),
+    scale: "css",
+  });
+  await panel.getByRole("button", { name: "Preview removal" }).click();
+  await panel.getByRole("button", { name: "Remove stone" }).click();
+  await open.click();
+  await expect(select).toHaveCount(0);
+  await expect(panel).toContainText("18, 17");
+  await expect(panel).toContainText("3 / 6 free");
 });

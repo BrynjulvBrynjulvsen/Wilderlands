@@ -1,7 +1,12 @@
 import { expect, test } from "vitest";
 import { canReoccupy, inspectDomain } from "./domain";
 import { resolve } from "./movement";
-import { availablePower, previewWard, type WardOrder } from "./wardstone";
+import {
+  availablePower,
+  forecastFunding,
+  previewWard,
+  type WardOrder,
+} from "./wardstone";
 import { reveal, snapshot, tile, valley, type Game } from "./valley";
 
 const mine = tile(21, 16);
@@ -37,7 +42,11 @@ function apply(game: Game, command: WardOrder) {
   expect(result.facts).toEqual([
     {
       type: "wardChanged",
-      stone: result.state.wardstone,
+      stone:
+        result.state.wardstones.find((stone) => stone.at === command.at) ??
+        null,
+      at: command.at,
+      moveFrom: command.moveFrom,
       cost: game.stack.points - result.state.stack.points,
     },
   ]);
@@ -57,7 +66,7 @@ test("five holds Ironfall, an equal four falls short and removal keeps Highkeep'
   const preview = previewWard(view, build)!;
   expect(preview.gained.has(mine)).toBe(true);
   expect(previewWard(view, order(game, 4))?.gained.has(mine)).toBe(false);
-  expect(view.wardstone).toBeNull();
+  expect(view.wardstones).toHaveLength(0);
   const built = apply(game, build);
   expect(built.stack.points).toBe(0);
   expect(availablePower(built)).toBe(1);
@@ -100,9 +109,9 @@ test("construction checks position, commitment, stack and movement without repla
   expect(inspectDomain(snapshot(walked), mine)?.controlled).toBe(true);
   const adjusted = apply(walked, order(walked, 6, mine));
   expect(adjusted.stack.points).toBe(walked.stack.points);
-  const moved = apply(adjusted, order(adjusted, 6));
+  const moved = apply(adjusted, { ...order(adjusted, 6), moveFrom: mine });
   expect(moved.stack.points).toBe(adjusted.stack.points - 10);
-  expect(moved.wardstone?.at).toBe(west);
+  expect(moved.wardstones[0]?.at).toBe(west);
   expect(inspectDomain(snapshot(moved), mine)?.projection).toBe(0);
   expect(inspectDomain(snapshot(advance(moved, 6)), mine)?.projection).toBe(5);
   expect(availablePower(moved)).toBe(0);
@@ -119,7 +128,7 @@ test("overlapping fields use the strongest projection and disabled stones reserv
   });
   const disabled = {
     ...built,
-    wardstone: { ...built.wardstone!, status: "disabled" as const },
+    wardstones: [{ ...built.wardstones[0], status: "disabled" as const }],
   };
   expect(inspectDomain(snapshot(disabled), at)).toMatchObject({
     ward: 0,
@@ -127,7 +136,7 @@ test("overlapping fields use the strongest projection and disabled stones reserv
   });
   expect(availablePower(disabled)).toBe(0);
   expectRejected(disabled, order(disabled, 4));
-  expect(apply(disabled, order(disabled, null)).wardstone).toBeNull();
+  expect(apply(disabled, order(disabled, null)).wardstones).toHaveLength(0);
 });
 
 test("control leaves the wolves in place and prevents ordinary return only while sustained", () => {
@@ -172,21 +181,21 @@ test("only End Turn applies the final investment, even after several edits", () 
   const built = apply(start, order(start, 6));
   const reduced = apply(built, order(built, 2));
   const restored = apply(reduced, order(reduced, 5));
-  expect(restored.wardstone?.influence).toBe(0);
+  expect(restored.wardstones[0]?.influence).toBe(0);
   const growing = advance(restored, 3);
-  expect(growing.wardstone?.influence).toBe(4.4);
+  expect(growing.wardstones[0]?.influence).toBe(4.4);
   const unfunded = apply(growing, order(growing, 0));
   expect(availablePower(unfunded)).toBe(6);
-  expect(unfunded.wardstone?.influence).toBe(4.4);
+  expect(unfunded.wardstones[0]?.influence).toBe(4.4);
   expect(inspectDomain(snapshot(unfunded), mine)?.controlled).toBe(true);
   const fading = advance(unfunded, 1);
-  expect(fading.wardstone?.influence).toBe(2.2);
+  expect(fading.wardstones[0]?.influence).toBe(2.2);
   expect(inspectDomain(snapshot(fading), mine)?.controlled).toBe(false);
   const dormant = advance(fading, 10);
-  expect(dormant.wardstone?.influence).toBe(0);
+  expect(dormant.wardstones[0]?.influence).toBe(0);
   const restarted = apply(dormant, order(dormant, 6));
   expect(restarted.stack.points).toBe(dormant.stack.points);
-  expect(advance(restarted, 1).wardstone?.influence).toBe(3);
+  expect(advance(restarted, 1).wardstones[0]?.influence).toBe(3);
 });
 
 test("every forecast turn matches real growth and decline, including strict equality", () => {
@@ -202,7 +211,7 @@ test("every forecast turn matches real growth and decline, including strict equa
     let actual = apply(game, command);
     for (let offset = 0; offset <= preview.turnOffset; offset++) {
       const forecast = previewWard(view, command, offset)!;
-      expect(forecast.after.wardstone).toEqual(actual.wardstone);
+      expect(forecast.after.wardstones[0]).toEqual(actual.wardstones[0]);
       expect(inspectDomain(forecast.after, mine)).toEqual(
         inspectDomain(snapshot(actual), mine),
       );
@@ -213,5 +222,115 @@ test("every forecast turn matches real growth and decline, including strict equa
         });
       actual = advance(actual, 1);
     }
+  }
+});
+
+function stationed(game: Game, at: number) {
+  return reveal({ ...game, stack: { ...game.stack, at } }).state;
+}
+
+test("four tiles between towers is inclusive and uses straight-line distance", () => {
+  const start = atSite(mine);
+  const built = apply(start, order(start, 3));
+  for (const at of [tile(18, 16), tile(18, 18), tile(19, 18)]) {
+    const near = stationed(built, at);
+    const command = order(near, 2);
+    expectRejected(near, command);
+    expect(previewWard(snapshot(near), command)).toBeNull();
+  }
+  for (const at of [tile(17, 16), tile(18, 19), den]) {
+    const far = stationed(built, at);
+    const second = apply(far, order(far, 3));
+    expect(second.wardstones.map((stone) => stone.at)).toEqual([mine, at]);
+    expect(second.stack.points).toBe(20);
+    expectRejected(second, order(far, 3));
+  }
+});
+
+test("relocating ignores only the moving tower and preserves the other field", () => {
+  const start = atSite(mine);
+  const first = apply(start, order(start, 3));
+  const west = tile(15, 16);
+  const remote = stationed(first, west);
+  const both = advance(apply(remote, order(remote, 3)), 4);
+  const between = stationed(both, tile(17, 16));
+  expectRejected(between, { ...order(between, 3), moveFrom: mine });
+  expectRejected(between, { ...order(between, 3), moveFrom: den });
+  const moved = apply(between, { ...order(between, 3), moveFrom: west });
+  expect(moved.wardstones[0]).toBe(both.wardstones[0]);
+  expect(moved.wardstones[1]).toMatchObject({
+    at: between.stack.at,
+    influence: 0,
+  });
+  const removed = apply(moved, order(moved, null, mine));
+  expect(removed.wardstones).toEqual([moved.wardstones[1]]);
+  expect(availablePower(removed)).toBe(3);
+});
+
+test("unpowered and disabled towers still occupy their sites", () => {
+  const start = atSite(mine);
+  const built = apply(start, order(start, 2));
+  const dormant = apply(built, order(built, 0));
+  const disabled = {
+    ...built,
+    wardstones: [{ ...built.wardstones[0], status: "disabled" as const }],
+  };
+  for (const game of [dormant, disabled]) {
+    const near = stationed(game, tile(20, 16));
+    expectRejected(near, order(near, 2));
+    const far = stationed(game, den);
+    expect(apply(far, order(far, 2)).wardstones).toHaveLength(2);
+  }
+});
+
+test("two towers share a budget, project independently and recover in priority order", () => {
+  const start = atSite(mine);
+  const built = apply(start, order(start, 3));
+  const west = stationed(built, tile(17, 16));
+  expectRejected(west, order(west, 4));
+  const settled = advance(apply(west, order(west, 3)), 6);
+  expectRejected(settled, order(settled, 4, mine));
+  expect(availablePower(settled)).toBe(0);
+  expect(inspectDomain(snapshot(settled), tile(19, 16))?.ward).toBe(1);
+  const cut = resolve(settled, {
+    type: "allocate",
+    allocation: { influence: 4, mana: 4, research: 2, skill: 2 },
+  }).state;
+  const forecast = previewWard(snapshot(cut), order(cut, 3, mine))!;
+  expect(forecast.after.wardstones.map((stone) => stone.influence)).toEqual([
+    3, 1,
+  ]);
+  const faded = advance(cut, forecast.turnOffset);
+  expect(faded.wardstones).toEqual(forecast.after.wardstones);
+  expect(faded.wardstones.map((stone) => stone.power)).toEqual([3, 3]);
+  const restored = resolve(faded, {
+    type: "allocate",
+    allocation: start.power.allocation,
+  }).state;
+  expect(
+    advance(restored, 1).wardstones.map((stone) => stone.influence),
+  ).toEqual([3, 2]);
+});
+
+test("a fading tower can lose Ironfall before the replacement field reaches it", () => {
+  const start = atSite(mine);
+  const mature = advance(apply(start, order(start, 5)), 6);
+  const released = apply(mature, order(mature, 0));
+  const funded = resolve(released, {
+    type: "allocate",
+    allocation: { influence: 10, mana: 2, skill: 0, research: 0 },
+  }).state;
+  const west = stationed(funded, tile(17, 16));
+  const paired = apply(west, order(west, 10));
+  const changes = forecastFunding(snapshot(paired)).changes.filter(
+    (change) => change.site === "Ironfall Mine",
+  );
+  expect(changes).toMatchObject([
+    { turn: paired.turn + 1, held: false },
+    { turn: paired.turn + 3, held: true },
+  ]);
+  for (const change of changes) {
+    const actual = advance(paired, change.turn - paired.turn);
+    expect(inspectDomain(snapshot(actual), mine)?.controlled).toBe(change.held);
   }
 });

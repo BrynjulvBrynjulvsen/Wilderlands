@@ -714,6 +714,18 @@ aside[hidden] {
   padding-block: 12px;
   border-block: 1px solid var(--edge);
 }
+.ward-panel select {
+  width: 100%;
+  color: #ffe0a0;
+  background: #11242b;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  padding: 6px;
+  font: inherit;
+}
+.ward-sites button {
+  font-size: 13px;
+}
 .ward-sites,
 .strengths {
   display: flex;
@@ -953,6 +965,29 @@ aside[hidden] {
 .power-outlook {
   height: 108px;
   overflow: auto;
+}
+.supply,
+.coverage {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.supply.gain {
+  color: #a6e5c5;
+}
+.supply.loss {
+  color: #ffa58d;
+}
+.ward-panel .supply {
+  margin-bottom: 6px;
+}
+.power-outlook.expanded {
+  height: 174px;
+  padding-top: 6px;
+}
+@media (max-height: 700px) {
+  .power-outlook.expanded {
+    height: 116px;
+  }
 }
 .funding {
   font-size: 14px;

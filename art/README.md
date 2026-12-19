@@ -22,6 +22,10 @@ Every new icon and state variant must match the painted pixel art reference. Use
 
 For map icons, pack the artwork in a transparent 96 × 96 frame and apply the shared palette during packing. Include a scene proof at 100% zoom at both display densities. Review it beside existing painted sites and with an occupying unit. Check remembered, disabled and preview states where applicable. Verify that the silhouette and essential details survive at 48 logical pixels before merging.
 
+For [magical terrain](../docs/GAME_DESIGN.md#nodes), compare [the ordinary ground and the magical variant](proofs/mineral-ridge-2x.png) in the same neighborhood. Check that the natural joins survive and that the player can read the cost of travel from the terrain. Review [Amberheart](proofs/amberheart-2x.png) bare, warded, occupied, disabled and remembered.
+
+Review the [wardstone at normal density](proofs/wardstone-1x.png) and [double density](proofs/wardstone-2x.png) on meadow, Amberheart, Ironfall and Highkeep. Check that the foundation meets the ground and the beacon remains visible behind the expedition. The packed artwork includes the contact shadow, stairs, masonry and light. Both operating states use the same foundation.
+
 ## Source and build
 
 The built-in OpenAI image generator produced [the original transparent sheet](source/northvale.png) from the [recorded prompt](source/prompt.txt). No third-party game images were supplied. Treat it as visual development material. The source spacing is uneven. The import script records the crop boxes explicitly.

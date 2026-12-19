@@ -231,7 +231,6 @@ function paintVeil(shape: VeilShape) {
 }
 
 function paintFrame(name: string) {
-  if (name === "node") return paintNode(brush);
   if (name === "wardstone") return paintWardstone(brush, "active");
   if (name === "wardstoneDisabled") return paintWardstone(brush, "disabled");
   if (name.startsWith("veil-")) return paintVeil(name.slice(5) as VeilShape);
@@ -267,6 +266,17 @@ function paintFrame(name: string) {
       "#6d5843",
     ]);
   if (name.startsWith("channel")) return paintChannel(Number(name.slice(7)));
+  if (name === "node") {
+    // Two staggered crags keep this pass distinct from a single blocked peak.
+    const mountain = createCanvas(size, size);
+    const surface = mountain.getContext("2d");
+    const [left, top, width, height] = crops.peak;
+    surface.drawImage(sheet, left, top, width, height, 0, 5, 75, 78);
+    surface.drawImage(sheet, left, top, width, height, 21, 20, 75, 65);
+    paintNode(surface);
+    brush.drawImage(mountain, 0, 0);
+    return;
+  }
   if (name === "summit" || name === "outcrop") {
     const scree = brush.createRadialGradient(48, 48, 22, 48, 48, 48);
     scree.addColorStop(0, "#584633");

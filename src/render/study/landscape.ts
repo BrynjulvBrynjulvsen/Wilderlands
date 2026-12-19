@@ -5,7 +5,7 @@ export interface Detail {
   centerX: number;
   centerY: number;
   diameter: number;
-  frame: "pineCrown" | "oakCrown" | "summit" | "outcrop";
+  frame: "pineCrown" | "oakCrown" | "summit" | "outcrop" | "node";
   remembered: boolean;
   mirrored?: boolean;
 }
@@ -38,8 +38,17 @@ const neighbors = [
   { dx: -1, dy: 1 },
 ];
 
+export function isNodeRidge(view: View, report: View["reports"][number]) {
+  return report.kind === "node" && view.terrain[report.at] === "Ridge";
+}
+
 export function planHighlands(view: View) {
   const rocks: Detail[] = [];
+  const nodeRidges = new Set(
+    view.reports
+      .filter((report) => isNodeRidge(view, report))
+      .map((report) => report.at),
+  );
   const terrain = knownGround(view);
   for (let row = 0; row < size; row++) {
     for (let column = 0; column < size; column++) {
@@ -48,13 +57,19 @@ export function planHighlands(view: View) {
       const cx = column * tilePixels + half;
       const cy = row * tilePixels + half;
       const sample = variation(cx, cy);
-      const remembered = !view.visible.has(tile(column, row));
+      const at = tile(column, row);
+      const remembered = !view.visible.has(at);
       rocks.push({
         centerX: cx,
         centerY: cy,
         remembered,
         diameter: ground === "Peak" ? tilePixels : 41 + sample(7),
-        frame: ground === "Peak" ? "summit" : "outcrop",
+        frame:
+          ground === "Peak"
+            ? "summit"
+            : nodeRidges.has(at)
+              ? "node"
+              : "outcrop",
         mirrored: sample(2) === 1,
       });
       for (const { dx, dy } of neighbors) {
@@ -155,7 +170,12 @@ const trunkOffsetPerDiameter = 0.4;
 // Partition the sorted draw list without changing the underlying placements.
 // Only a known building can move a crown into the foreground pass.
 export function planForeground(view: View, details: Detail[]) {
-  const buildings = [view.fortress, ...view.reports.map((site) => site.at)];
+  const buildings = [
+    view.fortress,
+    ...view.reports
+      .filter((site) => !isNodeRidge(view, site))
+      .map((site) => site.at),
+  ];
   const foreground: Detail[] = [];
   const background: Detail[] = [];
   for (const detail of details) {

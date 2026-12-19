@@ -1,14 +1,11 @@
 import {
-  collectPower,
-  withNodeSupply,
   sameAllocation,
   validAllocation,
   type Allocate,
   type Allocation,
 } from "./power";
-import { nodeSupply } from "./domain";
 import {
-  advanceWard,
+  advanceFunding,
   planWard,
   type WardOrder,
   type Wardstone,
@@ -217,7 +214,13 @@ export type Command =
   | { type: "end" };
 export type Fact =
   | { type: "allocated"; allocation: Allocation }
-  | { type: "wardChanged"; stone: Wardstone | null; cost: number }
+  | {
+      type: "wardChanged";
+      at: number;
+      moveFrom?: number;
+      stone: Wardstone | null;
+      cost: number;
+    }
   | DiscoveryFact
   | { type: "encounter"; encounterId: number }
   | { type: "withdrawn"; encounterId: number }
@@ -271,15 +274,12 @@ export function resolve(game: Game, command: Command): Result {
   }
   if (command.type === "end") {
     const turn = game.turn + 1;
-    // Settle the old budget before checking which nodes fund the next one.
-    const wardstone = advanceWard(game);
-    const supply = nodeSupply({ ...game, wardstone });
-    const power = withNodeSupply(collectPower(game.power), supply);
+    const { wardstones, power } = advanceFunding(game, game.sites);
     const observation = reveal({
       ...game,
       turn,
       power,
-      wardstone,
+      wardstones,
       wardRevision:
         power.generation === game.power.generation
           ? game.wardRevision
@@ -306,19 +306,31 @@ export function resolve(game: Game, command: Command): Result {
 
 function changeWard(game: Game, order: WardOrder): Result {
   const plan = planWard(game, order);
-  if (plan.error) return reject(game, plan.error);
-  if (game.wardstone?.at === order.at && game.wardstone.power === order.power)
+  if (plan.error !== undefined) return reject(game, plan.error);
+  if (
+    game.wardstones.some(
+      (stone) => stone.at === order.at && stone.power === order.power,
+    )
+  )
     return reject(game, "Already committed");
   if (game.stack.points < plan.cost)
     return reject(game, "Insufficient movement");
   return {
     state: {
       ...game,
-      wardstone: plan.stone,
+      wardstones: plan.wardstones,
       wardRevision: game.wardRevision + 1,
       stack: { ...game.stack, points: game.stack.points - plan.cost },
     },
-    facts: [{ type: "wardChanged", stone: plan.stone, cost: plan.cost }],
+    facts: [
+      {
+        type: "wardChanged",
+        at: order.at,
+        moveFrom: order.moveFrom,
+        stone: plan.stone,
+        cost: plan.cost,
+      },
+    ],
   };
 }
 

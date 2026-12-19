@@ -19,7 +19,7 @@ test.each([0, 5])(
     const allocation = { influence: 3, mana: 2, research: 5, skill: 2 };
     const view = snapshot({
       ...start,
-      wardstone: stone,
+      wardstones: [stone],
       power: { ...start.power, allocation },
     });
     function Preview() {

@@ -10,22 +10,23 @@ import {
 import {
   availablePower,
   forecastFunding,
-  fundedPower,
+  wardFunding,
 } from "../core/wardstone";
 import { influenceCap } from "../core/influence";
 import type { View } from "../core/valley";
+import { SupplyForecast, investmentLabels } from "./SupplyForecast";
 
-const labels = {
-  influence: "Influence",
-  mana: "Mana",
-  research: "Research",
-  skill: "Skill",
-};
-
-function Funding({ view }: { view: View }) {
-  const stone = view.wardstone;
+import { formatCoordinates } from "./TileInfo";
+function Funding({
+  view,
+  forecast,
+}: {
+  view: View;
+  forecast: ReturnType<typeof forecastFunding>;
+}) {
+  const funding = wardFunding(view);
   const unused = availablePower(view);
-  if (!stone)
+  if (!funding.length)
     return (
       <div className="funding">
         No wardstone.{" "}
@@ -34,27 +35,34 @@ function Funding({ view }: { view: View }) {
           : "Assign power to influence before building a stone."}
       </div>
     );
-  if (stone.status === "disabled")
-    return (
-      <div className="funding">
-        Wardstone disabled · {fundedPower(view)} power reserved
-      </div>
-    );
-  const { next, changes } = forecastFunding(view);
+  const { nextWards, changes } = forecast;
   return (
     <div className="funding">
-      <strong>
-        Wardstone · {fundedPower(view)} of {stone.power} funded
-      </strong>
-      <div>
-        Influence {stone.influence} → {next} next turn · Cap{" "}
-        {influenceCap(fundedPower(view))}
-      </div>
+      {funding.length > 1 && <div>Funding priority · oldest first</div>}
+      {funding.map(({ stone, funded }, index) => (
+        <div key={stone.at}>
+          <strong>
+            {funding.length === 1 ? "Wardstone" : formatCoordinates(stone.at)} ·{" "}
+            {funded} of {stone.power} funded
+          </strong>
+          {stone.status === "disabled" ? (
+            " · Disabled"
+          ) : (
+            <div>
+              Influence {stone.influence} → {nextWards[index].influence} next
+              turn · Cap {influenceCap(funded)}
+            </div>
+          )}
+        </div>
+      ))}
       {unused > 0 && (
         <div>{unused} unassigned influence power will expire.</div>
       )}
       {changes.map((change) => (
-        <div key={change.site} className={change.held ? "gain" : "loss"}>
+        <div
+          key={change.site + change.turn}
+          className={change.held ? "gain" : "loss"}
+        >
           {change.site} · {change.held ? "Controlled" : "Wild"} on turn{" "}
           {change.turn}
           {change.estimated ? " (estimate)" : ""}
@@ -102,6 +110,12 @@ export function PowerDialog({
       }),
     );
   }
+  const proposed = { ...view, power: { ...power, allocation: draft } };
+  const forecast = forecastFunding(proposed);
+  const { coverage, supplyChanges } = forecast;
+  const hasNode = view.reports.some(
+    (report) => report.kind === "node" && report.condition === "cleared",
+  );
   const unlocked = investments.filter((key) => !locked.has(key));
   const adjustable = unlocked.reduce((total, key) => total + draft[key], 0);
   function instructions() {
@@ -109,7 +123,7 @@ export function PowerDialog({
       return "Unlock at least two gauges to redistribute power.";
     if (!adjustable)
       return "All power is locked. Unlock a funded gauge to redistribute it.";
-    return "Drag a gem or use the arrow keys. Locked amounts stay fixed.";
+    return "Drag a gem or use the arrow keys. Locks apply to manual edits.";
   }
   return (
     <dialog
@@ -138,7 +152,7 @@ export function PowerDialog({
       <div className="gauges">
         {investments.map((key) => {
           const amount = draft[key];
-          const label = labels[key];
+          const label = investmentLabels[key];
           const fixed = locked.has(key);
           const blocked = fixed || unlocked.length < 2 || adjustable === 0;
           return (
@@ -189,10 +203,24 @@ export function PowerDialog({
         })}
       </div>
       <div className="power-instructions">
-        Balances show current → next turn. Allocations repeat until changed.
+        Balances show current → next turn. Supply changes adjust allocations.
       </div>
-      <div className="power-outlook" aria-live="polite">
-        <Funding view={{ ...view, power: { ...power, allocation: draft } }} />
+      <div
+        className={
+          hasNode || view.wardstones.length > 1
+            ? "power-outlook expanded"
+            : "power-outlook"
+        }
+        aria-live="polite"
+      >
+        <SupplyForecast changes={supplyChanges} />
+        {coverage && (
+          <div className="coverage">
+            Known ground at equilibrium · {coverage.gained.size} gained ·{" "}
+            {coverage.lost.size} lost
+          </div>
+        )}
+        <Funding view={proposed} forecast={forecast} />
       </div>
       <div className="encounter-actions">
         <button onClick={cancel}>
