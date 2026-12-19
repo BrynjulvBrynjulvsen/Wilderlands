@@ -48,6 +48,11 @@ To preview a crossing, select Thornmaw again, end the turn and right-click the t
 
 At a window height of 720 or 600 pixels, scroll Discoveries and select Thornmaw twice. Check that the report heading, entry turn and End Turn stay visible.
 
+## Domain playtest
+
+1. Reload and click **Domain** beside Center expedition. Hover (17, 17) and (18, 17). The first meadow is controlled at 2 against 1. The second is wild at 1 against 1. Check the Earth contribution on the ridge at (19, 17).
+2. Hover (22, 17). It should be uncharted. Right-click there and wait for the first walk. Ironfall now shows Nature 2 from forest and Earth 2 from the mine. It needs 5 influence. Zoom in and out. Look for rounded mint edges where control ends and a fading tint where exploration ends. Turn Domain off and check that Continue still targets the mine.
+
 ## Thornmaw playtest
 
 1. Reload and right-click (20, 21) directly from the starting position. Use End Turn and Continue twice. On turn 3 Vaelith should stop at (19, 21) with 19 MP. Try Skip walk on the last approach.

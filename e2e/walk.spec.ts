@@ -366,3 +366,54 @@ test("winning on a through-route waits for an explicit Continue", async ({
   await expect(page.locator(".report")).toContainText("Cleared");
   await expect(dialog).not.toBeVisible();
 });
+
+test("Domain compares known ground without exposing Ironfall or replacing a journey", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  const toggle = page.getByRole("button", { name: "Domain" });
+  const panel = page.locator(".domain-panel");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  const row = 422;
+  const east = (steps: number) => 500 + steps * 48;
+  await page.mouse.move(east(3), row);
+  await expect(panel.locator("h3")).toHaveText("Controlled");
+  await expect(panel).toContainText("Highkeep 2 vs. land 1");
+  await page.mouse.move(east(4), row);
+  await expect(panel.locator("h3")).toHaveText("Wild");
+  await expect(panel).toContainText("Needs 2 influence");
+  await page.screenshot({ path: info.outputPath("domain.png"), scale: "css" });
+  await page.mouse.move(east(5), row);
+  await expect(panel).toContainText("Earth +2");
+  await page.mouse.move(east(8), row);
+  await expect(panel).toContainText("Uncharted");
+  await expect(panel).not.toContainText(/Earth|Ironfall/);
+  await page.mouse.click(east(8), row, { button: "right" });
+  await expect(
+    page.getByRole("button", { name: /Ironfall Mine/ }),
+  ).toBeVisible();
+  await expect(panel).toContainText("Nature +2");
+  await expect(panel).toContainText("Earth +2");
+  await expect(panel).toContainText("Needs 5 influence");
+  await page.screenshot({
+    path: info.outputPath("domain-mine.png"),
+    scale: "css",
+  });
+  for (const zoom of ["in", "out", "out"]) {
+    await page.getByRole("button", { name: "Zoom " + zoom }).click();
+    const scale = await page.locator(".camera").textContent();
+    const percent = scale?.match(/\d+%/)?.[0];
+    if (percent !== "100%")
+      await page.screenshot({
+        path: info.outputPath("domain-" + percent + ".png"),
+        scale: "css",
+      });
+  }
+  await toggle.click();
+  await expect(panel).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Continue to 22, 17" }),
+  ).toBeVisible();
+  await expect(page.locator(".turn")).toHaveText("Turn 1");
+});

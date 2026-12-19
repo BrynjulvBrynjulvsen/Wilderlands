@@ -48,6 +48,14 @@ Start from these material ramps in the [reference generator](../scripts/palette.
 - Draw a site as a feature on existing ground. Supply a ground anchor and an entrance clearance with each new design. The current depth estimate places the foundation 40 logical pixels below the tile top and reserves seven pixels on either side of centre. A foreground crown can cover the lower masonry while leaving the door open.
 - Keep the hero above the scene and the route identifiable on both bright grass and dark forest. Check geometry as well as colour when introducing ward or encounter overlays.
 
+## Map overlays
+
+Give area overlays the same pixel scale and rounded contours as the terrain. Round both projecting corners and inward bends in visible pixel steps. Keep diagonal tips separate, one-tile gaps open and tile centres unambiguous. Use precise shapes for individual targets and warnings when their position matters.
+
+Use the [shared 4 × 4 dither pattern](../src/render/dither.ts) for subtle tints and feathered edges. Anchor it to the world so it stays aligned as the camera moves. Keep terrain, routes, sites and units legible through the overlay. Where knowledge ends, fade on the known side. A solid border there would imply certainty about unseen land.
+
+The [Domain playtest](../README.md#domain-playtest) is the reference for area overlays. Its bends have an 18-logical-pixel radius and its two-pixel rim uses jade and mint over a dark outline. At 75%, 100% and 125% zoom, check the eastern meadow tip, the forest inlets, the route to Ironfall and the fading ends of the line at the fog.
+
 ## How to review an asset
 
 1. Record provenance, source crop, native bounds and ground anchor. Keep full-size source material separate from the packed atlas. Rebuild with `pnpm art:pack` and review the change in the connected scene.

@@ -57,7 +57,11 @@ At battle resolution, calculate the value lost in this battle from the final cas
 
 Add a new feature’s contribution before checking control. Defer spawn checks until a later turn, after any removal and recalculation of control. Test repeated battles on the same tile without overwriting an existing site or refreshing older remains.
 
-### Magical influence · planned
+### Magical influence
+
+Stage 3A derives the [domain inspection](GAME_DESIGN.md#reading-highkeeps-domain--3a) from the player snapshot. Only known terrain and reported sites contribute. A sighting reveals the local affinity without granting the visit finding. Never substitute private sites when drawing borders. Preserve individual school totals alongside their sum. Highkeep’s projection is independent of sight, movement and route selection.
+
+The overlay places pooled sprites at grid intersections above fog and below routes and landmarks. On first use, paint the combinations of four neighboring states (held, wild or unknown) into one nearest-sampled atlas. The scene owns its frames and canvas source and releases them on teardown. Tint known controlled tiles and draw a boundary only where they meet known wild terrain. The edge of exploration says nothing about control beyond it. Refresh sprite assignments when enabled or when the snapshot changes. Hover, camera changes and walk frames reuse the same sprites. The toggle is local UI state. Neither the overlay nor derived tile values need save fields.
 
 Retain the six school strengths per tile. Sum them for resistance and check every school minimum separately for spawn eligibility. Test equal totals with different eligibility, including a feature that would otherwise qualify itself. Keep placement eligibility separate from recurrence and persistence.
 

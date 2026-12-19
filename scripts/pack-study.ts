@@ -1,3 +1,4 @@
+import { thresholds } from "../src/render/dither.ts";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { writeFile } from "node:fs/promises";
 import { harmonize, paintedStrength } from "./palette.ts";
@@ -198,15 +199,6 @@ function paintLandmark(name: "fortress" | "mine" | "lair" | "observatory") {
   brush.translate(0, -4);
   placeIllustration(name, 86);
 }
-
-// Order the threshold pixels in a 4×4 Bayer matrix at logical pixel scale.
-// The 48-pixel grid keeps its phase continuous between tiles and quarters.
-const thresholds = [
-  [0, 8, 2, 10],
-  [12, 4, 14, 6],
-  [3, 11, 1, 9],
-  [15, 7, 13, 5],
-];
 
 function veilDistance(shape: VeilShape, x: number, y: number) {
   switch (shape) {

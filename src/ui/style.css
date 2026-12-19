@@ -646,3 +646,49 @@ i {
     padding: 6px;
   }
 }
+.camera button[aria-pressed="true"] {
+  background: #224842;
+  color: #a4f8d9;
+  border-color: #87dbc1;
+}
+.domain-panel {
+  position: absolute;
+  pointer-events: none;
+  top: 18px;
+  left: 18px;
+  width: 262px;
+  padding: 15px;
+  background: #101d24f5;
+  border: 1px solid #698982;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #c7d7d8;
+}
+.domain-panel small,
+.affinity {
+  display: flex;
+  justify-content: space-between;
+}
+.domain-panel h3 {
+  margin: 9px 0 5px;
+  color: #fff3d7;
+}
+.comparison {
+  margin-bottom: 10px;
+  font-size: 15px;
+}
+.comparison b {
+  color: var(--gold);
+}
+.affinity {
+  margin: 4px 0;
+}
+.threshold {
+  border-top: 1px solid var(--edge);
+  padding-top: 9px;
+  margin-top: 10px;
+}
+.domain-key {
+  color: #88ffdc;
+  margin-top: 6px;
+}

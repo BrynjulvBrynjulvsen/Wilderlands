@@ -81,6 +81,12 @@ Show the danger before the first possible spawn. Leave the valuation formula, th
 
 Life's terrain affinity is open. Try weak Life in fertile grasslands and stronger concentrations around springs and sacred places. Nature expresses growth that reclaims cleared land. Life expresses vitality, healing and renewal. Even a place rich in Life can resist a wizard's control. Test this distinction before assigning a school to every meadow.
 
+### Reading Highkeep’s domain · 3A
+
+Toggle Domain once and hover along the road east. At (17, 17) Highkeep projects 2 against Life 1. At (18, 17) the tie leaves the meadow wild. Scout Ironfall to see how its veins raise the strength needed to hold the mine. The overlay follows the current inspection without changing travel orders or requiring a turn action.
+
+Start Highkeep at 8 and subtract straight-line distance rounded up. Try Life 1 on meadow, Nature 2 in forest, Earth 2 on ridges and 3 on peaks, Sorcery 2 on rivers. Add Earth 2 for a mine, Earth 1 for a den and Sorcery 2 for an observatory. These local features persist through changes of occupation. Treat remembered land as an estimate and leave uncharted land unresolved.
+
 ### Overlapping schools and rare discoveries
 
 Add all six strengths at full value for territorial control. Keep the individual values for creature, site and lair eligibility. For example, the proposed **Thorn Ossuary** requires Nature ≥ 4 and Death ≥ 3 on the same tile. Both conditions must hold. Nature 7 alone gives the same resistance to control but cannot produce the ossuary.
@@ -154,6 +160,7 @@ Aim for original, richly coloured fantasy pixel art with the overhead readabilit
 | Grass showed through where woodland met mountains or water. | Carry trees into foothills and forest litter or stone down to the waterline. Keep real meadow openings, crossings and the distinction between passable ridges and blocked snowcaps. |
 | Discovering a site seemed to clear the forest. | Treat each site as a feature on its existing ground. Preserve terrain costs and let its entrance meet the ground with a small patch of rubble or worn earth. |
 | Trees rooted in front of Ironfall disappeared behind its facade. | Let nearby crowns overlap the lower stones. Keep the roof, doorway, tracks and hero readable. Dim remembered sites without making walls translucent. |
+| A square Domain border made the grid dominate the landscape. | Follow the [map overlay guidelines](ART_DIRECTION.md#map-overlays). Round the visible boundary and feather the tint into fog. Tile inspection gives the exact control ruling even at a curved edge. |
 | Straight fog edges exposed the grid even along curved terrain. | Round the corners and dither the known side of the boundary. Leave unexplored land opaque. Use a lighter transition into remembered terrain so players can still plan a return journey. |
 
 Use painted pixel art for the overworld. The shared palette gives it a retro character while preserving fine detail in buildings and equipment. Use [the connected study](../art/README.md) for terrain composition and [the art direction guide](ART_DIRECTION.md) for pixel budgets, materials and lighting. The artwork, zoom steps and tree density remain provisional. Check busy terrain at normal zoom before adding more variants or ambient animation. Future ward boundaries should be distinguishable from routes by shape as well as colour.

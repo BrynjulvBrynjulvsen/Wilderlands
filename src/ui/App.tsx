@@ -16,6 +16,7 @@ import { TileInfo, formatCoordinates } from "./TileInfo";
 import { Expedition } from "./Expedition";
 import { EncounterDialog } from "./EncounterDialog";
 import { movementAtTurnStart, type Victory } from "../core/encounter";
+import { DomainPanel } from "./DomainPanel";
 import { Discoveries } from "./Discoveries";
 
 export function App() {
@@ -26,6 +27,7 @@ export function App() {
   const [inspected, setInspected] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [victory, setVictory] = useState<Victory | null>(null);
+  const [showDomain, setShowDomain] = useState(false);
   const [scale, setScale] = useState(100);
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
@@ -41,7 +43,7 @@ export function App() {
     view.stack.at;
 
   const route = selected ? previewRoute(view, target) : null;
-  const scene = { view, selected, hover, route, inspected };
+  const scene = { view, selected, hover, route, inspected, showDomain };
 
   function inspectSite(at: number) {
     setError("");
@@ -150,6 +152,9 @@ export function App() {
       </header>
       <section>
         <div ref={host} id="map" />
+        {showDomain && !busy && !view.encounter && !victory && (
+          <DomainPanel view={view} target={target} />
+        )}
         <div className="camera">
           <button
             disabled={busy}
@@ -168,6 +173,13 @@ export function App() {
           </button>
           <button disabled={busy} onClick={centerExpedition}>
             Center expedition
+          </button>
+          <button
+            disabled={busy || !ready}
+            aria-pressed={showDomain}
+            onClick={() => setShowDomain((enabled) => !enabled)}
+          >
+            Domain
           </button>
         </div>
       </section>

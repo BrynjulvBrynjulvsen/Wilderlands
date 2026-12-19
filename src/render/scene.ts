@@ -1,6 +1,7 @@
 import { Application, Container, Graphics, Sprite, Texture } from "pixi.js";
 import { x, y, type View, type Terrain } from "../core/valley";
 import type { Route } from "../core/movement";
+import { createDomainLayer } from "./domain";
 import { tilePixels } from "./camera";
 import { ground, landmarkMarker, marker } from "./markers";
 import { bankShape, quarters, type StudyAtlas } from "./study/atlas";
@@ -18,6 +19,7 @@ export interface Scene {
   route: Route | null;
   hover: number | null;
   selected: boolean;
+  showDomain?: boolean;
   inspected?: number | null;
 }
 
@@ -105,6 +107,8 @@ export function createSceneLayers(
   const banks = world.addChild(new Container<Sprite>());
   const relief = world.addChild(new Container<Sprite>());
   const fog = world.addChild(new Container<Sprite>());
+  const domain = createDomainLayer();
+  world.addChild(domain.layer);
   const fortress = world.addChild(
     atlas?.sprite("fortress") ?? marker("fortress"),
   );
@@ -306,6 +310,9 @@ export function createSceneLayers(
       updateTerrain(scene.view);
       updateLandmarks(scene.view);
     }
+    if (scene.showDomain && (!domain.layer.visible || lastView !== scene.view))
+      domain.draw(scene.view);
+    domain.layer.visible = !!scene.showDomain;
     lastView = scene.view;
     if (!walking) positionOnTile(hero, scene.view.stack.at);
     drawOverlay(path, scene);
@@ -324,6 +331,7 @@ export function createSceneLayers(
   }
 
   function destroyTextures() {
+    domain.destroy();
     atlas?.destroy();
     textures.forEach((texture) => texture.destroy(true));
   }
