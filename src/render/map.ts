@@ -75,6 +75,8 @@ export async function mount(
     const previous = camera();
     center(at);
     return () => {
+      // Escape may close the trial before the pointer is released.
+      drag = undefined;
       tileSize = previous.tileSize;
       world.scale.set(tileSize / tilePixels);
       pan(previous.left, previous.top);

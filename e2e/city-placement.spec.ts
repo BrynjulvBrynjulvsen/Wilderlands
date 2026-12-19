@@ -47,7 +47,11 @@ test("compare market sites without changing a planned journey", async ({
   await expect(panel).toContainText("Highkeep stands here");
   await farm.click();
   await expect(panel).toContainText("2 known farms benefit");
+  await page.mouse.move(center.x, center.y);
+  await page.mouse.down();
   await page.keyboard.press("Escape");
+  await page.mouse.move(center.x + 96, center.y);
+  await page.mouse.up();
   await expect(districts).toBeFocused();
   await expect(page.locator(".camera")).toContainText("100%");
   await page.mouse.move(center.x, center.y);
@@ -57,7 +61,13 @@ test("compare market sites without changing a planned journey", async ({
   await page.keyboard.down("Enter");
   await page.keyboard.up("Enter");
   await expect(panel).toBeVisible();
-  await panel.getByRole("button", { name: /Cancel/ }).click();
+  await panel.getByRole("button", { name: /Cancel/ }).focus();
+  await page.keyboard.down("Enter");
+  await expect(districts).toBeFocused();
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await expect(panel).toHaveCount(0);
+  await expect(districts).toBeFocused();
   await expect(journey).toBeVisible();
   await expect(page.locator(".turn")).toHaveText("Turn 1");
 });

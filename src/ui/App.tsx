@@ -431,6 +431,11 @@ export function App() {
           {cityTrial && (
             <button
               ref={districtButton}
+              onKeyDown={(event) => {
+                // Cancel returns focus here before the player releases Enter.
+                if (event.key === "Enter" && event.repeat)
+                  event.preventDefault();
+              }}
               aria-pressed={!!district}
               disabled={
                 !ready ||
