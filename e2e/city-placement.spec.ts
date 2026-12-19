@@ -295,6 +295,13 @@ test("preview, cancel and complete a forest farm with one order", async ({
   await expect(panel).toContainText("6 timber");
   await expect(panel).toContainText("under construction");
   await page.keyboard.press("Escape");
+  // Walk onto prepared land before completion. A rejected tower must not
+  // leave an invisible ward order that swallows End Turn.
+  await page.mouse.click(356, 326, { button: "right" });
+  await page.getByRole("button", { name: "Wardstone", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "A district occupies this tile.",
+  );
   await page.getByRole("button", { name: "End Turn" }).click();
   await inspect();
   await expect(panel.getByRole("heading")).toHaveText("Farm");

@@ -1128,6 +1128,35 @@ test.each([1, 2])(
       layers.update({ ...scene, view: snapshot(completed) }, false);
       await saveProof(canvas, "woodland-harvest-" + resolution + "x");
 
+      // An approach on meadow also opens the neighboring forest. Compare
+      // the crowns just beyond the selection border with the built road.
+      const managed = snapshot(completed);
+      const meadow = tile(11, 14);
+      expect(managed.terrain[meadow]).toBe("Meadow");
+      const connection = previewRoad(managed, meadow);
+      expect(connection.blocked).toBeNull();
+      const approach = () =>
+        Buffer.from(
+          canvas
+            .getContext("2d")
+            .getImageData(
+              5 * unit + 10 * resolution,
+              3 * unit,
+              28 * resolution,
+              unit,
+            ).data,
+        );
+      const original = approach();
+      layers.update({ ...scene, view: managed, district: connection }, false);
+      const prospect = approach();
+      expect(prospect.equals(original)).toBe(false);
+      layers.update({ ...scene, view: managed }, false);
+      expect(approach().equals(original)).toBe(true);
+      const built = resolve(completed, { type: "buildRoad", at: meadow });
+      expect(built.error).toBeUndefined();
+      layers.update({ ...scene, view: snapshot(built.state) }, false);
+      expect(approach().equals(prospect)).toBe(true);
+
       // Cancelling a plan reuses the same view. Ensure the renderer restores
       // both shared canopy edges and terrain under the preview, pixel for pixel.
       const forestScene = { ...scene, view: neighborhood };

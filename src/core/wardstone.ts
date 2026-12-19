@@ -65,6 +65,13 @@ export function nearbyWard(
   );
 }
 
+export function districtReservesSite(city: View["city"], at: number) {
+  return (
+    city.project?.at === at ||
+    city.districts.some((district) => district.at === at)
+  );
+}
+
 export function planWard(
   view: Funding & Pick<View, "city" | "stack" | "wardRevision" | "encounter">,
   order: WardOrder,
@@ -94,11 +101,7 @@ export function planWard(
   const building = current?.at !== at;
   if (building && at !== view.stack.at)
     return { error: "The expedition must be on site." } as const;
-  if (
-    building &&
-    (view.city.project?.at === at ||
-      view.city.districts.some((district) => district.at === at))
-  )
+  if (building && districtReservesSite(view.city, at))
     return { error: "A district occupies this tile." } as const;
   if (building && nearbyWard(view, order))
     return {

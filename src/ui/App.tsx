@@ -20,7 +20,11 @@ import { TileInfo, formatCoordinates } from "./TileInfo";
 import { Expedition } from "./Expedition";
 import { EncounterDialog } from "./EncounterDialog";
 import { movementAtTurnStart, type Victory } from "../core/encounter";
-import { previewWard, type WardOrder } from "../core/wardstone";
+import {
+  districtReservesSite,
+  previewWard,
+  type WardOrder,
+} from "../core/wardstone";
 import type { Investment } from "../core/power";
 import { PowerDialog } from "./PowerDialog";
 import { WardPanel } from "./WardPanel";
@@ -166,10 +170,7 @@ export function App() {
     const current =
       view.wardstones.find((stone) => stone.at === view.stack.at) ??
       view.wardstones[0];
-    if (
-      !current &&
-      view.city.districts.some((district) => district.at === view.stack.at)
-    ) {
+    if (!current && districtReservesSite(view.city, view.stack.at)) {
       setError("A district occupies this tile.");
       return;
     }

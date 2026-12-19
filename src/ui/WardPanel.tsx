@@ -3,6 +3,7 @@ import { earthNode, type SiteReport } from "../core/discovery";
 import { previewSupply, selectedTrail, type Mine } from "../core/supply";
 import { inspectDomain } from "../core/domain";
 import {
+  districtReservesSite,
   availablePower,
   wardFunding,
   nearbyWard,
@@ -135,9 +136,7 @@ export function WardPanel(props: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => heading.current?.focus(), []);
   const here = view.stack.at;
-  const occupiedByDistrict = view.city.districts.some(
-    (district) => district.at === here,
-  );
+  const occupiedByDistrict = districtReservesSite(view.city, here);
   const existing = view.wardstones.find((stone) => stone.at === order.at);
   const sourceAt = order.moveFrom ?? existing?.at;
   const [selected, setSelected] = useState(sourceAt);

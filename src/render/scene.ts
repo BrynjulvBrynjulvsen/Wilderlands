@@ -509,9 +509,11 @@ export function createSceneLayers(
         terrain[plan.at] = field.ground[plan.at];
         field = { ...field, terrain };
       }
-      // Only proposals that affect the canopy need to rebuild terrain.
+      // Extending a road onto meadow can also open an adjacent forest arm.
       const forestPreview = (proposal: Scene["district"]) =>
-        proposal && scene.view.terrain[proposal.at] === "Forest";
+        proposal &&
+        (proposal.afterRoads !== undefined ||
+          scene.view.terrain[proposal.at] === "Forest");
       if (
         lastView !== scene.view ||
         (districtChanged &&
