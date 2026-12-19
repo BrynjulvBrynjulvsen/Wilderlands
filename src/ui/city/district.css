@@ -9,7 +9,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
-  margin: 6px 0;
+  margin: 2px 0;
 }
 .district-options [aria-pressed="true"] {
   color: var(--gold);
@@ -18,8 +18,8 @@
 }
 .district-effects {
   display: grid;
-  gap: 9px;
-  padding: 14px 0;
+  gap: 5px;
+  padding: 9px 0;
   border-block: 1px solid #526166;
   font-size: 14px;
 }

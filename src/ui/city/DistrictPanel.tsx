@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef } from "react";
 import {
   farmMarket,
+  foodPerTurn,
+  type CityView,
+  type DistrictKind,
   riverMarket,
   type DistrictPreview,
 } from "../../core/city/placement";
@@ -8,6 +11,9 @@ import { formatCoordinates } from "../TileInfo";
 import "./district.css";
 
 interface Props {
+  view: CityView;
+  kind: (kind: DistrictKind) => void;
+  build: () => void;
   plan: DistrictPreview;
   choose: (at: number) => void;
   close: () => void;
@@ -18,15 +24,28 @@ function Effects({ plan }: Pick<Props, "plan">) {
     return <strong className="district-blocked">{plan.blocked}</strong>;
   return (
     <>
-      <strong>
-        {plan.farms.length} known {plan.farms.length === 1 ? "farm" : "farms"}{" "}
-        benefit{plan.farms.length === 1 ? "s" : ""}
-      </strong>
-      {plan.farms.map((at) => (
-        <div className="district-farm" key={at}>
-          Farm {formatCoordinates(at)} · Less spoilage
+      <strong>+{plan.foodGain} food per turn</strong>
+      {plan.kind === "market" ? (
+        <>
+          <div>
+            {plan.farms.length} known{" "}
+            {plan.farms.length === 1 ? "farm" : "farms"} benefit
+            {plan.farms.length === 1 ? "s" : ""}
+          </div>
+          {plan.farms.map((at) => (
+            <div className="district-farm" key={at}>
+              Farm {formatCoordinates(at)} · Less spoilage
+            </div>
+          ))}
+          {plan.servedFarms.map((at) => (
+            <div key={at}>Farm {formatCoordinates(at)} · Already served</div>
+          ))}
+        </>
+      ) : (
+        <div>
+          +1 from farming{plan.foodGain === 2 ? " · +1 from a market" : ""}
         </div>
-      ))}
+      )}
       {plan.rivers.length > 0 ? (
         <p className="district-river">
           Building here gives up a possible dock beside the river at{" "}
@@ -42,19 +61,43 @@ function Effects({ plan }: Pick<Props, "plan">) {
   );
 }
 
-export function DistrictPanel({ plan, choose, close }: Props) {
+export function DistrictPanel({
+  view,
+  plan,
+  choose,
+  kind,
+  build,
+  close,
+}: Props) {
+  const name = plan.kind === "market" ? "Market" : "Farm";
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => heading.current?.focus(), []);
   return (
     <aside className="district" aria-label="District preview">
-      <small>Highkeep · District trial</small>
+      <small>
+        Highkeep · {view.city.food} food · +{foodPerTurn(view.city)}/turn
+      </small>
       <h2 ref={heading} tabIndex={-1}>
-        Market
+        {name}
       </h2>
       <p>
-        Compare sites or click a tile. Farms sharing an edge lose less food to
-        spoilage.
+        Click a meadow you control. Each farm earns 1 food, plus 1 if it shares
+        an edge with any market.
       </p>
+      <div className="district-options">
+        <button
+          aria-pressed={plan.kind === "farm"}
+          onClick={() => kind("farm")}
+        >
+          Farm
+        </button>
+        <button
+          aria-pressed={plan.kind === "market"}
+          onClick={() => kind("market")}
+        >
+          Market
+        </button>
+      </div>
       <div className="district-options">
         <button
           aria-pressed={plan.at === farmMarket}
@@ -70,7 +113,9 @@ export function DistrictPanel({ plan, choose, close }: Props) {
         </button>
       </div>
       <div className="district-effects" aria-live="polite">
-        <small>Market · {formatCoordinates(plan.at)}</small>
+        <small>
+          {name} · {formatCoordinates(plan.at)}
+        </small>
         <Effects plan={plan} />
         {plan.remembered.length > 0 && (
           <p>
@@ -79,7 +124,10 @@ export function DistrictPanel({ plan, choose, close }: Props) {
           </p>
         )}
       </div>
-      <p>Trial farms only. Nothing is built or spent.</p>
+      <p>{plan.unavailable ?? "One permanent district per turn. No cost."}</p>
+      <button disabled={!!plan.blocked || !!plan.unavailable} onClick={build}>
+        Build {plan.kind}
+      </button>
       <button onClick={close}>Cancel · Esc</button>
     </aside>
   );
