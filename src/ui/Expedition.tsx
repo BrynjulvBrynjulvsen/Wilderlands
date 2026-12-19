@@ -20,6 +20,7 @@ import { columns, frames } from "../render/study/frames";
 import { formatCoordinates } from "./TileInfo";
 import type { Trophy } from "../core/encounter";
 import { startingHeroId } from "../core/valley";
+import { KnowledgeReturn } from "./KnowledgeReturn";
 import { benefits, SpecializationChoice } from "./SpecializationChoice";
 
 const heroFrame = frames.indexOf("hero");
@@ -55,12 +56,14 @@ function preventRepeatedActivation(event: KeyboardEvent) {
 function UnitDetails({
   unit,
   stack,
+  fortress,
   trophies,
   specialize,
   onClose,
 }: {
   unit: Unit;
   stack: Stack;
+  fortress?: number;
   trophies: readonly Trophy[];
   specialize: (command: Specialize) => void;
   onClose: () => void;
@@ -120,6 +123,17 @@ function UnitDetails({
             <div key={skill}>
               {skill} · {capabilityScope[skill]}
             </div>
+          ))}
+          {unit.inventory?.length || trophies.length ? (
+            <small>Inventory</small>
+          ) : null}
+          {unit.inventory?.map((item) => (
+            <KnowledgeReturn
+              key={item.siteId}
+              item={item}
+              stack={stack}
+              fortress={fortress}
+            />
           ))}
           {trophies.map((trophy) => (
             <div key={trophy.siteId}>
@@ -211,11 +225,13 @@ function UnitSlot({
 // Route previews change with the pointer. The roster only changes with the stack or playback.
 export const Expedition = memo(function Expedition({
   stack,
+  fortress,
   specialize,
   trophies = [],
   busy,
 }: {
   stack: Stack;
+  fortress?: number;
   specialize: (command: Specialize) => void;
   trophies?: readonly Trophy[];
   busy: boolean;
@@ -228,7 +244,13 @@ export const Expedition = memo(function Expedition({
         <small>
           Units · {stack.units.length}/{stackLimit}
         </small>
-        <span>Right-click for details</span>
+        {stack.units.some((unit) => unit.inventory?.length) ? (
+          <span aria-live="polite">
+            <strong>Copy acquired · Journal</strong>
+          </span>
+        ) : (
+          <span>Right-click for details</span>
+        )}
       </div>
       <div className="unit-grid" role="group" aria-label="Expedition units">
         {stack.units.map((unit) => (
@@ -248,6 +270,7 @@ export const Expedition = memo(function Expedition({
           unit={inspected}
           specialize={specialize}
           stack={stack}
+          fortress={fortress}
           trophies={trophies.filter((claim) => claim.bearerId === inspected.id)}
           onClose={() => inspect(null)}
         />

@@ -1,14 +1,37 @@
-import type { SiteReport } from "./discovery";
-import type { View } from "./valley";
+import type { Stack } from "./units";
+
+export interface InscriptionCopy {
+  readonly kind: "inscription";
+  readonly siteId: string;
+  readonly origin: string;
+  readonly turn: number;
+}
+
+export function copyInscription(
+  stack: Stack,
+  item: InscriptionCopy,
+): Stack | null {
+  const bearer = stack.units.find(
+    (unit) => unit.kind === "hero" && unit.hp > 0,
+  );
+  if (!bearer) return null;
+  return {
+    ...stack,
+    units: stack.units.map((unit) =>
+      unit === bearer
+        ? { ...unit, inventory: [...(unit.inventory ?? []), item] }
+        : unit,
+    ),
+  };
+}
 
 export function knowledgeReturn(
-  { stack, fortress }: View,
-  report: SiteReport | undefined,
+  { stack, fortress }: { stack: Stack; fortress: number },
+  siteId: string,
 ) {
-  if (report?.kind !== "observatory" || !report.visit) return null;
-
-  // The copy stays with the visiting stack, even after crossing Highkeep.
-  const visitorAtHome =
-    report.visit.stackId === stack.id && stack.at === fortress;
-  return visitorAtHome ? "atHome" : "away";
+  const bearer = stack.units.find((unit) =>
+    unit.inventory?.some((item) => item.siteId === siteId),
+  );
+  if (!bearer) return null;
+  return stack.at === fortress ? "atHome" : "away";
 }

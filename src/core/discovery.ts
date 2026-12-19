@@ -1,3 +1,4 @@
+import { copyInscription } from "./knowledgeReturn";
 import type { Stack } from "./units";
 
 export const earthNode = { strength: 3, output: 6 } as const;
@@ -32,6 +33,7 @@ export type Site = VisibleSite & { finding: string } & (
 export type SiteReport = VisibleSite & {
   discoveredTurn: number;
   lastSeenTurn: number;
+  copiedTurn?: number;
   visit?: { turn: number; stackId: string; finding: string };
 };
 
@@ -101,7 +103,22 @@ export function observeSites({
       report.visit = { turn, stackId: stack.id, finding: site.finding };
       facts.push({ type: "investigated", siteId: site.id, stackId: stack.id });
     }
+    // Keep the one-time claim independent of the first visit and current roster.
+    if (previous?.copiedTurn !== undefined)
+      report.copiedTurn = previous.copiedTurn;
+    else if (site.kind === "observatory" && site.at === stack.at) {
+      const equipped = copyInscription(stack, {
+        kind: "inscription",
+        siteId: site.id,
+        origin: site.name,
+        turn,
+      });
+      if (equipped) {
+        report.copiedTurn = turn;
+        stack = equipped;
+      }
+    }
     updated.set(site.id, report);
   }
-  return { reports: [...updated.values()], facts };
+  return { stack, reports: [...updated.values()], facts };
 }

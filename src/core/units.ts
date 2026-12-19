@@ -1,3 +1,4 @@
+import type { InscriptionCopy } from "./knowledgeReturn";
 import { valid } from "./grid";
 
 export const movementBudget = 40;
@@ -27,6 +28,7 @@ export interface Unit {
   readonly attackPerFigure: number;
   readonly hp: number;
   readonly capabilities: readonly Capability[];
+  readonly inventory?: readonly InscriptionCopy[];
   readonly specialization?: "pending" | Specialization;
 }
 
@@ -103,6 +105,8 @@ function validateMember(unit: Unit) {
     throw new Error("Unknown specialization");
   if (unit.specialization !== undefined && unit.kind !== "hero")
     throw new Error("Only heroes can specialize");
+  if (unit.inventory?.length && unit.kind !== "hero")
+    throw new Error("Only heroes can carry inscriptions");
   if (!unit.id.trim()) throw new Error("Missing unit ID");
   if (new Set(unit.capabilities).size !== unit.capabilities.length)
     throw new Error("Duplicate unit capability");

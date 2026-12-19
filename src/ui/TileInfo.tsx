@@ -1,7 +1,6 @@
 import { x, y, type View } from "../core/valley";
 import { earthNode, type SiteReport } from "../core/discovery";
 import { terrainCost, type Route, type RouteWarning } from "../core/movement";
-import { KnowledgeReturn } from "./KnowledgeReturn";
 import type { Scene } from "../render/scene";
 
 export function formatCoordinates(tileId: number) {
@@ -98,7 +97,6 @@ function SiteInspection({
       {report.visit && (
         <>
           <div>{report.visit.finding}</div>
-          <KnowledgeReturn view={scene.view} report={report} />
           {report.kind === "mine" && <div>Open Supply to plan shipments.</div>}
           <span>Investigated · Turn {report.visit.turn}</span>
         </>

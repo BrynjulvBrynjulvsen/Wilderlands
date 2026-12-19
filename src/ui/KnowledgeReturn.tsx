@@ -1,19 +1,29 @@
-import type { SiteReport } from "../core/discovery";
-import { knowledgeReturn } from "../core/knowledgeReturn";
-import type { View } from "../core/valley";
+import { knowledgeReturn, type InscriptionCopy } from "../core/knowledgeReturn";
+import type { Stack } from "../core/units";
 
-interface KnowledgeReturnProps {
-  view: View;
-  report: SiteReport;
-}
-
-export function KnowledgeReturn({ view, report }: KnowledgeReturnProps) {
-  const status = knowledgeReturn(view, report);
-  if (!status) return null;
-
+export function KnowledgeReturn({
+  item,
+  stack,
+  fortress,
+}: {
+  item: InscriptionCopy;
+  stack: Stack;
+  fortress?: number;
+}) {
+  const status =
+    fortress === undefined
+      ? null
+      : knowledgeReturn({ stack, fortress }, item.siteId);
   return (
-    <span className="knowledge-return">
-      {status === "atHome" ? "Copy at Highkeep" : "Bring the copy to Highkeep"}
-    </span>
+    <div>
+      <strong>Inscription copy</strong> · {item.origin} · Turn {item.turn}
+      {status && (
+        <div className="knowledge-return">
+          {status === "atHome"
+            ? "Copy at Highkeep"
+            : "Bring the copy to Highkeep"}
+        </div>
+      )}
+    </div>
   );
 }

@@ -56,10 +56,11 @@ function sight(stack: Stack, fortress: number) {
 
 export function reveal(game: Game) {
   const visible = sight(game.stack, game.fortress);
-  const { reports, facts } = observeSites({ ...game, visible });
+  const { stack, reports, facts } = observeSites({ ...game, visible });
   return {
     state: {
       ...game,
+      stack,
       reports,
       explored: new Set([...game.explored, ...visible]),
     },
@@ -174,7 +175,7 @@ const landmarks: readonly Site[] = [
     name: "Vesper Observatory",
     condition: "sealed",
     finding:
-      "The expedition copied the inscription from the bronze doors. The doors will open only to someone who can read the star seals.",
+      "The bronze doors bear an inscription. They will open only to someone who can read the star seals.",
   },
 ];
 
