@@ -44,7 +44,8 @@ function drawArm(
     const seed = (at * 37 + distance * 53 + dx * 31 + dy * 97) >>> 0;
     const crossing = (drift * (1 - Math.cos((Math.PI * distance) / half))) / 2;
     const corner = turnOffset * Math.max(0, 1 - distance / 14) ** 2;
-    const bend = Math.round(crossing + corner);
+    // Paving uses signed local axes. Convert the shared world offset to this arm.
+    const bend = Math.round(crossing * (dx + dy) + corner);
     paving(distance, bend, seed % 3 ? 10 : 12, 0x716038);
     paving(distance, bend, 8, 0xa27d49);
     paving(distance, bend, 6, seed % 5 ? 0xc8a564 : 0xb99056);

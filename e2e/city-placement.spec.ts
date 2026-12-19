@@ -252,6 +252,12 @@ test("compare housing densities, settle beside a road and tour developed Highkee
   });
   await choose("Road");
   await page.mouse.click(548, 470);
+  await page.keyboard.press("Escape");
+  await districts.click();
+  await page.mouse.click(548, 470);
+  await expect(panel).not.toContainText("Wagon road");
+  await expect(panel.locator(".occupied")).toHaveText("Well");
+  await choose("Road");
   await choose("Build road");
   await districts.click();
   await page.mouse.click(548, 470);
