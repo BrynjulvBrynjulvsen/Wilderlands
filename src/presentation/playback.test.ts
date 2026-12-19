@@ -7,17 +7,20 @@ test("skipping halfway or finishing after suspension publishes the same snapshot
   function run(mode: "skip" | "suspend") {
     const session = createSession();
     const views: ReturnType<typeof session.view>[] = [];
-    session.dispatch({ type: "move", to: tile(18, 16) }, (facts) => {
-      const sequence = playback(
-        moves(facts),
-        () => {},
-        () => views.push(session.view()),
-      );
-      expect(sequence.advance(330)).toBe(true);
-      if (mode === "skip") sequence.skip();
-      expect(sequence.advance(60000)).toBe(false);
-      sequence.skip();
-    });
+    session.dispatch(
+      { type: "move", stackId: session.view().stack.id, to: tile(18, 16) },
+      (facts) => {
+        const sequence = playback(
+          moves(facts),
+          () => {},
+          () => views.push(session.view()),
+        );
+        expect(sequence.advance(330)).toBe(true);
+        if (mode === "skip") sequence.skip();
+        expect(sequence.advance(60000)).toBe(false);
+        sequence.skip();
+      },
+    );
     expect(views).toHaveLength(1);
     return views[0];
   }

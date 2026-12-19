@@ -1,5 +1,6 @@
 import { x, y, type Terrain } from "../core/valley";
-import { costs } from "../core/movement";
+import type { SiteReport } from "../core/discovery";
+import { costs, type Route, type RouteWarning } from "../core/movement";
 import type { Scene } from "../render/scene";
 
 export function formatCoordinates(tileId: number) {
@@ -10,7 +11,7 @@ export function formatCoordinates(tileId: number) {
 
 function inspectionLabel({ hover, view, inspected }: Scene) {
   if (hover !== null || inspected != null) return "Inspect";
-  if (view.destination !== null) return "Destination";
+  if (view.stack.destination !== null) return "Destination";
   return "Position";
 }
 
@@ -27,21 +28,93 @@ interface TileInfoProps {
   error: string;
 }
 
+function entryForecast({ estimated, entryTurn }: RouteWarning) {
+  return (estimated ? "Est. entry" : "Entry") + " · Turn " + entryTurn;
+}
+
+function travelForecast(route: Route, target: number) {
+  if (route.warning?.report.at === target) return entryForecast(route.warning);
+  const arrival = route.estimated ? "Est. arrival" : "Arrival";
+  const condition = route.warning ? " if clear" : "";
+  return arrival + condition + " · Turn " + route.arrival;
+}
+
 function movementStatus({ scene, target, busy, error }: TileInfoProps) {
   if (error) return error;
   if (busy) return "Walking…";
-  if (!scene.selected) return "Click Elin to select";
-  if (scene.route) {
-    const label = scene.route.estimated ? "Est. arrival" : "Arrival";
-    return label + " · Turn " + scene.route.arrival;
-  }
+  if (!scene.selected) return "Click the expedition to select";
+  if (scene.route) return travelForecast(scene.route, target);
   if (
-    target === scene.view.hero &&
+    target === scene.view.stack.at &&
     scene.view.reports.some((report) => report.at === target)
   )
-    return "Elin is here";
-  if (target === scene.view.hero) return "Hover to plan a route";
+    return "Expedition is here";
+  if (target === scene.view.stack.at) return "Hover to plan a route";
   return "No available route";
+}
+
+const siteLabels = {
+  occupied: "Occupied",
+  empty: "Empty",
+  abandoned: "Abandoned",
+  sealed: "Sealed",
+};
+
+function SiteInspection({
+  report,
+  scene,
+}: {
+  report: SiteReport;
+  scene: Scene;
+}) {
+  const state = report.kind === "lair" ? report.occupation : report.condition;
+  const inSight = scene.view.visible.has(report.at);
+  const showHint =
+    !report.visit && scene.route?.warning?.report.at !== report.at;
+  return (
+    <div className="report">
+      <strong>{siteLabels[state]}</strong>
+      <span>
+        {inSight ? "In sight" : "Last seen · Turn " + report.lastSeenTurn}
+      </span>
+      {showHint && <div>Right-click the site to investigate.</div>}
+      {report.visit && (
+        <>
+          <div>{report.visit.finding}</div>
+          <span>Investigated · Turn {report.visit.turn}</span>
+        </>
+      )}
+    </div>
+  );
+}
+
+function DangerNotice({
+  warning,
+  scene,
+  target,
+}: {
+  warning: RouteWarning;
+  scene: Scene;
+  target: number;
+}) {
+  const { report, approach } = warning;
+  const visible = scene.view.visible.has(report.at);
+  const danger = visible ? "Guarded approach" : "Reported danger";
+  return (
+    <div className="danger">
+      <strong>⚠ {target === report.at ? danger : report.name}</strong>
+      {target !== report.at && (
+        <div>
+          {visible
+            ? siteLabels.occupied
+            : "Last seen occupied · Turn " + report.lastSeenTurn}
+          <br />
+          {entryForecast(warning)}
+        </div>
+      )}
+      <div>Approach from {formatCoordinates(approach)}</div>
+    </div>
+  );
 }
 
 export function TileInfo(props: TileInfoProps) {
@@ -63,18 +136,13 @@ export function TileInfo(props: TileInfoProps) {
         {describeEntry(terrain)}
         {scouted && !report ? " · Scouted" : ""}
       </div>
-      {report && (
-        <div className="report">
-          <strong>{report.condition}</strong>
-          <span>
-            {scouted ? "Last seen · Turn " + report.lastSeenTurn : "In sight"}
-          </span>
-          <div>
-            {report.visit?.finding ??
-              "Right-click this site on the map to investigate."}
-          </div>
-          {report.visit && <span>Investigated · Turn {report.visit.turn}</span>}
-        </div>
+      {report && <SiteInspection report={report} scene={scene} />}
+      {scene.route?.warning && !props.busy && !props.error && (
+        <DangerNotice
+          warning={scene.route.warning}
+          scene={scene}
+          target={target}
+        />
       )}
       <p role="status">{movementStatus(props)}</p>
     </div>

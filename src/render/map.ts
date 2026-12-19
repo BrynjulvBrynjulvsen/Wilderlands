@@ -3,6 +3,7 @@ import { size, x, y } from "../core/valley";
 import { pickTile, zoomAround, tilePixels } from "./camera";
 import { createSceneLayers, type Scene } from "./scene";
 import { playback, type Walk } from "../presentation/playback";
+import { currentArtMode } from "./study/art";
 import { loadStudyAtlas } from "./study/atlas";
 
 export async function mount(
@@ -15,9 +16,8 @@ export async function mount(
     scale: (percent: number) => void;
   },
 ) {
-  const art = new URLSearchParams(location.search).get("art");
-  const mode = art === "study" || art === "forest" ? art : "painted";
-  const atlas = art === "placeholder" ? undefined : await loadStudyAtlas(mode);
+  const mode = currentArtMode();
+  const atlas = mode === "placeholder" ? undefined : await loadStudyAtlas(mode);
   const app = new Application();
   await app.init({
     width: host.clientWidth,
@@ -63,7 +63,7 @@ export async function mount(
     );
     app.render();
   }
-  function center(tileId = scene.view.hero) {
+  function center(tileId = scene.view.stack.at) {
     pan(
       app.screen.width / 2 - (x(tileId) + 0.5) * tileSize,
       app.screen.height / 2 - (y(tileId) + 0.5) * tileSize,

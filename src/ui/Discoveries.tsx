@@ -16,21 +16,27 @@ export function Discoveries({
 }: DiscoveriesProps) {
   return (
     <div className="discoveries">
-      <small>Discoveries</small>
-      {reports.map((report) => (
-        <button
-          key={report.id}
-          disabled={busy}
-          aria-pressed={inspected === report.at}
-          onClick={() => onInspect(report.at)}
-        >
-          <span>{report.name}</span>
-          <span>
-            {report.visit ? "Visited" : "Sighted"} ·{" "}
-            {formatCoordinates(report.at)}
-          </span>
-        </button>
-      ))}
+      <small id="discoveries-title">Discoveries</small>
+      <div
+        className="discovery-list"
+        role="group"
+        aria-labelledby="discoveries-title"
+      >
+        {reports.map((report) => (
+          <button
+            key={report.id}
+            disabled={busy}
+            aria-pressed={inspected === report.at}
+            onClick={() => onInspect(report.at)}
+          >
+            <span>{report.name}</span>
+            <span>
+              {report.visit ? "Visited" : "Sighted"} ·{" "}
+              {formatCoordinates(report.at)}
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

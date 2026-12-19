@@ -10,7 +10,7 @@ test("picking in CSS pixels after pan and pointer-anchored zoom", () => {
     tileSize: tilePixels,
   };
   const zoomed = zoomAround(panned, anchor, 60);
-  expect(pickTile(anchor, zoomed)).toBe(valley().hero);
+  expect(pickTile(anchor, zoomed)).toBe(valley().stack.at);
   const ridge = { x: anchor.x + 5 * zoomed.tileSize, y: anchor.y };
   expect(pickTile(ridge, zoomed)).toBe(tile(18, 16));
   expect(pickTile({ x: zoomed.left - 1, y: zoomed.top }, zoomed)).toBeNull();

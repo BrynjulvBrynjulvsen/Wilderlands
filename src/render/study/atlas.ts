@@ -1,4 +1,5 @@
 import { ImageSource, Rectangle, Sprite, Texture } from "pixi.js";
+import { atlasUrl, type ArtMode } from "./art";
 import { size, x, y, type View } from "../../core/valley";
 import { tilePixels } from "../camera";
 import { frames, columns, bank, shore, shoreCount } from "./frames";
@@ -49,7 +50,7 @@ function channelFrame(at: number, shape: number) {
   return "channel" + (shape + variant * shoreCount);
 }
 
-export type ArtMode = "study" | "forest" | "painted";
+export type { ArtMode } from "./art";
 
 function terrainFrame(view: View, at: number, mode: ArtMode) {
   // Use the high bits to avoid repeating the same grass in a checkerboard.
@@ -128,10 +129,7 @@ export type StudyAtlas = ReturnType<typeof createAtlas>;
 
 export async function loadStudyAtlas(mode: ArtMode) {
   const image = new Image();
-  const painted = mode === "painted";
-  image.src = painted
-    ? new URL("./northvale-painted.png", import.meta.url).href
-    : new URL("./northvale.png", import.meta.url).href;
+  image.src = atlasUrl(mode);
   await image.decode();
   return createAtlas(image, mode);
 }

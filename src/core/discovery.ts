@@ -1,28 +1,49 @@
-export interface Site {
+import type { Stack } from "./units";
+
+type SiteState =
+  | { kind: "mine"; condition: "abandoned" }
+  | { kind: "lair"; occupation: "occupied" | "empty" }
+  | { kind: "observatory"; condition: "sealed" };
+
+type VisibleSite = SiteState & {
   id: string;
   at: number;
-  kind: "mine" | "lair" | "observatory";
   name: string;
-  condition: string;
-  finding: string;
-}
+};
 
-export interface SiteReport extends Omit<Site, "finding"> {
+export type Site = VisibleSite & { finding: string };
+
+export type SiteReport = VisibleSite & {
   discoveredTurn: number;
   lastSeenTurn: number;
-  visit?: { turn: number; heroId: string; finding: string };
+  visit?: { turn: number; stackId: string; finding: string };
+};
+
+export function isGuardedSite(site: SiteState) {
+  return site.kind === "lair" && site.occupation === "occupied";
+}
+
+// Copy only observable fields. In particular, sight alone never reveals a finding.
+function observedState(site: Site): SiteState {
+  switch (site.kind) {
+    case "lair":
+      return { kind: "lair", occupation: site.occupation };
+    case "mine":
+      return { kind: "mine", condition: site.condition };
+    case "observatory":
+      return { kind: "observatory", condition: site.condition };
+  }
 }
 
 export type DiscoveryFact =
   | { type: "discovered"; siteId: string }
-  | { type: "investigated"; siteId: string; heroId: string };
+  | { type: "investigated"; siteId: string; stackId: string };
 
 interface Observation {
   sites: readonly Site[];
   reports: readonly SiteReport[];
   visible: ReadonlySet<number>;
-  hero: number;
-  heroId: string;
+  stack: Stack;
   turn: number;
 }
 
@@ -31,8 +52,7 @@ export function observeSites({
   sites,
   reports,
   visible,
-  hero,
-  heroId,
+  stack,
   turn,
 }: Observation) {
   const updated = new Map(reports.map((report) => [report.id, report]));
@@ -44,16 +64,15 @@ export function observeSites({
     const report: SiteReport = {
       id: site.id,
       at: site.at,
-      kind: site.kind,
+      ...observedState(site),
       name: site.name,
-      condition: site.condition,
       discoveredTurn: previous?.discoveredTurn ?? turn,
       lastSeenTurn: turn,
       visit: previous?.visit,
     };
-    if (site.at === hero && !report.visit) {
-      report.visit = { turn, heroId, finding: site.finding };
-      facts.push({ type: "investigated", siteId: site.id, heroId });
+    if (site.at === stack.at && !report.visit) {
+      report.visit = { turn, stackId: stack.id, finding: site.finding };
+      facts.push({ type: "investigated", siteId: site.id, stackId: stack.id });
     }
     updated.set(site.id, report);
   }

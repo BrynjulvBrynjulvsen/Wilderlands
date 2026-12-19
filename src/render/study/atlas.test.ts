@@ -39,9 +39,12 @@ function reviewViews() {
   // Reveal the landmarks for comparison without adding a reveal option to the game.
   let visited = game;
   for (const site of game.sites) {
-    visited = reveal({ ...visited, hero: site.at }).state;
+    visited = reveal({
+      ...visited,
+      stack: { ...visited.stack, at: site.at },
+    }).state;
   }
-  const home = snapshot({ ...visited, hero: game.hero });
+  const home = snapshot({ ...visited, stack: game.stack });
   const allTiles = new Set(game.terrain.keys());
   const overview = { ...home, terrain: game.terrain, visible: allTiles };
   return { home, overview };
@@ -118,7 +121,7 @@ test.each([
     expect(canvas.width).toBe(region.width * pixelsPerTile);
     // A missing sprite leaves only the handful of colors in the grass palette.
     for (const location of [
-      game.hero,
+      game.stack.at,
       game.fortress,
       ...game.sites.map((site) => site.at),
     ]) {
@@ -376,7 +379,7 @@ test("connected woods keep the route, ranger and fog legible", async () => {
     );
     const canvas = app.canvas as unknown as Canvas;
     layers.update(scene, false);
-    expect(colorCount(canvas, game.hero, tilePixels)).toBeGreaterThan(100);
+    expect(colorCount(canvas, game.stack.at, tilePixels)).toBeGreaterThan(100);
     await saveProof(canvas, "forest-map");
     layers.update({ ...scene, route: null }, false);
     await saveProof(canvas, "sites");
@@ -556,7 +559,7 @@ test.each([
     const view = {
       ...ground,
       terrain,
-      hero: tile(4, 3),
+      stack: { ...ground.stack, at: tile(4, 3) },
       fortress: tile(2, 4),
       reports,
     };
@@ -630,7 +633,13 @@ test("reported sites stay under Elin from arrival through the next walk", async 
       const site = report.at;
       const west = site - 1;
       layers.world.position.set(-x(west) * tilePixels, -y(site) * tilePixels);
-      layers.update({ ...scene, view: { ...overview, hero: west } }, false);
+      layers.update(
+        {
+          ...scene,
+          view: { ...overview, stack: { ...overview.stack, at: west } },
+        },
+        false,
+      );
       const unoccupied = sitePixels();
       function capture(column: number) {
         context.drawImage(canvas, column * canvas.width, row * canvas.height);
@@ -640,7 +649,13 @@ test("reported sites stay under Elin from arrival through the next walk", async 
       const halfway = sitePixels();
       layers.drawWalkFrame(west, site, 1);
       const arrival = sitePixels();
-      layers.update({ ...scene, view: { ...overview, hero: site } }, false);
+      layers.update(
+        {
+          ...scene,
+          view: { ...overview, stack: { ...overview.stack, at: site } },
+        },
+        false,
+      );
       capture(1);
       expect(
         sitePixels().every((value, index) => value === arrival[index]),

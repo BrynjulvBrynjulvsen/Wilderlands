@@ -42,7 +42,7 @@ test("inspection and recentering preserve the order until Elin investigates", as
     expect(host.querySelector(".report")?.textContent).toContain("Occupied");
     expect(button("Continue to 22, 17").disabled).toBe(true);
     act(() => input.hover(null));
-    expect(host.querySelector("h3")?.textContent).toBe("Thornmaw Lair");
+    expect(host.querySelector(".info h3")?.textContent).toBe("Thornmaw Lair");
     for (let turn = 2; turn <= 3; turn++) {
       act(() => button("End Turn").click());
       act(() => button("Continue to 22, 17").click());

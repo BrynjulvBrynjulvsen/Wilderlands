@@ -26,8 +26,8 @@ function positionOnTile(sprite: Container, tileId: number) {
 }
 
 function drawRoute(path: Graphics, view: View, route: Route) {
-  let fromX = tileCenter(x(view.hero));
-  let fromY = tileCenter(y(view.hero));
+  let fromX = tileCenter(x(view.stack.at));
+  let fromY = tileCenter(y(view.stack.at));
   for (const step of route.steps) {
     const toX = tileCenter(x(step.at));
     const toY = tileCenter(y(step.at));
@@ -48,6 +48,22 @@ function tileCenter(coordinate: number) {
   return coordinate * tilePixels + tilePixels / 2;
 }
 
+// Mark the crossing above both terrain and buildings, leaving the site visible.
+function drawWarning(marker: Graphics, route: Route | null) {
+  marker.clear();
+  if (!route?.warning) return;
+  const { approach, report } = route.warning;
+  const centerX = (tileCenter(x(approach)) + tileCenter(x(report.at))) / 2;
+  const centerY = (tileCenter(y(approach)) + tileCenter(y(report.at))) / 2;
+  marker.position.set(centerX, centerY);
+  marker
+    .poly([0, -13, 13, 0, 0, 13, -13, 0])
+    .fill(0x942f21)
+    .stroke({ color: 0x271918, width: 5 })
+    .stroke({ color: 0xffdc91, width: 2 });
+  marker.rect(-1.5, -7, 3, 8).rect(-1.5, 3, 3, 3).fill(0xfff4ce);
+}
+
 function drawOverlay(
   path: Graphics,
   { view, selected, route, hover, inspected }: Scene,
@@ -56,8 +72,8 @@ function drawOverlay(
   if (selected)
     path
       .roundRect(
-        x(view.hero) * tilePixels + 1,
-        y(view.hero) * tilePixels + 1,
+        x(view.stack.at) * tilePixels + 1,
+        y(view.stack.at) * tilePixels + 1,
         46,
         46,
         6,
@@ -99,6 +115,7 @@ export function createSceneLayers(
   // treetops may overlap a facade. Elin must stay visible throughout a walk.
   if (atlas) world.swapChildren(path, landmarks);
   const foregroundTrees = world.addChild(new Container<Sprite>());
+  const warning = world.addChild(new Graphics());
   const hero = world.addChild(atlas?.sprite("hero") ?? marker("hero"));
 
   function terrainTexture(terrain: Terrain | null, tileId: number) {
@@ -290,8 +307,9 @@ export function createSceneLayers(
       updateLandmarks(scene.view);
     }
     lastView = scene.view;
-    if (!walking) positionOnTile(hero, scene.view.hero);
+    if (!walking) positionOnTile(hero, scene.view.stack.at);
     drawOverlay(path, scene);
+    drawWarning(warning, walking ? null : scene.route);
     app.render();
   }
 

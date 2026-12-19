@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useLayoutEffect } from "react";
-import { budget } from "../core/valley";
+import { movementBudget } from "../core/units";
 import { previewRoute, type Command } from "../core/movement";
 import { createSession } from "../session/session";
 import { moves } from "../presentation/playback";
@@ -7,6 +7,7 @@ import { mount } from "../render/map";
 import { bindEndTurn } from "./keyboard";
 import "./style.css";
 import { TileInfo, formatCoordinates } from "./TileInfo";
+import { Expedition } from "./Expedition";
 import { Discoveries } from "./Discoveries";
 
 export function App() {
@@ -23,7 +24,7 @@ export function App() {
   const endTurn = useRef<HTMLButtonElement>(null);
   useEffect(() => bindEndTurn(endTurn.current!), []);
   const map = useRef<Awaited<ReturnType<typeof mount>> | null>(null);
-  const target = hover ?? inspected ?? view.destination ?? view.hero;
+  const target = hover ?? inspected ?? view.stack.destination ?? view.stack.at;
 
   const route = selected ? previewRoute(view, target) : null;
   const scene = { view, selected, hover, route, inspected };
@@ -36,7 +37,7 @@ export function App() {
     map.current?.center(at);
   }
 
-  function centerHero() {
+  function centerExpedition() {
     setInspected(null);
     map.current?.center();
   }
@@ -78,11 +79,15 @@ export function App() {
         const current = latest.current.scene.view;
         const site = current.reports.find((report) => report.at === tileId);
         setInspected(site?.at ?? null);
-        select(tileId === current.hero || Boolean(site));
+        select(tileId === current.stack.at || Boolean(site));
       },
       move: (to) => {
         if (latest.current.selected)
-          latest.current.dispatch({ type: "move", to });
+          latest.current.dispatch({
+            type: "move",
+            stackId: latest.current.scene.view.stack.id,
+            to,
+          });
       },
       scale: setScale,
     })
@@ -105,12 +110,14 @@ export function App() {
     };
   }, []);
   const savedRoute =
-    view.destination === null ? null : previewRoute(view, view.destination);
+    view.stack.destination === null
+      ? null
+      : previewRoute(view, view.stack.destination);
   const canContinue = savedRoute?.steps[0]?.turn === view.turn;
 
   function continueJourney() {
     select(true);
-    dispatch({ type: "continue" });
+    dispatch({ type: "continue", stackId: view.stack.id });
   }
 
   return (
@@ -139,24 +146,29 @@ export function App() {
           >
             +
           </button>
-          <button disabled={busy} onClick={centerHero}>
-            Center hero
+          <button disabled={busy} onClick={centerExpedition}>
+            Center expedition
           </button>
         </div>
       </section>
       <aside>
-        <small>Expedition</small>
         <h2>
-          Elin <span>{selected ? "Selected" : "Idle"}</span>
+          {view.stack.units.length === 1 ? view.stack.units[0].name : "Company"}{" "}
+          <span>{selected ? "Selected" : "Idle"}</span>
         </h2>
+        <Expedition stack={view.stack} busy={busy} />
         <div className="line">
           Movement{" "}
+          <div className="bar">
+            <div
+              style={{
+                width: (view.stack.points / movementBudget) * 100 + "%",
+              }}
+            />
+          </div>
           <strong className="points">
-            {view.points} / {budget}
+            {view.stack.points} / {movementBudget}
           </strong>
-        </div>
-        <div className="bar">
-          <div style={{ width: (view.points / budget) * 100 + "%" }} />
         </div>
         <div className="inspector">
           <TileInfo scene={scene} target={target} busy={busy} error={error} />
@@ -187,9 +199,9 @@ export function App() {
         <footer>
           {busy ? (
             <button onClick={() => map.current?.skip()}>Skip walk</button>
-          ) : view.destination !== null ? (
+          ) : view.stack.destination !== null ? (
             <button disabled={!canContinue} onClick={continueJourney}>
-              Continue to {formatCoordinates(view.destination)}
+              Continue to {formatCoordinates(view.stack.destination)}
             </button>
           ) : null}
           <button

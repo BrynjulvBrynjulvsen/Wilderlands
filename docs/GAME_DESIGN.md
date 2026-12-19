@@ -38,6 +38,8 @@ A fortress sits on grassland beside a river. An abandoned mine is just outside t
 
 The player gives an expedition order to a **stack** of one to nine units. Each unit occupies one slot regardless of its figure count. A stack can contain zero, one or several heroes. No leader is required for ordinary travel, discovery or combat. Heroes use the same unit rules and can bring unique abilities and individual progression. Elin travelling alone is the smallest example.
 
+**Playable in 2B.** The sidebar shows all nine slots in a 3 × 3 grid. Each occupied slot shows health and formations show their surviving figure count. The bars use green above half health, amber at half or less and red at a quarter or less. Hover for exact HP. Her one figure has a provisional 16 HP and 6 attack. Northvale still starts with only Elin. Figure damage, healing and capability requirements are exercised in core scenarios. Combat and skill effects on the map come later.
+
 **Engineer** is a capability. A specialist unit may start with it and a hero may learn it. An anchor type specifies what construction requires. For a project requiring Engineer, any eligible member at the site can provide it. A stack of two heroes without Engineer fails that requirement. Soldiers escorting a trained engineer satisfy it. A completed anchor can operate after the builders leave.
 
 Explain whose skill enables an order and what is missing when it is unavailable. **Individual** capabilities apply to their bearer, so each traveller needs a way across water. **Shared** capabilities benefit companions, as when a scout extends the stack’s sight. **Enabling** capabilities let one eligible member perform a task for the stack, as with Engineer.
@@ -172,6 +174,8 @@ Unknown ground is estimated as meadow. As each step reveals terrain, the hero st
 
 Use familiar desktop strategy conventions where they fit. Give frequent commands a visible button and a discoverable keyboard shortcut. Keep consequential choices explicit and show their effects before commitment where possible. Let focused controls and future dialogs take priority over map shortcuts.
 
+Right-click a portrait between walks to inspect that unit. A regular click or Enter on the focused portrait also opens details. The current order stays intact. Close receives focus. Escape dismisses the dialog and returns focus to the portrait. Holding Enter must never cycle the dialog or advance time.
+
 The player ends each turn by clicking End Turn or pressing Enter on the map, even when movement is exhausted. Holding Enter never advances several turns. End Turn refreshes movement and leaves the planned journey waiting for Continue. During a walk, End Turn is unavailable.
 
 ## Discovery and inspection · 19 December 2026
@@ -186,7 +190,7 @@ The [implementation sequence](IMPLEMENTATION_PLAN.md) splits discovery from the 
 
 A sighting adds the name, position and visible condition to Discoveries. Hover for a preview. Left-click a marker to keep its report available or choose a list entry to center the map. Neither changes the current journey. Moving onto a site records its finding once, even when passing through. This avoids a recurring search click. The sites cost only the underlying terrain and do not start fights, pay rewards, produce ore or unlock research yet.
 
-Reports remain available for the current session. Outside sight the marker dims, the last observation is dated and the first visit stays on record. A return refreshes the condition. Test whether a player can distinguish a report from current intelligence, explain a reason to return and find the site again without a quest marker. Before adding combat, revisit whether automatic movement should pause at a known threat.
+Scroll the Discoveries list independently so selecting another site keeps the inspection heading visible. Reports remain available for the current session. Outside sight the marker dims, the last observation is dated and the first visit stays on record. A return refreshes the condition. Test whether a player can distinguish a report from current intelligence, explain a reason to return and find the site again without a quest marker. Before adding combat, revisit whether automatic movement should pause at a known threat.
 
 ## Sites in a changing region
 
@@ -232,7 +236,9 @@ Keep first-clear rewards separate from ordinary progression and repeat occupatio
 
 The ridge offers a faster trip to Ironfall. Clearing Thornmaw opens the occupied tile and earns a lasting improvement. Guard only the lair tile in this experiment. Adjacent ground stays open under ordinary movement rules. Check whether players can bypass the encounter so easily that the pass loses its meaning.
 
-A known occupied lair on the planned path gets a distinct stop symbol and a warning in the travel panel. Show the turn Elin could attempt entry. Label any onward estimate as conditional. A dated report describes the last sighting. Keep the wolf pack, exact price and cache details for close inspection at the entrance. Ordinary scouting, hovering and opening Discoveries never commit to a fight.
+**Playable in 2A.** A red diamond marks the crossing into the first reported occupied lair on the path. The panel identifies the approach tile and forecast entry turn. Onward arrival depends on a clear passage. When only the path beyond the lair is uncharted, show an estimated onward arrival while keeping the known entry turn precise. Reports outside sight show the last observation. The warning is advisory. Current movement still enters and investigates the lair without a decision.
+
+For the encounter step, keep the wolf pack, exact price and cache details for close inspection at the entrance. Ordinary scouting, hovering and opening Discoveries never commit to a fight.
 
 ### The decision
 
@@ -240,7 +246,7 @@ A known occupied lair on the planned path gets a distinct stop symbol and a warn
 - Display the decision after movement playback finishes or is skipped. Show the wolves, entry cost, expected loss and reward together. Keep the map visible. Block conflicting commands while the decision is pending. Focus Withdraw. Escape withdraws. Enter must never both accept an encounter and advance the turn.
 - **Withdraw** cancels the journey at the approach tile. Keep movement already spent, charge nothing further and leave the lair occupied. A fresh order can approach again.
 - **Engage** confirms the forecast. For the first trial Elin defeats the wolves, pays normal entry cost and suffers a wound that leaves her with 30 of 40 MP at the start of her next turn. The following turn restores the usual 40. Show this loss before engagement and in the result. Preserve that one-turn reduction in route forecasts, even when planning before End Turn. Compare this predictable cost with the value of the reward before trying random losses.
-- On victory enter the tile, record the visit, update its condition to Cleared and give Elin the **Silver Torc** from the stolen cache. Keep the trophy on her record. Its recovery earns the specialization in step 2C. If the original destination was beyond the lair, retain it for explicit Continue and recalculate after the choice. A journey ending at the lair is complete.
+- On victory enter the tile, record the visit, update its condition to Cleared and give Elin the **Silver Torc** from the stolen cache. Keep the trophy on her record. Its recovery earns the specialization in step 2D. If the original destination was beyond the lair, retain it for explicit Continue and recalculate after the choice. A journey ending at the lair is complete.
 
 ### Advancement and history
 

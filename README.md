@@ -9,6 +9,10 @@ Use Node 24 or 26 and pnpm 12. Run `pnpm install` and `pnpm dev`, then open the 
 3. Right-click there. Expect 0/40 after walking. Press Enter once, then click Continue. Expect 20/40 on the ridge.
 4. Reload and repeat with Skip walk and the End Turn button. Try a snowy peak and an uncharted destination. Check tile seams, selection borders and route alignment at different zoom levels.
 
+## Expedition playtest
+
+Find Elin in the first slot of the 3 × 3 grid on the right. Hover for exact HP and right-click her portrait to inspect figures, health and attack. A regular click or Enter on the focused portrait also opens details. Press Esc, right-click Ironfall (22, 17) on the map and wait for the walk to finish. Inspect Elin again and check that the expedition has moved and spent its movement. Close the panel. The turn and the Continue order should be unchanged. Enter activates the focused control while the dialog is open.
+
 ## Checks
 
 Run `pnpm typecheck`, `pnpm test` and `pnpm build`. These checks require no browser.
@@ -35,6 +39,14 @@ On a machine with native browser support, an alternative is `pnpm exec playwrigh
 Scout east from Highkeep. Hover a landmark, click to inspect it or choose its name in Discoveries to center the map. Right-click the site to travel. Elin investigates on arrival. Reports last until reload.
 
 For a repeatable check, right-click (22, 17) from the start. Inspect Thornmaw Lair from the list after the first walk. The Continue button should still target Ironfall Mine. End Turn and Continue twice. On turn 3, check the mine finding and the new observatory sighting. Return to Highkeep and inspect the mine again for a dated report.
+
+## Route warning playtest
+
+From a fresh game, right-click Ironfall (22, 17). After the walk, select Thornmaw in Discoveries. Look for a red diamond at the crossing from (19, 21) and an entry forecast for turn 4. Select Ironfall to compare the unguarded ridge route.
+
+To preview a crossing, select Thornmaw again, end the turn and right-click the tile immediately west of the lair (19, 21). After Elin walks, hover one tile east of the lair (21, 21). The panel should show the danger and a conditional arrival. Hover (25, 20) to extend the route into unknown ground. Entry should still show turn 4 and the estimated arrival if clear should show turn 5. Continue should still point west of the lair. Warnings are advisory in this version. Elin can still walk through an occupied site.
+
+At a window height of 720 or 600 pixels, scroll Discoveries and select Thornmaw twice. Check that the report heading, entry turn and End Turn stay visible.
 
 See the [implementation sequence](docs/IMPLEMENTATION_PLAN.md) for the current milestone and playtest questions.
 

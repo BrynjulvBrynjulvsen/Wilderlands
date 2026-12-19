@@ -1,6 +1,10 @@
-import type { DiscoveryFact } from "./discovery";
+import { movementBudget } from "./units";
 import {
-  budget,
+  isGuardedSite,
+  type DiscoveryFact,
+  type SiteReport,
+} from "./discovery";
+import {
   valid,
   x,
   y,
@@ -69,6 +73,30 @@ export interface Route {
   steps: Step[];
   arrival: number;
   estimated: boolean;
+  warning: RouteWarning | null;
+}
+export interface RouteWarning {
+  report: SiteReport;
+  approach: number;
+  entryTurn: number;
+  estimated: boolean;
+}
+
+// Annotate the chosen path without steering it around reported threats.
+function firstRouteWarning(
+  view: View,
+  steps: readonly Step[],
+): RouteWarning | null {
+  let approach = view.stack.at;
+  let estimated = false;
+  for (const step of steps) {
+    estimated ||= view.terrain[step.at] === null;
+    const report = view.reports.find((site) => site.at === step.at);
+    if (report && isGuardedSite(report))
+      return { report, approach, entryTurn: step.turn, estimated };
+    approach = step.at;
+  }
+  return null;
 }
 type Arrival = Step & { previous?: Arrival };
 
@@ -95,21 +123,23 @@ function reconstructRoute(view: View, destination: Arrival): Route {
     steps.push({ at, turn, points });
     current = current.previous;
   }
+  steps.reverse();
   return {
-    steps: steps.reverse(),
+    steps,
+    warning: firstRouteWarning(view, steps),
     arrival: destination.turn,
     estimated: steps.some((step) => view.terrain[step.at] === null),
   };
 }
 
 export function previewRoute(view: View, target: number): Route | null {
-  if (!valid(target) || target === view.hero) return null;
+  if (!valid(target) || target === view.stack.at) return null;
   const start: Arrival = {
-    at: view.hero,
+    at: view.stack.at,
     turn: view.turn,
-    points: view.points,
+    points: view.stack.points,
   };
-  const bestByTile = new Map([[view.hero, start]]);
+  const bestByTile = new Map([[view.stack.at, start]]);
   const open = new Set([start]);
   while (open.size) {
     const current = takeBestArrival(open);
@@ -119,10 +149,10 @@ export function previewRoute(view: View, target: number): Route | null {
     for (const offset of neighborOffsets) {
       const neighbor = current.at + offset;
       const stepCost = cost(view, { from: current.at, to: neighbor });
-      if (stepCost > budget) continue;
+      if (stepCost > movementBudget) continue;
 
       const needsNewTurn = stepCost > current.points;
-      const availablePoints = needsNewTurn ? budget : current.points;
+      const availablePoints = needsNewTurn ? movementBudget : current.points;
       const next = {
         at: neighbor,
         turn: needsNewTurn ? current.turn + 1 : current.turn,
@@ -139,12 +169,14 @@ export function previewRoute(view: View, target: number): Route | null {
   return null;
 }
 export type Command =
-  { type: "move"; to: number } | { type: "continue" } | { type: "end" };
+  | { type: "move"; stackId: string; to: number }
+  | { type: "continue"; stackId: string }
+  | { type: "end" };
 export type Fact =
   | DiscoveryFact
-  | { type: "walk"; from: number; to: number }
+  | { type: "walk"; stackId: string; from: number; to: number }
   | { type: "turn"; turn: number }
-  | { type: "planned"; to: number };
+  | { type: "planned"; stackId: string; to: number };
 export interface Result {
   state: Game;
   facts: Fact[];
@@ -153,13 +185,19 @@ export interface Result {
 export function resolve(game: Game, command: Command): Result {
   if (command.type === "end") {
     const turn = game.turn + 1;
-    const observation = reveal({ ...game, turn, points: budget });
+    const observation = reveal({
+      ...game,
+      turn,
+      stack: { ...game.stack, points: movementBudget },
+    });
     return {
       state: observation.state,
       facts: [{ type: "turn", turn }, ...observation.facts],
     };
   }
-  const to = command.type === "move" ? command.to : game.destination;
+  if (command.stackId !== game.stack.id)
+    return { state: game, facts: [], error: "Unknown expedition" };
+  const to = command.type === "move" ? command.to : game.stack.destination;
   const route = to === null ? null : previewRoute(snapshot(game), to);
   if (!route || to === null)
     return { state: game, facts: [], error: "No available route" };
@@ -167,22 +205,27 @@ export function resolve(game: Game, command: Command): Result {
 }
 
 function followRoute(game: Game, to: number, route: Route): Result {
-  let state: Game = { ...game, destination: to };
-  const facts: Fact[] = [{ type: "planned", to }];
+  let state: Game = { ...game, stack: { ...game.stack, destination: to } };
+  const facts: Fact[] = [{ type: "planned", stackId: game.stack.id, to }];
   for (const step of route.steps) {
     // Sight covers every adjacent tile, including both diagonal flanks.
-    const price = cost(snapshot(state), { from: state.hero, to: step.at });
-    if (price > state.points) break;
-    facts.push({ type: "walk", from: state.hero, to: step.at });
+    const { stack } = state;
+    const price = cost(snapshot(state), { from: stack.at, to: step.at });
+    if (price > stack.points) break;
+    facts.push({
+      type: "walk",
+      stackId: stack.id,
+      from: stack.at,
+      to: step.at,
+    });
     const observation = reveal({
       ...state,
-      hero: step.at,
-      points: state.points - price,
+      stack: { ...stack, at: step.at, points: stack.points - price },
     });
     state = observation.state;
     facts.push(...observation.facts);
   }
-  if (state.hero === to || !previewRoute(snapshot(state), to))
-    state = { ...state, destination: null };
+  if (state.stack.at === to || !previewRoute(snapshot(state), to))
+    state = { ...state, stack: { ...state.stack, destination: null } };
   return { state, facts };
 }

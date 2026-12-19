@@ -1,12 +1,8 @@
+import { createStack, movementBudget, type Stack, type Unit } from "./units";
 import { observeSites, type Site, type SiteReport } from "./discovery";
 
-export const size = 32,
-  budget = 40;
-export const x = (tileId: number) => tileId % size,
-  y = (tileId: number) => Math.floor(tileId / size);
-export const tile = (column: number, row: number) => row * size + column;
-export const valid = (tileId: number) =>
-  Number.isInteger(tileId) && tileId >= 0 && tileId < size * size;
+import { size, x, y, tile } from "./grid";
+export { size, x, y, tile, valid } from "./grid";
 export type Terrain = "Meadow" | "Forest" | "Ridge" | "River" | "Peak";
 export interface Game {
   sites: readonly Site[];
@@ -14,11 +10,8 @@ export interface Game {
   terrain: readonly Terrain[];
   explored: ReadonlySet<number>;
   fortress: number;
-  hero: number;
-  heroId: string;
+  stack: Stack;
   turn: number;
-  points: number;
-  destination: number | null;
 }
 export type View = Omit<Game, "terrain" | "explored" | "sites"> & {
   terrain: readonly (Terrain | null)[];
@@ -29,10 +22,10 @@ function squaredDistance(from: number, to: number) {
   return (x(to) - x(from)) ** 2 + (y(to) - y(from)) ** 2;
 }
 
-function sight(hero: number, fortress: number) {
+function sight(stackTile: number, fortress: number) {
   const seen = new Set<number>();
   const sources = [
-    { center: hero, radius: 7 },
+    { center: stackTile, radius: 7 },
     { center: fortress, radius: 4 },
   ];
   for (const { center, radius } of sources) {
@@ -44,7 +37,7 @@ function sight(hero: number, fortress: number) {
 }
 
 export function reveal(game: Game) {
-  const visible = sight(game.hero, game.fortress);
+  const visible = sight(game.stack.at, game.fortress);
   const { reports, facts } = observeSites({ ...game, visible });
   return {
     state: {
@@ -66,7 +59,7 @@ export function snapshot({
     terrain: terrain.map((ground, tileId) =>
       explored.has(tileId) ? ground : null,
     ),
-    visible: sight(rest.hero, rest.fortress),
+    visible: sight(rest.stack.at, rest.fortress),
   };
 }
 const forestPatches = [
@@ -129,7 +122,7 @@ const landmarks: readonly Site[] = [
     at: tile(21, 16),
     kind: "mine",
     name: "Ironfall Mine",
-    condition: "Abandoned",
+    condition: "abandoned",
     finding:
       "Rich iron veins run under the ridge. Highkeep’s wards must reach the mine before miners can work here.",
   },
@@ -138,7 +131,7 @@ const landmarks: readonly Site[] = [
     at: tile(19, 20),
     kind: "lair",
     name: "Thornmaw Lair",
-    condition: "Occupied",
+    occupation: "occupied",
     finding:
       "Wolf tracks lead to a cache of stolen goods. The pack guards the cache at the southern pass.",
   },
@@ -147,13 +140,23 @@ const landmarks: readonly Site[] = [
     at: tile(24, 10),
     kind: "observatory",
     name: "Vesper Observatory",
-    condition: "Sealed",
+    condition: "sealed",
     finding:
-      "Elin copied the inscription from the bronze doors. The doors will open only to someone who can read the star seals.",
+      "The expedition copied the inscription from the bronze doors. The doors will open only to someone who can read the star seals.",
   },
 ];
 
 export function valley(): Game {
+  const elin: Unit = {
+    id: "elin",
+    name: "Elin",
+    kind: "hero",
+    figures: 1,
+    hpPerFigure: 16,
+    attackPerFigure: 6,
+    hp: 16,
+    capabilities: [],
+  };
   const terrain = Array<Terrain>(size * size).fill("Meadow");
   // River and ridge replace forest where the features overlap.
   plantForests(terrain);
@@ -165,10 +168,13 @@ export function valley(): Game {
     terrain,
     explored: new Set(),
     fortress: tile(10, 16),
-    hero: tile(13, 16),
-    heroId: "elin",
+    stack: createStack({
+      id: "northvale-expedition",
+      at: tile(13, 16),
+      units: [elin],
+      points: movementBudget,
+      destination: null,
+    }),
     turn: 1,
-    points: budget,
-    destination: null,
   }).state;
 }

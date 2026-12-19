@@ -3,7 +3,7 @@ import { valley, snapshot, tile, type Terrain } from "./valley";
 import { cost, previewRoute, resolve } from "./movement";
 import { createSession } from "../session/session";
 const start = valley(),
-  hero = start.hero;
+  hero = start.stack.at;
 const east = tile(14, 16),
   south = tile(13, 17),
   southeast = tile(14, 17);
@@ -42,12 +42,18 @@ test("one or two blocked flanks prevent diagonal steps and edges never wrap", ()
 
 test("invalid commands preserve state and emit no facts", () => {
   for (const to of [-1, 1024, 1.5, hero, tile(18, 14), tile(8, 16)]) {
-    const result = resolve(start, { type: "move", to });
+    const result = resolve(start, {
+      type: "move",
+      stackId: start.stack.id,
+      to,
+    });
     expect(result.state).toBe(start);
     expect(result.facts).toEqual([]);
     expect(result.error).toBeTruthy();
   }
-  expect(resolve(start, { type: "continue" }).state).toBe(start);
+  expect(
+    resolve(start, { type: "continue", stackId: start.stack.id }).state,
+  ).toBe(start);
 });
 
 test("preview matches the deterministic walk across a turn boundary", () => {
@@ -55,22 +61,27 @@ test("preview matches the deterministic walk across a turn boundary", () => {
   const preview = previewRoute(snapshot(start), to)!;
   expect(preview.arrival).toBe(2);
   expect(preview.estimated).toBe(false);
-  const run = () => resolve(start, { type: "move", to });
+  const run = () =>
+    resolve(start, { type: "move", stackId: start.stack.id, to });
   const first = run();
   expect(first).toEqual(run());
-  expect(first.state).toMatchObject({
-    hero: hero + 4,
+  expect(first.state.stack).toMatchObject({
+    at: hero + 4,
     points: 0,
     destination: to,
   });
   const next = resolve(first.state, { type: "end" }).state;
-  expect(next).toMatchObject({ hero: hero + 4, points: 40, destination: to });
-  const last = resolve(next, { type: "continue" });
-  expect(last.state).toMatchObject({
-    hero: to,
+  expect(next.stack).toMatchObject({
+    at: hero + 4,
+    points: 40,
+    destination: to,
+  });
+  const last = resolve(next, { type: "continue", stackId: start.stack.id });
+  expect(last.state.turn).toBe(2);
+  expect(last.state.stack).toMatchObject({
+    at: to,
     points: 20,
     destination: null,
-    turn: 2,
   });
   expect(
     [...first.facts, ...last.facts]
@@ -87,19 +98,26 @@ test("unknown peaks cannot affect previews and cannot be entered after discovery
   terrain[to] = "Peak";
   const hidden = { ...start, terrain };
   expect(previewRoute(snapshot(hidden), to)).toEqual(route);
-  const result = resolve(hidden, { type: "move", to });
-  expect(result.state.hero).toBe(hero + 4);
-  expect(result.state.destination).toBeNull();
+  const result = resolve(hidden, { type: "move", stackId: start.stack.id, to });
+  expect(result.state.stack.at).toBe(hero + 4);
+  expect(result.state.stack.destination).toBeNull();
   expect(snapshot(result.state).terrain[to]).toBe("Peak");
 });
 
 test("a new turn discards spare points when a step is unaffordable", () => {
-  const game = { ...start, points: 9 };
-  const planned = resolve(game, { type: "move", to: east }).state;
-  expect(planned.hero).toBe(hero);
+  const game = { ...start, stack: { ...start.stack, points: 9 } };
+  const planned = resolve(game, {
+    type: "move",
+    stackId: start.stack.id,
+    to: east,
+  }).state;
+  expect(planned.stack.at).toBe(hero);
   const nextTurn = resolve(planned, { type: "end" }).state;
-  const resumed = resolve(nextTurn, { type: "continue" });
-  expect(resumed.state.points).toBe(30);
+  const resumed = resolve(nextTurn, {
+    type: "continue",
+    stackId: start.stack.id,
+  });
+  expect(resumed.state.stack.points).toBe(30);
 });
 
 test("nested commands wait for current notification", () => {
@@ -117,7 +135,7 @@ test("nested commands wait for current notification", () => {
 test("equally good detours around a peak prefer north over south", () => {
   const terrain = Array<Terrain>(start.terrain.length).fill("Meadow");
   terrain[tile(14, 16)] = "Peak";
-  const view = snapshot({ ...start, hero: tile(13, 16), terrain });
+  const view = snapshot({ ...start, terrain });
   const route = previewRoute(view, tile(15, 16));
   expect(route?.steps.map((step) => step.at)).toEqual([
     tile(13, 15),
