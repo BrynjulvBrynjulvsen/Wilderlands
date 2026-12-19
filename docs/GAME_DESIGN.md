@@ -112,13 +112,37 @@ A node radiates its school into surrounding tiles and offers substantial power t
 
 ### Fortress and anchors
 
-Highkeep radiates influence automatically. Upgrades and research can strengthen that field. The wizard can commit a limited amount of directed influence to anchors. Each anchor radiates the strength assigned to it around its location. A node is a natural source of magic. An anchor redistributes the wizard's existing power. Establishing one adds no population, production queue or routine turn action.
+Highkeep radiates influence automatically. Upgrades and research can strengthen that field. The wizard can commit a limited amount of directed influence to anchors. Each anchor projects the influence built up at its location. Its current power allocation determines the level it can sustain. A node is a natural source of magic. An anchor redistributes the wizard's existing power. Establishing one adds no population, production queue or routine turn action.
 
-**Northvale trial, pending playtest.** Give Highkeep a steady home field and a separate pool of six directed points. Assigning four to a pass leaves two for other anchors. Keep the commitment until the anchor is weakened or removed. Try losing one strength per tile of distance, down to zero. Use the strongest arriving field at each tile for the first test. This avoids making a pile of small adjacent anchors the efficient way to hold every difficult tile. School strengths still add in full.
+**Playable in 3B.** Give Highkeep a steady home field and a separate pool of six directed points. Assigning four to a pass leaves two for other anchors. Keep the commitment until the anchor is weakened or removed. Try losing one strength per tile of distance, down to zero. Use the strongest arriving field at each tile for the first test. This avoids making a pile of small adjacent anchors the efficient way to hold every difficult tile. School strengths still add in full.
 
-At a pass with Earth 2 and Nature 1, a four-point anchor controls the centre. One tile away it projects three, enough for a meadow of power one but insufficient for another tile of power three. A six-point anchor reaches farther but commits the entire pool. Show the affected tiles, newly exposed sites and changes in output before confirming a transfer. Derive coverage automatically. Never require individual tile orders.
+At a pass with Earth 2 and Nature 1, a fully established four-point anchor controls the centre. One tile away it projects three, enough for a meadow of power one but insufficient for another tile of power three. A six-point anchor reaches farther but commits the entire pool. Show the affected tiles, newly exposed sites and changes in output before confirming a transfer. Derive coverage automatically. Never require individual tile orders.
 
-Test construction by a [stack on site](#units-and-stacks). Try a simple wardstone any stack can establish and a watchtower requiring Engineer. These assignments are provisional. Leave placement range, relocation cost and whether directed power draws down the home field open. Watch for free relocation becoming a reason to shuffle anchors every turn. Keep the decision to sustain a distant pocket separate from the safety of the road home.
+Build with a [stack on site](#units-and-stacks). Reserve Engineer requirements for a later specialized asset such as a watchtower. Revisit construction costs and range after testing whether repeated relocation pays better than holding ground. Keep the decision to sustain a distant pocket separate from the safety of the road home.
+
+### Power and influence over time
+
+The wizard will distribute renewable raw power from Highkeep and controlled nodes among influence, mana, research, casting skill and later investments. Within the influence allocation, concentrate power at chosen anchors. The current trial isolates one stone with a six-point budget and a fixed home field. Test permanent structures with higher construction costs once physical production exists.
+
+**Playable rule.** Investment sets a target. Each End Turn closes a fraction of the distance to it, using the final allocation for that turn. Growth and decline each start at 50%. The [balance settings](../src/core/influence.ts) also set the cap per point of invested power, initially one. For current influence I, power P, cap C and rate r, the unrounded curve is
+
+    C = P × capPerPower
+    I_next = I + r × (C − I)
+
+Round the cap to tenths and round each change up in magnitude to the next tenth, stopping at the target. This lets the field reach its cap exactly. Use the growth rate when below target and the decline rate when above it. Keep rates between zero exclusive and one inclusive. Apply distance falloff to current influence and keep fractional values for the strict control test.
+
+| End Turns since change | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Invest five from zero | 0 | 2.5 | 3.8 | 4.4 | 4.7 | 4.9 | 5 |
+| Withdraw all from five | 5 | 2.5 | 1.2 | 0.6 | 0.3 | 0.1 | 0 |
+
+A new or relocated stone starts at zero. Changing the investment keeps its existing influence. Set power to zero to let the field fade while the stone remains. Dismantling or disabling a stone stops projection immediately. The forecast opens at equilibrium. Scrub through earlier turns to see when sites change hands, assuming the proposed investment and known conditions persist.
+
+### Wardstone trial · 3B
+
+Walk to Ironfall (22, 17). Compare four points with five before building. A tie leaves the mine wild. Five holds it after three End Turns and leaves one point free. Six reaches control a turn earlier. From the approach west of Thornmaw (19, 21), five holds the den but leaves the wolves in place. A controlled, cleared den resists ordinary reoccupation while control lasts. No turn requires tending the stone.
+
+Try one wardstone. Any expedition can build or relocate it on its own tile for 10 MP. Adjust power or remove the stone remotely for free. Removal returns the commitment. Disablement stops projection but keeps the points reserved until removal. Preview the strongest field after each change, including retained ground and reported sites. The preview grants no sight. Leave upkeep, attackers and ore output for later experiments.
 
 ### Anchors as strategic assets
 
@@ -180,6 +204,8 @@ Unknown ground is estimated as meadow. As each step reveals terrain, the hero st
 ## Strategy controls · 19 December 2026
 
 Use familiar desktop strategy conventions where they fit. Give frequent commands a visible button and a discoverable keyboard shortcut. Keep consequential choices explicit and show their effects before commitment where possible. Let focused controls and future dialogs take priority over map shortcuts.
+
+Choose **Wardstone** between walks. The map shows projected control. Hover to inspect and drag to pan. Plus and minus marks show gains and losses on known ground. Keep controls that propose an order visually separate from controls that inspect its consequences. The numbered **Set power** buttons change the proposed investment. The **Influence preview** slider changes only the turn being inspected. When the proposal matches the current investment, explain why **Apply power** is disabled beside the button. Confirm with the named action or press Esc to cancel. Keep movement and End Turn unavailable while planning. Preserve any saved journey.
 
 Right-click a portrait between walks to inspect that unit. A regular click or Enter on the focused portrait also opens details. The current order stays intact. Close receives focus. Escape dismisses the dialog and returns focus to the portrait. Holding Enter must never cycle the dialog or advance time.
 

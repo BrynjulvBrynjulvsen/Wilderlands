@@ -56,6 +56,8 @@ Use the [shared 4 × 4 dither pattern](../src/render/dither.ts) for subtle tints
 
 The [Domain playtest](../README.md#domain-playtest) is the reference for area overlays. Its bends have an 18-logical-pixel radius and its two-pixel rim uses jade and mint over a dark outline. At 75%, 100% and 125% zoom, check the eastern meadow tip, the forest inlets, the route to Ironfall and the fading ends of the line at the fog.
 
+In the [wardstone preview](../README.md#wardstone-playtest), the contour shows the proposed field. Use mint plus signs for gains and coral minus signs for losses. Keep these temporary marks in the upper right of each tile and the stone in the upper left. Leave the centre clear for units and sites.
+
 ## How to review an asset
 
 1. Record provenance, source crop, native bounds and ground anchor. Keep full-size source material separate from the packed atlas. Rebuild with `pnpm art:pack` and review the change in the connected scene.

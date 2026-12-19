@@ -51,7 +51,14 @@ At a window height of 720 or 600 pixels, scroll Discoveries and select Thornmaw 
 ## Domain playtest
 
 1. Reload and click **Domain** beside Center expedition. Hover (17, 17) and (18, 17). The first meadow is controlled at 2 against 1. The second is wild at 1 against 1. Check the Earth contribution on the ridge at (19, 17).
-2. Hover (22, 17). It should be uncharted. Right-click there and wait for the first walk. Ironfall now shows Nature 2 from forest and Earth 2 from the mine. It needs 5 influence. Zoom in and out. Look for rounded mint edges where control ends and a fading tint where exploration ends. Turn Domain off and check that Continue still targets the mine.
+2. Hover (22, 17). It should be uncharted. Right-click there and wait for the first walk. Ironfall now shows Nature 2 from forest and Earth 2 from the mine. Control requires more than 4 influence. Zoom in and out. Look for rounded mint edges where control ends and a fading tint where exploration ends. Turn Domain off and check that Continue still targets the mine.
+
+## Wardstone playtest
+
+1. From a fresh start, right-click Ironfall (22, 17). End Turn and Continue twice. On turn 3, open **Wardstone** beside Domain with 10 MP left. Compare four and five directed points. Five leaves one free. Drag the forecast slider to turn 6 and compare it with turn 5. Build the stone with five power.
+2. End Turn three times. Expect 2.5, 3.8 and 4.4 influence. Ironfall comes under control on turn 6. Reopen Wardstone. Moving the preview slider alone should leave Apply power disabled. Choose 0 under Set power and apply it. The stone stays put and holds Ironfall until the next turn, when influence drops to 2.2. Reinvest five and advance two turns to regain control.
+3. Walk one tile west. Open Wardstone. Try **Move here** with five, then six points. Compare the first turn and the settled field. Preview removal to see the ground Highkeep keeps. Esc cancels without spending movement or power.
+4. Reload and order a walk to (19, 21), immediately west of Thornmaw. End Turn and Continue twice. Build with five points. End Turn three times. The den comes under control and the wolves remain. Engage one tile east. After victory, open Wardstone and preview removal. Check that the cleared den becomes vulnerable without immediately gaining a new pack.
 
 ## Thornmaw playtest
 

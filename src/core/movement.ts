@@ -1,4 +1,10 @@
 import {
+  advanceWard,
+  planWard,
+  type WardOrder,
+  type Wardstone,
+} from "./wardstone";
+import {
   forecastEncounter,
   matchesForecast,
   movementAtTurnStart,
@@ -193,12 +199,14 @@ export function previewRoute(view: View, target: number): Route | null {
   return null;
 }
 export type Command =
+  | WardOrder
   | Specialize
   | Decision
   | { type: "move"; stackId: string; to: number }
   | { type: "continue"; stackId: string }
   | { type: "end" };
 export type Fact =
+  | { type: "wardChanged"; stone: Wardstone | null; cost: number }
   | DiscoveryFact
   | { type: "encounter"; encounterId: number }
   | { type: "withdrawn"; encounterId: number }
@@ -220,6 +228,7 @@ export function resolve(game: Game, command: Command): Result {
   if (command.type === "engage" || command.type === "withdraw")
     return decideEncounter(game, command);
   if (game.encounter) return reject(game, "Resolve the encounter first");
+  if (command.type === "ward") return changeWard(game, command);
   if (command.type === "specialize") {
     const stack = learnSpecialization(game.stack, command);
     if (!stack) return reject(game, "Specialization unavailable");
@@ -239,6 +248,7 @@ export function resolve(game: Game, command: Command): Result {
     const observation = reveal({
       ...game,
       turn,
+      wardstone: advanceWard(game.wardstone),
       stack: {
         ...game.stack,
         points: movementAtTurnStart(game.stack, turn),
@@ -257,6 +267,24 @@ export function resolve(game: Game, command: Command): Result {
   const route = to === null ? null : previewRoute(snapshot(game), to);
   if (!route || to === null) return reject(game, "No available route");
   return followRoute(game, to, route);
+}
+
+function changeWard(game: Game, order: WardOrder): Result {
+  const plan = planWard(game, order);
+  if (plan.error) return reject(game, plan.error);
+  if (game.wardstone?.at === order.at && game.wardstone.power === order.power)
+    return reject(game, "Already committed");
+  if (game.stack.points < plan.cost)
+    return reject(game, "Insufficient movement");
+  return {
+    state: {
+      ...game,
+      wardstone: plan.stone,
+      wardRevision: game.wardRevision + 1,
+      stack: { ...game.stack, points: game.stack.points - plan.cost },
+    },
+    facts: [{ type: "wardChanged", stone: plan.stone, cost: plan.cost }],
+  };
 }
 
 function reject(game: Game, error: string): Result {

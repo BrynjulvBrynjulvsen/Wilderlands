@@ -1,6 +1,7 @@
+import { roundInfluence } from "./influence";
 import { x, y } from "./grid";
-import type { Terrain, View } from "./valley";
-import type { SiteReport } from "./discovery";
+import type { Game, Terrain, View } from "./valley";
+import type { Site, SiteReport } from "./discovery";
 
 type School = "Nature" | "Fire" | "Earth" | "Death" | "Life" | "Sorcery";
 interface Affinity {
@@ -47,7 +48,7 @@ export function projectedStrength({
   target: number;
 }) {
   const distance = Math.hypot(x(target) - x(origin), y(target) - y(origin));
-  return Math.max(0, strength - Math.ceil(distance));
+  return roundInfluence(Math.max(0, strength - Math.ceil(distance)));
 }
 
 export function hasControl({
@@ -60,25 +61,55 @@ export function hasControl({
   return projection > power;
 }
 
-export function inspectDomain(view: View, target: number) {
+function readField(
+  view: Pick<View, "terrain" | "fortress" | "wardstone">,
+  target: number,
+  site?: SiteReport | Site,
+) {
   const terrain = view.terrain[target];
   if (!terrain) return null;
   const contributions: (Affinity & { source: string })[] = [
     { source: terrain, ...groundMagic[terrain] },
   ];
-  const site = view.reports.find((report) => report.at === target);
   if (site) contributions.push({ source: site.name, ...siteMagic[site.kind] });
   const power = landPower(contributions);
-  const projection = projectedStrength({
+  const highkeep = projectedStrength({
     origin: view.fortress,
     strength: 8,
     target,
   });
+  const stone = view.wardstone;
+  const ward =
+    stone?.status === "active"
+      ? projectedStrength({
+          origin: stone.at,
+          strength: stone.influence,
+          target,
+        })
+      : 0;
+  const projection = Math.max(highkeep, ward);
   return {
+    highkeep,
+    ward,
     contributions,
     power,
     projection,
     controlled: hasControl({ projection, power: power.total }),
-    remembered: !view.visible.has(target),
   };
+}
+
+export function inspectDomain(view: View, target: number) {
+  const reading = readField(
+    view,
+    target,
+    view.reports.find((report) => report.at === target),
+  );
+  return reading && { ...reading, remembered: !view.visible.has(target) };
+}
+
+// Recurrence uses the real site, including changes outside the player’s sight.
+export function canReoccupy(game: Game, at: number) {
+  const site = game.sites.find((candidate) => candidate.at === at);
+  if (site?.kind !== "lair" || site.occupation === "occupied") return false;
+  return readField(game, at, site)?.controlled === false;
 }

@@ -1,6 +1,8 @@
 import { Application, Container, Graphics, Sprite, Texture } from "pixi.js";
 import { x, y, type View, type Terrain } from "../core/valley";
 import type { Route } from "../core/movement";
+import type { WardPreview } from "../core/wardstone";
+import { drawChanges, drawStone } from "./wardstone";
 import { createDomainLayer } from "./domain";
 import { tilePixels } from "./camera";
 import { ground, landmarkMarker, marker } from "./markers";
@@ -20,6 +22,7 @@ export interface Scene {
   hover: number | null;
   selected: boolean;
   showDomain?: boolean;
+  preview?: WardPreview | null;
   inspected?: number | null;
 }
 
@@ -121,6 +124,8 @@ export function createSceneLayers(
   const foregroundTrees = world.addChild(new Container<Sprite>());
   const warning = world.addChild(new Graphics());
   const hero = world.addChild(atlas?.sprite("hero") ?? marker("hero"));
+  const stone = world.addChild(new Graphics());
+  const changes = world.addChild(new Graphics());
 
   function terrainTexture(terrain: Terrain | null, tileId: number) {
     const variant = terrain
@@ -305,13 +310,22 @@ export function createSceneLayers(
   }
 
   let lastView: View | undefined;
+  let lastPreview: WardPreview | null = null;
   function update(scene: Scene, walking: boolean) {
     if (lastView !== scene.view) {
       updateTerrain(scene.view);
       updateLandmarks(scene.view);
     }
-    if (scene.showDomain && (!domain.layer.visible || lastView !== scene.view))
-      domain.draw(scene.view);
+    const preview = scene.preview ?? null;
+    const field = preview?.after ?? scene.view;
+    const fieldChanged = lastView !== scene.view || preview !== lastPreview;
+    if (fieldChanged) {
+      drawStone(stone, field.wardstone);
+      drawChanges(changes, preview);
+    }
+    lastPreview = preview;
+    if (scene.showDomain && (!domain.layer.visible || fieldChanged))
+      domain.draw(field);
     domain.layer.visible = !!scene.showDomain;
     lastView = scene.view;
     if (!walking) positionOnTile(hero, scene.view.stack.at);

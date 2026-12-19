@@ -382,7 +382,7 @@ test("Domain compares known ground without exposing Ironfall or replacing a jour
   await expect(panel).toContainText("Highkeep 2 vs. land 1");
   await page.mouse.move(east(4), row);
   await expect(panel.locator("h3")).toHaveText("Wild");
-  await expect(panel).toContainText("Needs 2 influence");
+  await expect(panel).toContainText("Needs more than 1 influence");
   await page.screenshot({ path: info.outputPath("domain.png"), scale: "css" });
   await page.mouse.move(east(5), row);
   await expect(panel).toContainText("Earth +2");
@@ -395,7 +395,7 @@ test("Domain compares known ground without exposing Ironfall or replacing a jour
   ).toBeVisible();
   await expect(panel).toContainText("Nature +2");
   await expect(panel).toContainText("Earth +2");
-  await expect(panel).toContainText("Needs 5 influence");
+  await expect(panel).toContainText("Needs more than 4 influence");
   await page.screenshot({
     path: info.outputPath("domain-mine.png"),
     scale: "css",
@@ -416,4 +416,149 @@ test("Domain compares known ground without exposing Ironfall or replacing a jour
     page.getByRole("button", { name: "Continue to 22, 17" }),
   ).toBeVisible();
   await expect(page.locator(".turn")).toHaveText("Turn 1");
+});
+
+test("preview, build and withdraw a wardstone without issuing a travel order", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  const open = page.getByRole("button", { name: "Wardstone", exact: true });
+  const panel = page.getByRole("complementary", { name: "Wardstone preview" });
+  const end = page.getByRole("button", { name: "End Turn" });
+  await expect(open).toBeEnabled();
+  await page.mouse.click(884, 422, { button: "right" });
+  const resume = page.getByRole("button", { name: "Continue to 22, 17" });
+  await expect(resume).toBeVisible();
+  await open.click();
+  await expect(
+    panel.getByRole("button", { name: "Build stone" }),
+  ).toBeDisabled();
+  await page.keyboard.press("Enter");
+  await page.mouse.click(596, 422, { button: "right" });
+  await page.keyboard.press("Escape");
+  await expect(resume).toBeVisible();
+  await expect(page.locator(".turn")).toHaveText("Turn 1");
+  for (const turn of [2, 3]) {
+    await end.click();
+    await expect(page.locator(".turn")).toHaveText("Turn " + turn);
+    await resume.click();
+  }
+  await expect(page.locator(".points")).toHaveText("10 / 40");
+  await open.click();
+  const mine = panel.locator(".ward-report").filter({ hasText: "Ironfall" });
+  await expect(mine).toContainText("Wild");
+  await panel.getByRole("button", { name: "5", exact: true }).click();
+  await expect(mine).toContainText("Gained");
+  await expect(panel).toContainText("1 / 6 free");
+  await expect(panel).toContainText("Next 2.5");
+  const forecast = panel.getByRole("slider", { name: "Preview turn" });
+  await forecast.press("Home");
+  await expect(mine).toContainText("Wild");
+  await forecast.press("ArrowRight");
+  await forecast.press("ArrowRight");
+  await expect(mine).toContainText("Wild");
+  await forecast.press("ArrowRight");
+  await expect(mine).toContainText("Gained");
+  await expect(panel).toContainText("4.4 · Turn 6");
+  await page.screenshot({
+    path: info.outputPath("ward-build.png"),
+    scale: "css",
+  });
+  await panel.getByRole("button", { name: "Build stone" }).click();
+  await expect(page.locator(".points")).toHaveText("0 / 40");
+  const field = page.locator(".domain-panel");
+  await expect(field).toContainText("Wild");
+  for (const influence of [2.5, 3.8, 4.4]) {
+    await end.click();
+    await expect(field).toContainText(
+      "Stone influence · " + influence + " / 5 cap",
+    );
+  }
+  await expect(field).toContainText("Controlled");
+  await open.click();
+  const applyPower = panel.getByRole("button", { name: "Apply power" });
+  await expect(forecast).toHaveAccessibleDescription(
+    "Preview turns without changing power.",
+  );
+  await forecast.press("Home");
+  await expect(applyPower).toBeDisabled();
+  await expect(applyPower).toHaveAccessibleDescription(/Power unchanged/);
+  await page.screenshot({
+    path: info.outputPath("ward-unchanged.png"),
+    scale: "css",
+  });
+  await panel.getByRole("button", { name: "0", exact: true }).click();
+  await expect(applyPower).toBeEnabled();
+  await expect(panel).not.toContainText("Power unchanged");
+  await expect(panel).toContainText("Next 2.2");
+  await panel.getByRole("button", { name: "Apply power" }).click();
+  await expect(field).toContainText("Controlled");
+  await end.click();
+  await expect(field).toContainText("Wild");
+  await open.click();
+  await panel.getByRole("button", { name: "5", exact: true }).click();
+  await panel.getByRole("button", { name: "Apply power" }).click();
+  await end.click();
+  await end.click();
+  await page.mouse.click(452, 422, { button: "right" });
+  await expect(page.locator(".info")).toContainText("Position 21, 17");
+  await open.click();
+  await expect(mine).toContainText("Held");
+  await panel.getByRole("button", { name: "Move here" }).click();
+  await expect(mine).toContainText("Lost");
+  await panel.getByRole("button", { name: "6", exact: true }).click();
+  await expect(mine).toContainText("Held");
+  await panel.getByRole("button", { name: "Preview removal" }).click();
+  await expect(panel).toContainText("6 / 6 free");
+  await expect(mine).toContainText("Lost");
+  await page.setViewportSize({ width: 1284, height: 600 });
+  await expect(
+    panel.getByRole("button", { name: "Remove stone" }),
+  ).toBeInViewport({ ratio: 1 });
+  await page.screenshot({
+    path: info.outputPath("ward-remove.png"),
+    scale: "css",
+  });
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".domain-panel")).toContainText("1 / 6 free");
+  await open.click();
+  await panel.getByRole("button", { name: "Preview removal" }).click();
+  await panel.getByRole("button", { name: "Remove stone" }).click();
+  await expect(page.locator(".domain-panel")).toContainText("6 / 6 free");
+});
+
+test("a ward over Thornmaw preserves the fight and protects the cleared pass", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const open = page.getByRole("button", { name: "Wardstone", exact: true });
+  const panel = page.getByRole("complementary", { name: "Wardstone preview" });
+  const end = page.getByRole("button", { name: "End Turn" });
+  const den = panel.locator(".ward-report").filter({ hasText: "Thornmaw" });
+  await expect(open).toBeEnabled();
+  await page.mouse.click(740, 614, { button: "right" });
+  for (let turn = 2; turn <= 3; turn++) {
+    await end.click();
+    await page.getByRole("button", { name: "Continue to 19, 21" }).click();
+  }
+  await expect(page.locator(".points")).toHaveText("19 / 40");
+  await open.click();
+  await expect(den).toContainText("Wild");
+  await panel.getByRole("button", { name: "5", exact: true }).click();
+  await expect(den).toContainText("Gained");
+  await expect(den).toContainText("Pack still present");
+  await panel.getByRole("button", { name: "Build stone" }).click();
+  await expect(page.locator(".points")).toHaveText("9 / 40");
+  await end.click();
+  await end.click();
+  await end.click();
+  await page.mouse.click(548, 422, { button: "right" });
+  await page.getByRole("button", { name: "Engage" }).click();
+  await page.getByRole("button", { name: "Later" }).click();
+  await open.click();
+  await expect(den).toContainText("Reoccupation suppressed");
+  await panel.getByRole("button", { name: "Preview removal" }).click();
+  await expect(den).toContainText("Open to reoccupation");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".report")).toContainText("Cleared");
 });

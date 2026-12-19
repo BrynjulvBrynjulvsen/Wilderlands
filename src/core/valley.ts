@@ -1,3 +1,4 @@
+import type { Wardstone } from "./wardstone";
 import type { Encounter, Trophy } from "./encounter";
 import {
   createStack,
@@ -20,6 +21,8 @@ export interface Game {
   stack: Stack;
   turn: number;
   encounter: Encounter | null;
+  wardstone: Wardstone | null;
+  wardRevision: number;
   lastEncounterId: number;
   trophies: readonly Trophy[];
 }
@@ -191,6 +194,8 @@ export function valley(): Game {
     }),
     turn: 1,
     encounter: null,
+    wardstone: null,
+    wardRevision: 0,
     lastEncounterId: 0,
     trophies: [],
   }).state;
