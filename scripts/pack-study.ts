@@ -5,6 +5,9 @@ import {
   paintMarketYard,
   paintMarketHall,
   paintMarketStall,
+  paintWindmill,
+  paintWarehouse,
+  paintWell,
 } from "./district-art.ts";
 import { paintNode, paintWardstone } from "./magic-sites.ts";
 import { thresholds } from "../src/render/dither.ts";
@@ -246,6 +249,9 @@ function paintFrame(name: string) {
   if (name === "marketYard") return paintMarketYard(brush);
   if (name === "marketHall") return paintMarketHall(brush);
   if (name === "marketStall") return paintMarketStall(brush);
+  if (name === "windmill") return paintWindmill(brush);
+  if (name === "warehouse") return paintWarehouse(brush);
+  if (name === "well") return paintWell(brush);
   if (name === "wardstone") return paintWardstone(brush, "active");
   if (name === "wardstoneDisabled") return paintWardstone(brush, "disabled");
   if (name.startsWith("veil-")) return paintVeil(name.slice(5) as VeilShape);

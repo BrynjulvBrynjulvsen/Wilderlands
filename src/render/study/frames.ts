@@ -46,6 +46,9 @@ export const frames = [
   ...cropFrames,
   "marketHall",
   "marketStall",
+  "windmill",
+  "warehouse",
+  "well",
 ] as const;
 export const columns = 6;
 export const bank = { north: 1, east: 2, south: 4, west: 8 };
