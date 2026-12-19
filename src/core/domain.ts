@@ -3,6 +3,8 @@ import { x, y } from "./grid";
 import type { Game, Terrain, View } from "./valley";
 import { earthNode, type Site, type SiteReport } from "./discovery";
 
+export const fortressStrength = { base: 8, reinforced: 9 } as const;
+
 type School = "Nature" | "Fire" | "Earth" | "Death" | "Life" | "Sorcery";
 interface Affinity {
   school: School;
@@ -62,8 +64,8 @@ export function hasControl({
   return projection > power;
 }
 
-function readField(
-  view: Pick<View, "terrain" | "fortress" | "wardstones">,
+export function readField(
+  view: Pick<View, "terrain" | "fortress" | "wardstones" | "industry">,
   target: number,
   sites: readonly (SiteReport | Site)[],
 ) {
@@ -93,7 +95,9 @@ function readField(
   const power = landPower(contributions);
   const highkeep = projectedStrength({
     origin: view.fortress,
-    strength: 8,
+    strength: view.industry.reinforced
+      ? fortressStrength.reinforced
+      : fortressStrength.base,
     target,
   });
   let ward = 0;
@@ -128,7 +132,7 @@ export function inspectDomain(view: View, target: number) {
 }
 
 export function nodeSupply(
-  game: Pick<View, "terrain" | "fortress" | "wardstones"> & {
+  game: Pick<View, "terrain" | "fortress" | "wardstones" | "industry"> & {
     sites: readonly (Site | SiteReport)[];
   },
 ) {

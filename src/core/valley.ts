@@ -1,4 +1,5 @@
 import { highkeepPower, type Power } from "./power";
+import type { Industry } from "./supply";
 import type { Wardstone } from "./wardstone";
 import type { Encounter, Trophy } from "./encounter";
 import {
@@ -16,6 +17,7 @@ export type Terrain = "Meadow" | "Forest" | "Ridge" | "River" | "Peak";
 export interface Game {
   sites: readonly Site[];
   reports: readonly SiteReport[];
+  roads: ReadonlySet<number>;
   terrain: readonly Terrain[];
   explored: ReadonlySet<number>;
   fortress: number;
@@ -25,6 +27,7 @@ export interface Game {
   power: Power;
   wardstones: readonly Wardstone[];
   wardRevision: number;
+  industry: Industry;
   lastEncounterId: number;
   trophies: readonly Trophy[];
 }
@@ -67,10 +70,12 @@ export function snapshot({
   terrain,
   explored,
   sites: _sites,
+  roads,
   ...rest
 }: Game): View {
   return {
     ...rest,
+    roads: new Set([...roads].filter((at) => explored.has(at))),
     terrain: terrain.map((ground, tileId) =>
       explored.has(tileId) ? ground : null,
     ),
@@ -148,8 +153,8 @@ const landmarks: readonly Site[] = [
     kind: "mine",
     name: "Ironfall Mine",
     condition: "abandoned",
-    finding:
-      "Rich iron veins run under the ridge. Highkeep’s wards must reach the mine before miners can work here.",
+    oreLimit: 3,
+    finding: "Rich iron veins run under the ridge.",
   },
   {
     id: "thornmaw",
@@ -157,6 +162,7 @@ const landmarks: readonly Site[] = [
     kind: "lair",
     name: "Thornmaw Lair",
     occupation: "occupied",
+    threatRange: 5,
     defenders: "Wolf pack",
     treasure: "Silver Torc",
     finding: "A cache of stolen goods lies in the den above the southern pass.",
@@ -197,6 +203,7 @@ export function valley(): Game {
     terrain,
     explored: new Set(),
     fortress: tile(10, 16),
+    roads: new Set([tile(11, 16), tile(12, 16)]),
     stack: createStack({
       id: "northvale-expedition",
       at: tile(13, 16),
@@ -209,6 +216,7 @@ export function valley(): Game {
     power: highkeepPower(),
     wardstones: [],
     wardRevision: 0,
+    industry: { ore: 0, reinforced: false, orders: [] },
     lastEncounterId: 0,
     trophies: [],
   }).state;

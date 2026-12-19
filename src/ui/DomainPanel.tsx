@@ -31,7 +31,8 @@ export function DomainPanel({
   return (
     <div className="domain-panel">
       <small>
-        Highkeep’s domain <b>{formatCoordinates(target)}</b>
+        Highkeep’s domain{view.industry.reinforced && " · Reinforced"}{" "}
+        <b>{formatCoordinates(target)}</b>
       </small>
       {reading ? (
         <>

@@ -1,3 +1,4 @@
+import type { DeliveryChange } from "../core/supply";
 import { investments } from "../core/power";
 import type { SupplyChange } from "../core/wardstone";
 export const investmentLabels = {
@@ -6,6 +7,27 @@ export const investmentLabels = {
   research: "Research",
   skill: "Skill",
 };
+
+export function DeliveryForecast({
+  changes,
+}: {
+  changes: readonly DeliveryChange[];
+}) {
+  return changes.map(
+    ({ mineId, mine, arrivalTurn, before, after, estimated }) => (
+      <div
+        key={mineId + "-" + arrivalTurn}
+        className={after > before ? "supply gain" : "supply loss"}
+      >
+        {mine} · Turn {arrivalTurn} delivery{" "}
+        <b>
+          {before} → {after} ore
+        </b>
+        {estimated ? " (estimate)" : ""}
+      </div>
+    ),
+  );
+}
 
 export function SupplyForecast({
   changes,

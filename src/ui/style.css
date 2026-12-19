@@ -833,6 +833,7 @@ aside[hidden] {
   border-color: #807051;
   background: #253036;
 }
+.supply-open + .turn,
 .power-open + .turn {
   margin-left: 6px;
 }
@@ -1045,4 +1046,56 @@ aside[hidden] {
   .power-dialog .encounter-actions {
     margin-top: 8px;
   }
+}
+
+.mine-panel {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #c9dcd9;
+}
+.mine-panel h2 {
+  color: #fff3d7;
+}
+.mine-details {
+  flex: 1;
+  overflow: auto;
+  min-height: 100px;
+}
+.mine-details small,
+.mine-details .info {
+  margin: 12px 0 8px;
+}
+.mine-details button {
+  width: 100%;
+  margin-bottom: 5px;
+}
+.mine-details button[aria-pressed="true"] {
+  background: #285348;
+  border-color: #84d7bd;
+  color: #beffe1;
+}
+.mine-details strong {
+  color: var(--gold);
+}
+.mine-panel .unsafe {
+  color: #ffac92;
+}
+.supply-safety {
+  font-size: 13px;
+  margin-top: 5px;
+}
+.mine-panel footer {
+  border-top: 1px solid var(--edge);
+  padding-top: 10px;
+}
+.supply-open {
+  color: var(--gold);
+}
+nav .unsafe {
+  color: #ffac92;
+}
+.waypoint-actions {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 0;
 }

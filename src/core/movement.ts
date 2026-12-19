@@ -41,6 +41,13 @@ import {
   type View,
   type Game,
 } from "./valley";
+import {
+  deliverOre,
+  changeSupply,
+  reinforcementCost,
+  type Shipment,
+  type IndustryCommand,
+} from "./supply";
 export const costs = {
   Meadow: 10,
   Forest: 15,
@@ -205,6 +212,7 @@ export function previewRoute(view: View, target: number): Route | null {
   return null;
 }
 export type Command =
+  | IndustryCommand
   | Allocate
   | WardOrder
   | Specialize
@@ -213,6 +221,13 @@ export type Command =
   | { type: "continue"; stackId: string }
   | { type: "end" };
 export type Fact =
+  | {
+      type: "supplyChanged";
+      mineId: string;
+      waypoints: readonly number[] | null;
+    }
+  | Shipment
+  | { type: "reinforced" }
   | { type: "allocated"; allocation: Allocation }
   | {
       type: "wardChanged";
@@ -242,6 +257,36 @@ export function resolve(game: Game, command: Command): Result {
   if (command.type === "engage" || command.type === "withdraw")
     return decideEncounter(game, command);
   if (game.encounter) return reject(game, "Resolve the encounter first");
+  if (command.type === "supply") {
+    const industry = changeSupply(snapshot(game), command);
+    if (typeof industry === "string") return reject(game, industry);
+    return {
+      state: { ...game, industry },
+      facts: [
+        {
+          type: "supplyChanged",
+          mineId: command.mineId,
+          waypoints: command.waypoints,
+        },
+      ],
+    };
+  }
+  if (command.type === "reinforce") {
+    const { industry } = game;
+    if (industry.reinforced || industry.ore < reinforcementCost)
+      return reject(game, "Reinforcement unavailable");
+    return {
+      state: {
+        ...game,
+        industry: {
+          ...industry,
+          ore: industry.ore - reinforcementCost,
+          reinforced: true,
+        },
+      },
+      facts: [{ type: "reinforced" }],
+    };
+  }
   if (command.type === "ward") return changeWard(game, command);
   if (command.type === "allocate") {
     if (!validAllocation(game.power, command.allocation))
@@ -274,10 +319,12 @@ export function resolve(game: Game, command: Command): Result {
   }
   if (command.type === "end") {
     const turn = game.turn + 1;
+    const { industry, shipments } = deliverOre(game);
     const { wardstones, power } = advanceFunding(game, game.sites);
     const observation = reveal({
       ...game,
       turn,
+      industry,
       power,
       wardstones,
       wardRevision:
@@ -293,7 +340,7 @@ export function resolve(game: Game, command: Command): Result {
     });
     return {
       state: observation.state,
-      facts: [{ type: "turn", turn }, ...observation.facts],
+      facts: [...shipments, { type: "turn", turn }, ...observation.facts],
     };
   }
   if (command.stackId !== game.stack.id)

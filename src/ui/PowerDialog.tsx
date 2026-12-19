@@ -14,7 +14,11 @@ import {
 } from "../core/wardstone";
 import { influenceCap } from "../core/influence";
 import type { View } from "../core/valley";
-import { SupplyForecast, investmentLabels } from "./SupplyForecast";
+import {
+  DeliveryForecast,
+  SupplyForecast,
+  investmentLabels,
+} from "./SupplyForecast";
 
 import { formatCoordinates } from "./TileInfo";
 function Funding({
@@ -207,13 +211,16 @@ export function PowerDialog({
       </div>
       <div
         className={
-          hasNode || view.wardstones.length > 1
+          hasNode ||
+          view.wardstones.length > 1 ||
+          view.industry.orders.length > 0
             ? "power-outlook expanded"
             : "power-outlook"
         }
         aria-live="polite"
       >
         <SupplyForecast changes={supplyChanges} />
+        <DeliveryForecast changes={forecast.deliveryChanges} />
         {coverage && (
           <div className="coverage">
             Known ground at equilibrium · {coverage.gained.size} gained ·{" "}

@@ -87,6 +87,16 @@ Keep [the land's school strengths](GAME_DESIGN.md#magic-of-the-land), the wizard
 
 Check control where a new occupant would arise. Recomputing influence must never remove an existing occupant or reset site history. Keep node income separate from the projection used to establish its initial control. Generated scenarios should check that at least one intended early expansion can be sustained with available power.
 
+### Mine shipments
+
+World construction places mines with an ore limit, lairs with a threat range and roads on land tiles. Keep routes out of scenario data. A placement check can use the full map to test access. The [player planner](../src/core/supply.ts) works from charted terrain, road tiles and reported sites. Never use secret obstacles, roads or packs to choose a path or shape a warning.
+
+The [waypoint editor](../src/core/waypoints.ts) inserts a click in the nearest leg of the displayed route. Ties favor the smaller additional straight-line distance between stops. Keep draft history local to the open worksite so undo follows edit order. Supply orders specify a stable mine ID and ordered waypoints from the fortress. The resolver computes each leg by Dijkstra search with integer cost buckets and a fixed neighbor order. Each leg excludes earlier tiles and later stops. This greedy approach can fail on tight bends where a different approach to an earlier waypoint would work. Players can guide the approach with another waypoint. Only the map overlay and the order preview use the draft. Redraw the overlay when the plan changes, using the world camera.
+
+Save one confirmed path per mine, including its waypoints and last delivery. Keep that path fixed through scouting, changes in road costs and interruptions. Also save roads, ore and fortress reinforcement. Recompute reach and yield from the path. Resolve one shipment per active mine against actual terrain, occupants and outgoing control before advancing funding. Shipment events identify the mine and delivered amount. They omit the cause of a shortfall.
+
+The delivery forecast reuses the ward timeline. Evaluate each standing route once against known terrain and reported threats. Compare its current output with the proposed field at offset zero, then with each subsequent field. A change at offset N affects the shipment arriving on current turn + N + 1. Include both loss and recovery when a replacement field takes time to grow. Scrubbing the ward slider changes the displayed coverage, leaving the shipment dates fixed.
+
 ### Walking map decisions
 
 - The fixed scenario and rules live in `src/core`. Tile IDs are zero-based row-major integers. UI coordinates start at (1, 1). The session commits a resolved state before notifying the caller. Reentrant requests wait in FIFO order.

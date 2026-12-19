@@ -4,8 +4,12 @@ export const earthNode = { strength: 3, output: 6 } as const;
 
 type SiteState =
   | { kind: "node"; condition: "guarded" | "cleared" }
-  | { kind: "mine"; condition: "abandoned" }
-  | { kind: "lair"; occupation: "occupied" | "empty" | "cleared" }
+  | { kind: "mine"; condition: "abandoned"; oreLimit: number }
+  | {
+      kind: "lair";
+      threatRange: number;
+      occupation: "occupied" | "empty" | "cleared";
+    }
   | { kind: "observatory"; condition: "sealed" };
 
 type VisibleSite = SiteState & {
@@ -40,11 +44,19 @@ export function isGuardedSite(site: SiteState) {
 function observedState(site: Site): SiteState {
   switch (site.kind) {
     case "lair":
-      return { kind: "lair", occupation: site.occupation };
+      return {
+        kind: "lair",
+        threatRange: site.threatRange,
+        occupation: site.occupation,
+      };
     case "node":
       return { kind: "node", condition: site.condition };
     case "mine":
-      return { kind: "mine", condition: site.condition };
+      return {
+        kind: "mine",
+        condition: site.condition,
+        oreLimit: site.oreLimit,
+      };
     case "observatory":
       return { kind: "observatory", condition: site.condition };
   }

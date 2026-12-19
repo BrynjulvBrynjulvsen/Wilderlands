@@ -22,6 +22,14 @@ import type { Investment } from "../core/power";
 import { PowerDialog } from "./PowerDialog";
 import { WardPanel } from "./WardPanel";
 import { DomainPanel } from "./DomainPanel";
+import { toggleWaypoint } from "../core/waypoints";
+import { SupplyPanel } from "./SupplyPanel";
+import {
+  previewSupply,
+  selectedTrail,
+  isMine,
+  type Selection,
+} from "../core/supply";
 import { Discoveries } from "./Discoveries";
 
 export function App() {
@@ -47,6 +55,45 @@ export function App() {
     () => (order ? previewWard(view, order, forecastOffset) : null),
     [view, order, forecastOffset],
   );
+  const [edits, setEdits] = useState<Selection[]>([]);
+  const trail = edits.at(-1);
+  const [routeError, setRouteError] = useState("");
+  function undoRoute() {
+    setRouteError("");
+    setEdits((current) =>
+      current.length > 1 ? current.slice(0, -1) : current,
+    );
+  }
+  const mines = useMemo(() => view.reports.filter(isMine), [view.reports]);
+  const mine =
+    mines.find((site) => site.at === (inspected ?? view.stack.at)) ?? mines[0];
+  const supply = useMemo(
+    () => (trail ? previewSupply(view, trail) : null),
+    [view, trail],
+  );
+  function chooseTrail(selection: Selection) {
+    const path = previewSupply(view, selection)?.path;
+    setRouteError("");
+    if (trail?.mineId !== selection.mineId) {
+      setEdits([selection]);
+      const center = path?.length
+        ? path[Math.floor(path.length / 2)]
+        : mines.find((site) => site.id === selection.mineId)?.at;
+      map.current?.center(center);
+    } else if (!path?.length) {
+      setRouteError("No charted path through those points. Try another tile.");
+      return;
+    } else {
+      setEdits((current) => [...current, selection]);
+    }
+    setError("");
+    setHover(null);
+  }
+  function closeSupply() {
+    setEdits([]);
+    setRouteError("");
+    setHover(null);
+  }
   const [scale, setScale] = useState(100);
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
@@ -81,14 +128,17 @@ export function App() {
     });
   }
   useEffect(() => {
-    if (!order) return;
+    if (!order && !trail) return;
     function guardPreview(event: KeyboardEvent) {
-      if (event.key === "Escape" && !event.repeat) setOrder(null);
+      if (event.key === "Escape" && !event.repeat) {
+        setOrder(null);
+        closeSupply();
+      }
       if (event.key === "Enter" && event.repeat) event.preventDefault();
     }
     document.addEventListener("keydown", guardPreview);
     return () => document.removeEventListener("keydown", guardPreview);
-  }, [order]);
+  }, [order, trail]);
   const target =
     view.encounter?.at ??
     hover ??
@@ -97,14 +147,16 @@ export function App() {
     view.stack.destination ??
     view.stack.at;
 
-  const route = selected && !preview ? previewRoute(view, target) : null;
+  const route =
+    selected && !preview && !supply ? previewRoute(view, target) : null;
   const scene = {
     view,
-    selected,
-    hover,
+    selected: selected && !supply,
+    hover: supply ? null : hover,
+    supply,
     route,
-    inspected: order?.at ?? inspected,
-    showDomain: showDomain || !!preview,
+    inspected: supply ? null : (order?.at ?? inspected),
+    showDomain: !supply && (showDomain || !!preview),
     preview,
   };
 
@@ -122,6 +174,8 @@ export function App() {
   }
 
   function dispatch(command: Command) {
+    if (trail && command.type !== "supply" && command.type !== "reinforce")
+      return;
     if (powerOpen && command.type !== "allocate") return;
     if (order && command.type !== "ward") return;
     const renderer = map.current;
@@ -133,7 +187,14 @@ export function App() {
         if (command.type === "ward") setOrder(null);
         return;
       }
-      if (command.type === "ward") {
+      if (command.type === "supply" || command.type === "reinforce") {
+        closeSupply();
+        if (command.type === "reinforce") {
+          setShowDomain(true);
+          setInspected(view.fortress);
+          renderer.center(view.fortress);
+        }
+      } else if (command.type === "ward") {
         setOrder(null);
         setShowDomain(true);
       } else if (
@@ -157,13 +218,13 @@ export function App() {
   }
 
   // The renderer lives across React renders. Its callbacks need the current selection and turn.
-  const latest = useRef({ selected, dispatch, scene });
+  const latest = useRef({ selected, dispatch, scene, chooseTrail });
   const specialize = useCallback(
     (command: Specialize) => latest.current.dispatch(command),
     [],
   );
   useLayoutEffect(() => {
-    latest.current = { selected, dispatch, scene };
+    latest.current = { selected, dispatch, scene, chooseTrail };
     map.current?.update(scene);
   });
   useEffect(() => {
@@ -175,6 +236,17 @@ export function App() {
       },
       select: (tileId) => {
         if (latest.current.scene.preview) return;
+        const plan = latest.current.scene.supply;
+        if (plan) {
+          if (
+            tileId === null ||
+            tileId === plan.mine.at ||
+            tileId === latest.current.scene.view.fortress
+          )
+            return;
+          latest.current.chooseTrail(toggleWaypoint(plan, tileId));
+          return;
+        }
         const current = latest.current.scene.view;
         const site = current.reports.find((report) => report.at === tileId);
         setInspected(site?.at ?? null);
@@ -229,12 +301,38 @@ export function App() {
           className="power-open"
           aria-haspopup="dialog"
           disabled={
-            !ready || busy || !!preview || !!victory || !!view.encounter
+            !ready ||
+            busy ||
+            !!supply ||
+            !!preview ||
+            !!victory ||
+            !!view.encounter
           }
           onClick={() => setPowerOpen(true)}
         >
           Power · {view.power.generation} / turn
         </button>
+        {mine && (
+          <button
+            className="supply-open"
+            aria-pressed={!!supply}
+            disabled={
+              !ready ||
+              busy ||
+              !!preview ||
+              !!victory ||
+              !!view.encounter ||
+              powerOpen
+            }
+            onClick={
+              supply
+                ? closeSupply
+                : () => chooseTrail(selectedTrail(view, mine))
+            }
+          >
+            Supply · {view.industry.ore} ore
+          </button>
+        )}
         <span className="turn">Turn {view.turn}</span>
       </header>
       {powerOpen && (
@@ -271,17 +369,20 @@ export function App() {
           >
             +
           </button>
-          <button disabled={busy} onClick={centerExpedition}>
+          <button disabled={busy || !!supply} onClick={centerExpedition}>
             Center expedition
           </button>
           <button
-            disabled={busy || !ready || !!preview}
+            disabled={busy || !ready || !!preview || !!supply}
             aria-pressed={scene.showDomain}
             onClick={() => setShowDomain((enabled) => !enabled)}
           >
             Domain
           </button>
-          <button disabled={busy || !ready || !!preview} onClick={openWard}>
+          <button
+            disabled={busy || !ready || !!preview || !!supply}
+            onClick={openWard}
+          >
             Wardstone
           </button>
         </div>
@@ -297,7 +398,19 @@ export function App() {
           confirm={() => dispatch(order)}
         />
       )}
-      <aside hidden={!!preview}>
+      {supply && (
+        <SupplyPanel
+          view={view}
+          plan={supply}
+          mines={mines}
+          choose={chooseTrail}
+          undo={edits.length > 1 ? undoRoute : undefined}
+          routeError={routeError}
+          issue={dispatch}
+          close={closeSupply}
+        />
+      )}
+      <aside hidden={!!preview || !!supply}>
         <h2>
           {view.stack.units.length === 1 ? view.stack.units[0].name : "Company"}{" "}
           <span>{selected ? "Selected" : "Idle"}</span>
@@ -369,6 +482,7 @@ export function App() {
               !!view.encounter ||
               !!victory ||
               !!preview ||
+              !!supply ||
               powerOpen
             }
             onClick={() => dispatch({ type: "end" })}
@@ -398,7 +512,13 @@ export function App() {
         />
       )}
       <nav>
-        {preview ? (
+        {supply ? (
+          <span>
+            {hover !== null && <b>{formatCoordinates(hover)}　</b>}Gold ·
+            Route　 Mint · Road　 Dots · Outside sight　{" "}
+            <b className="unsafe">Coral · Exposed</b>　 Esc · Close
+          </span>
+        ) : preview ? (
           <span>Hover to inspect · Drag to pan · Esc to cancel</span>
         ) : (
           <>

@@ -77,7 +77,11 @@ function SiteInspection({
     !report.visit && scene.route?.warning?.report.at !== report.at;
   return (
     <div className="report">
-      <strong>{siteLabels[state]}</strong>
+      <strong>
+        {report.kind === "mine" && report.visit
+          ? "Surveyed"
+          : siteLabels[state]}
+      </strong>
       <span>
         {inSight ? "In sight" : "Last seen · Turn " + report.lastSeenTurn}
       </span>
@@ -93,6 +97,7 @@ function SiteInspection({
       {report.visit && (
         <>
           <div>{report.visit.finding}</div>
+          {report.kind === "mine" && <div>Open Supply to plan shipments.</div>}
           <span>Investigated · Turn {report.visit.turn}</span>
         </>
       )}
@@ -147,6 +152,7 @@ export function TileInfo(props: TileInfoProps) {
       <div>
         {report && terrain + " · "}
         {describeEntry(view, target)}
+        {view.roads.has(target) && " · Supply road"}
         {scouted && !report ? " · Scouted" : ""}
       </div>
       {report && <SiteInspection report={report} scene={scene} />}

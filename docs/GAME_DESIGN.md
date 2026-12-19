@@ -31,7 +31,7 @@ A fortress sits on grassland beside a river. An abandoned mine is just outside t
 | --- | --- | --- |
 | Walking map | 32 × 32 square grid, eight directions, camera, selection, click to move, movement points, end turn and fog | A route preview and the executed journey agree across a turn boundary. The party cannot squeeze through two blocked corners. |
 | Expedition | One hero, one lair, simple combat, treasure and a level choice | A cleared lair cannot pay out the same unique item twice. |
-| Domain | Fortress, protected terrain, one working mine, one roaming band | A mine stops contributing when protection is withdrawn. The preview predicts the loss. |
+| Domain | Fortress, protected terrain, one working mine and a stationary threat. Roaming begins in stage 5. | A mine stops contributing when protection is withdrawn. The preview predicts the loss. |
 | Return journey | Two research options, a sealed site and a prototype outpost | The player can solve a previously visible problem in a new way. The outpost has no production queue. |
 
 ## Units and stacks
@@ -145,7 +145,7 @@ Mana, research and skill accumulate once per End Turn. Spell costs, research pro
 
 ### Power and influence over time
 
-The wizard distributes renewable raw power from Highkeep and controlled nodes among influence, mana, research, casting skill and later investments. Within the influence allocation, concentrate power at chosen anchors. The current trial starts with six points assigned to influence and keeps the home field fixed. Test permanent structures with higher construction costs once physical production exists.
+The wizard distributes renewable raw power from Highkeep and controlled nodes among influence, mana, research, casting skill and later investments. Within the influence allocation, concentrate power at chosen anchors. The current trial starts with six points assigned to influence and lets ore strengthen the home field independently. Test permanent structures with higher construction costs once physical production exists.
 
 **Playable rule.** Investment sets a target. Each End Turn closes a fraction of the distance to it, using the final allocation for that turn. Growth and decline each start at 50%. The [balance settings](../src/core/influence.ts) also set the cap per point of invested power, initially one. For current influence I, power P, cap C and rate r, the unrounded curve is
 
@@ -167,7 +167,7 @@ Walk to Ironfall (22, 17). Compare four points with five before building. A tie 
 
 **Multiple wardstones · Playable.** Any expedition can build a new tower or relocate a selected one to its tile for 10 MP. The trial minimum is four tiles between centers, measured in a straight line. This keeps neighboring towers from crowding one site while allowing separate towers at Ironfall and Thornmaw. Dormant and disabled structures still occupy space. Highkeep is exempt. Require at least one free point to build and let the shared budget limit simultaneous funding.
 
-Choose **Build here** to keep existing towers or **Move here** to relocate the selected tower. The latter releases the old position immediately on confirmation and starts the new field at zero. Use the location list to select a tower for remote orders. Adjust power or remove the stone remotely for free. Removal returns the commitment. Disablement stops projection but keeps the points reserved until removal. Preview the strongest field after each change, including retained ground and reported sites. The preview grants no sight. Leave upkeep, attackers and ore output for later experiments.
+Choose **Build here** to keep existing towers or **Move here** to relocate the selected tower. The latter releases the old position immediately on confirmation and starts the new field at zero. Use the location list to select a tower for remote orders. Adjust power or remove the stone remotely for free. Removal returns the commitment. Disablement stops projection but keeps the points reserved until removal. Preview the strongest field after each change, including retained ground and reported sites. The preview grants no sight. Check the first affected ore delivery before confirming an order. Leave upkeep and attackers for later experiments.
 
 ### Anchors as strategic assets
 
@@ -182,6 +182,59 @@ The owner makes three lasting decisions about an anchor. Where should it stand? 
 These are examples to test, beginning with the wardstone. Give each later type a distinct reason to choose its location. Avoid a universal ladder of upgrades that every anchor eventually needs. Reserve growth, recruitment and production decisions for the few places where the player wants to build a settlement.
 
 **Proposed loss rule.** An existing enemy that can reach an anchor may threaten it. Show a credible approach and the likely consequences in time to respond. Allow the player to defend, redirect influence or accept the loss. A disabled anchor stops projecting. Recalculate actual coverage from surviving sources before interrupting dependent benefits. Keep cleared sites cleared until something settles there. A fallen anchor can become a recovery expedition. Avoid routine repairs, scheduled attacks and compulsory garrison management.
+
+## Growing a city on the world map
+
+The castle marks the heart of the city. As it grows, the player places farms, markets, docks, military compounds and walls on the same terrain that expeditions cross and supply routes use. The shape of a settlement should tell the story of the opportunities its wizard pursued. Keep decisions about growth and investment at the settlement level so each new building adds no recurring orders.
+
+**One tile represents one district or compound.** Use that tile for placement, selection and adjacency. A farm district might show fields, a barn and a farmhouse. A military compound might show barracks around a training yard. The player manages each as a single place. Keep its purpose legible at normal map zoom as its buildings develop.
+
+Tie exploration and research back to construction. A discovery should sometimes change which land the player wants to develop. A breakthrough should sometimes make a site useful that the player had good reason to leave undeveloped. In turn, what the city builds should affect where the next expedition can go and how long it can stay away.
+
+### Terrain, resources and pollution
+
+Let terrain, access to supplies and the location of fresh water shape the city. Leaving a tile undeveloped can be valuable. Paving over fertile soil may cost future food production. Clearing a rare grove may remove a source of reagents. Before construction, show which known resources would be lost, which would become inaccessible and whether the player could recover them later. Respect scouting limits when showing those consequences.
+
+Give players reasons to separate polluting extraction from homes and drinking water. A deposit fixes where mining can happen. The player can decide which deposit to work, where to expand housing and whether a longer haul is worth keeping a water source clean. Show the homes and water sources at risk when planning either side of that decision, including when placing new homes near an existing operation.
+
+### Peoples and settlement growth
+
+A campaign usually begins with one founding species. Different species thrive under different living conditions and excel at different kinds of work. A change of founders should give the player reasons to reconsider where to settle, what to preserve and which opportunities to pursue first on the same map.
+
+Distinguish what makes a district a good place to live from what makes it productive. A people skilled at metalworking may still need clean water and homes away from foundry smoke. Show relevant conditions and trade-offs in placement previews. Keep routine work assignments automatic so a growing population remains manageable.
+
+**Cities can have mixed populations.** People of different species can live and work alongside one another in the same districts. Give newcomers a continuing role in the life of the city. Their needs and skills should influence shared decisions about housing, land use and public works. Let the player see who benefits and who bears the costs as conditions change.
+
+**Community tensions arise from competing needs and preferences.** Never apply a stability penalty solely because two species share a city. Make the cause legible. Residents downstream may oppose a forge because they depend on clean water. Workers from several communities may support it for the livelihoods it provides. A smith whose family lives downstream has a stake in both outcomes. Show which conditions the player can change and what each remedy would cost.
+
+For a first population experiment, track residents by species and district. Let households choose homes and jobs automatically. Give the player control through building placement, investment and policy. Test discovery, diplomacy and welcoming displaced families as ways to bring new skills and needs into an established city. Consider distinct building traditions and recruitment options alongside habitat and livelihoods. Leave the species roster open.
+
+When generating a starting region, check that the founders have a viable way to meet their early needs. Leave some desirable conditions beyond the initial domain to reward exploration. How other peoples join the wizard’s domain and how residents choose homes and jobs remain open questions.
+
+### Grievances and community memory · design direction
+
+Separate current harm from the memory of what happened. Cleaning up the river ends the effects of polluted drinking water. Families whose wells were poisoned may still distrust the wizard who promised to protect them. If the wells remain unsafe, time alone cannot resolve that problem.
+
+Give a historical grievance a cause, the affected community, a severity and the turn of the last incident. Let its remaining weight fade over time. Try a tunable half-life that varies with disposition. Dwarves might remember a broken promise for many seasons while easy-going halflings let the same slight go sooner. A disposition changes how long an experienced harm matters. It creates no grievance by itself. A dwarf living upstream who suffered no loss has no reason to inherit the downstream grievance.
+
+Give the player several responses to the same dispute. Move the forge, import fuel, invest in water treatment, research cleaner smelting or use magic to restore the woodland. The wizard might also accept the cost of pressing ahead to arm the city before an invasion. Make the immediate benefit and the risk to future trust visible when the choice is made.
+
+Test whether repeated breaches deepen mistrust and whether restitution or keeping a later promise helps repair it. Avoid counting each turn of one continuous incident as another broken promise. Show the original event, any continuing harm and whether trust is recovering. Let settled grievances fade without recurring orders. Leave exact rates, remedies and political consequences open for playtesting.
+
+The same history can create opportunities. For example, a city where smiths and enchanters have worked together for years might develop a shared craft. Try linking such discoveries to sustained cooperation and local conditions. Keep the wizard’s magical specialization independent of the founding species.
+
+### Questions for a future playtest
+
+- **Founders.** Play the same wooded river valley twice. Try one people who can grow food beneath a living canopy and another who can cultivate seasonally flooded ground. Which tiles does each preserve for food, where do they build homes, and which route do they scout first? These are trial abilities.
+- **Mixed city.** Welcome a group of smiths into a town that relies on woodland farms. Compare expanding the riverside workshops with building a road to a distant forge. Can the player protect the town’s water and food supply while making good use of the smiths’ skills? Keep the population fixed and introduce cleaner smelting. Does the concern about water quality ease while the pressure on woodland fuel remains? Several turns later, can players point to a change in the city and explain how those families shaped it?
+- **Memory.** Give two downstream communities the same loss and different dispositions. Restore clean water. Both recover access immediately, while their memories of the breach fade at different rates. Compare an upstream community, a second breach and a run where the pollution continues. Can players explain whose trust is at risk and why?
+- **Land use.** Try a fertile riverbank with room for a farm or a future dock. Can the player see why they might reserve the bank before knowing everything upstream? Repeat with different geography and check that the preferred layout changes.
+- **Extraction and water.** Offer a rich deposit upstream of the town’s water intake and a smaller one across the ridge with a longer haul. Try dust that affects nearby homes and runoff that follows the river downstream. Move the intake upstream of both deposits and repeat. Does the preferred mine change? Can the player explain why moving homes away solves only part of the problem?
+- **Adjacency.** Try a market that reduces spoilage at farms sharing an edge with it. Compare placing it among farms with reserving a riverside site beside a future dock. Preview the effect on each existing neighbor and the net change for the city before construction. Test whether shared edges alone make the relationships easy to read.
+- **Shared infrastructure.** Let two worksites share a road into the city. Compare improving the road, guarding the crossing and extending influence. Faster transport, protection against existing enemies and suppression of new threats should each solve a distinct problem.
+- **Defence.** Try enclosing a compact core with a gate on the trade road. What happens to farms outside the walls during a raid? Can the player understand the consequences from the map?
+
+Keep the placement of walls and gates and the choice of where shipments enter a city open for testing. Use the [terrain integration rules](#visual-direction) for every structure. On generated maps, check that the starting area supports viable growth while leaving room for different city layouts.
 
 ## Future features and decisions to keep open
 
@@ -246,7 +299,7 @@ The [implementation sequence](IMPLEMENTATION_PLAN.md) splits discovery from the 
 | Thornmaw Lair | 20, 21 | Occupied den at the southern pass | Defeat the pack and recover the Silver Torc. |
 | Vesper Observatory | 25, 11 | Sealed building in the northeast | Vaelith copies an inscription. Reading the star seals is required for entry. |
 
-A sighting adds the name, position and visible condition to Discoveries. Hover for a preview. Left-click a marker to keep its report available or choose a list entry to center the map. Neither changes the current journey. Moving onto a site records its finding once, even when passing through. This avoids a recurring search click. Entry costs the underlying terrain. An occupied lair requires a decision before entry. Mine production and observatory research come later.
+A sighting adds the name, position and visible condition to Discoveries. Hover for a preview. Left-click a marker to keep its report available or choose a list entry to center the map. Neither changes the current journey. Moving onto a site records its finding once, even when passing through. This avoids a recurring search click. Entry costs the underlying terrain. An occupied lair requires a decision before entry. Visiting Ironfall enables supply orders. Observatory research comes later.
 
 Scroll the Discoveries list independently so selecting another site keeps the inspection heading visible. Reports remain available for the current session. Outside sight the marker dims, the last observation is dated and the first visit stays on record. A return refreshes the condition. Test whether a player can distinguish a report from current intelligence, explain a reason to return and find the site again without a quest marker. A sighting off the route never interrupts a walk.
 
@@ -273,6 +326,16 @@ For the first domain experiment, distinguish three questions.
 3. **Can miners work and bring ore home?** Check the worksite and its actual supply route against threats capable of reaching and harming them. For this trial an unresolved exposure prevents reliable output. A den across an impassable ridge or a guardian confined to its vault may be irrelevant.
 
 When planning expansion, highlight the exposed stretch and explain the known cause, expected output and available remedies. Mark uncertain sections using dated reports or gaps in scouting. Never identify an unseen pack through the preview. Make it possible to compare clearing the den, routing around its reach or postponing the investment. Rerouting helps only if it also leaves the worksite safe. A durable solution should remain effective until conditions change.
+
+**Ironfall · Playable in 3D.** Open Supply to plan from Highkeep. Click near the section of the route to bend it through a waypoint. You can start at either end or adjust the middle. Click a diamond to remove it. Lowest cost clears all waypoints. Undo last reverses the latest successful edit, including a removal or reset. An unreachable edit leaves the previous path in place. Each leg follows the cheapest known ground. Threats affect the forecast and leave the path choice to the player. Visit the mine once to confirm an order. The mine needs control. The road can pass through wild country.
+
+For this trial a crew spends up to 40 haul points per turn. Entering a tile costs two points on ordinary land or one on a road. Divide 40 by total cost, round down and cap at the deposit’s ore limit. A pack stops shipments within its land reach of any tile including the mine. Count orthogonal steps, respecting peaks and rivers. Vaelith still fights only on entry to the den.
+
+In Northvale the cheapest route crosses Thornmaw’s five-step reach at (21, 17). Try a waypoint at (20, 16) to skirt the wolves at a cost of one ore per turn in capacity. Clearing the den restores the shorter route’s potential. A threat at the mine stops all deliveries. End Turn pays for the field just worked, before influence changes. The confirmed route persists through interruptions until paused or replaced.
+
+**Shipment forecasts.** Power and Wardstone show when an active route’s delivery changes. Removing a tower can cost the very next shipment. Cutting its funding allows a last delivery for each turn the existing field still holds. Show the arrival turn and the expected amount before and after the change. Mark estimates from remembered ground and avoid predicting losses for routes already blocked.
+
+Spend four ore once to raise Highkeep’s base influence from eight to nine. The boundary expands immediately. The upgrade leaves power income and directed commitments unchanged. These are trial values for Northvale.
 
 ### Leaving a site unattended
 

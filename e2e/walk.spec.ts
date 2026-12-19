@@ -791,3 +791,83 @@ test("build two wards four tiles apart and remove only the selected tower", asyn
   await expect(panel).toContainText("18, 17");
   await expect(panel).toContainText("3 / 6 free");
 });
+
+test("Ironfall detour funds stronger wards at Highkeep", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  const end = page.getByRole("button", { name: "End Turn" });
+  const open = page.getByRole("button", { name: /^Supply ·/ });
+  await expect(end).toBeEnabled();
+  await expect(open).toHaveCount(0);
+  await page.mouse.click(884, 422, { button: "right" });
+  for (const turn of [2, 3]) {
+    await end.click();
+    await expect(page.locator(".turn")).toHaveText("Turn " + turn);
+    await page.getByRole("button", { name: "Continue to 22, 17" }).click();
+  }
+  await page.getByRole("button", { name: "Wardstone", exact: true }).click();
+  await page.getByRole("button", { name: "5", exact: true }).click();
+  await page.getByRole("button", { name: "Build stone" }).click();
+  for (let step = 0; step < 3; step++) await end.click();
+  await open.click();
+  const panel = page.locator(".mine-panel");
+  await expect(panel).toContainText("Controlled");
+  await expect(panel).toContainText("0 ore / turn");
+  await expect(panel).toContainText("21, 17");
+  await expect(panel).toContainText("Thornmaw");
+  await page.screenshot({
+    path: info.outputPath("supply-road.png"),
+    scale: "css",
+  });
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".turn")).toHaveText("Turn 6");
+  await open.click();
+  await page.mouse.click(644, 374);
+  await expect(panel).toContainText("Via 20, 16");
+  await expect(panel).toContainText("13 steps");
+  await panel.getByRole("button", { name: "Undo last" }).click();
+  await expect(panel).toContainText("11 steps");
+  // Start near the mine, then work back toward the fortress.
+  await page.mouse.click(740, 374);
+  await page.mouse.click(644, 374);
+  await page.mouse.click(596, 422);
+  await expect(panel).toContainText("Via 19, 17 → 20, 16 → 22, 16");
+  await expect(panel).toContainText("13 steps");
+  await panel.getByRole("button", { name: "Undo last" }).click();
+  await expect(panel).toContainText("Via 20, 16 → 22, 16");
+  await page.mouse.click(644, 374);
+  await expect(panel).toContainText("Via 22, 16");
+  await panel.getByRole("button", { name: "Undo last" }).click();
+  await expect(panel).toContainText("Via 20, 16 → 22, 16");
+  await page.mouse.click(596, 326);
+  await expect(panel).toContainText("No charted path through those points");
+  await expect(panel).toContainText("13 steps");
+  await page.mouse.click(740, 374);
+  await page.screenshot({ path: info.outputPath("detour.png"), scale: "css" });
+  await expect(panel.locator("strong")).toContainText("1 ore / turn");
+  await panel.getByRole("button", { name: "Use route" }).click();
+  await page.getByRole("button", { name: "Wardstone", exact: true }).click();
+  const ward = page.locator(".ward-panel");
+  await ward.getByRole("button", { name: "Preview removal" }).click();
+  await expect(ward).toContainText("Turn 7 delivery 1 → 0 ore");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /^Power ·/ }).click();
+  const power = page.locator(".power-dialog");
+  const influence = power.getByRole("slider", { name: "Influence" });
+  for (let cut = 0; cut < 3; cut++) await influence.press("ArrowDown");
+  await expect(power).toContainText("Wild on turn 7");
+  await expect(power).toContainText("Turn 8 delivery 1 → 0 ore");
+  await page.screenshot({
+    path: info.outputPath("ore-forecast.png"),
+    scale: "css",
+  });
+  await page.keyboard.press("Escape");
+  for (let step = 0; step < 4; step++) await end.click();
+  await expect(open).toContainText("4 ore");
+  await open.click();
+  await panel.getByRole("button", { name: /Reinforce/ }).click();
+  await expect(open).toContainText("0 ore");
+  await expect(page.locator(".domain-panel")).toContainText("Highkeep 9");
+});

@@ -1,5 +1,6 @@
 import { Application, Container, Graphics, Sprite, Texture } from "pixi.js";
 import { x, y, type View, type Terrain } from "../core/valley";
+import type { SupplyPreview } from "../core/supply";
 import type { Route } from "../core/movement";
 import type { WardPreview } from "../core/wardstone";
 import { drawChanges, drawStone } from "./wardstone";
@@ -20,6 +21,7 @@ import {
 
 export interface Scene {
   view: View;
+  supply?: SupplyPreview | null;
   route: Route | null;
   hover: number | null;
   selected: boolean;
@@ -30,6 +32,95 @@ export interface Scene {
 
 function positionOnTile(sprite: Container, tileId: number) {
   sprite.position.set(x(tileId) * tilePixels, y(tileId) * tilePixels);
+}
+
+function drawSupply(layer: Graphics, plan: Scene["supply"]) {
+  layer.clear();
+  if (!plan) return;
+  const ink = 0x251c20;
+  const coral = 0xff8864;
+  for (const at of plan.roads) {
+    layer
+      .roundRect(tileCenter(x(at)) - 5, tileCenter(y(at)) - 5, 10, 10, 3)
+      .fill(0x72ffce)
+      .stroke({ color: ink, width: 2 });
+  }
+  for (let index = 1; index < plan.path.length; index++) {
+    const from = plan.path[index - 1];
+    const to = plan.path[index];
+    const dx = x(to) - x(from);
+    const dy = y(to) - y(from);
+    const startX = tileCenter(x(from));
+    const startY = tileCenter(y(from));
+    const begin = index === 1 ? 16 : 0;
+    const end = index === plan.path.length - 1 ? tilePixels - 16 : tilePixels;
+    const color = plan.roads.has(to) ? 0x72ffce : 0xffdc83;
+    const dotted = plan.uncertain.has(from) || plan.uncertain.has(to);
+    if (dotted) {
+      for (let offset = begin; offset < end; offset += 8) {
+        layer
+          .circle(startX + dx * offset, startY + dy * offset, 3)
+          .fill(color)
+          .stroke({ color: ink, width: 2 });
+      }
+    } else {
+      for (const [width, strokeColor] of [
+        [6, ink],
+        [3, color],
+      ]) {
+        layer
+          .moveTo(startX + dx * begin, startY + dy * begin)
+          .lineTo(startX + dx * end, startY + dy * end)
+          .stroke({ width, color: strokeColor });
+      }
+    }
+  }
+  for (const at of plan.waypoints) {
+    const centerX = tileCenter(x(at)),
+      centerY = tileCenter(y(at));
+    layer
+      .poly([
+        centerX,
+        centerY - 9,
+        centerX + 9,
+        centerY,
+        centerX,
+        centerY + 9,
+        centerX - 9,
+        centerY,
+      ])
+      .fill(0xffdf88)
+      .stroke({ color: ink, width: 3 });
+  }
+  for (const at of plan.exposed) {
+    layer
+      .roundRect(
+        x(at) * tilePixels + 3,
+        y(at) * tilePixels + 3,
+        tilePixels - 6,
+        tilePixels - 6,
+        10,
+      )
+      .fill({ color: coral, alpha: 0.24 })
+      .stroke({ color: ink, width: 6 });
+    layer
+      .roundRect(
+        x(at) * tilePixels + 3,
+        y(at) * tilePixels + 3,
+        tilePixels - 6,
+        tilePixels - 6,
+        10,
+      )
+      .stroke({ color: coral, width: 3 });
+  }
+  for (const threat of plan.threats) {
+    layer
+      .circle(tileCenter(x(threat.at)), tileCenter(y(threat.at)), 23)
+      .stroke({ color: ink, width: 5 });
+    layer
+      .circle(tileCenter(x(threat.at)), tileCenter(y(threat.at)), 23)
+      .stroke({ color: coral, width: 2 });
+  }
 }
 
 function drawRoute(path: Graphics, view: View, route: Route) {
@@ -125,6 +216,7 @@ export function createSceneLayers(
   if (atlas) world.swapChildren(path, landmarks);
   const towers = world.addChild(new Container<Sprite | Graphics>());
   const foregroundTerrain = world.addChild(new Container<Sprite>());
+  const supplyTrail = world.addChild(new Graphics());
   const warning = world.addChild(new Graphics());
   const hero = world.addChild(atlas?.sprite("hero") ?? marker("hero"));
   // Only the placeholder rune belongs above the hero.
@@ -330,6 +422,7 @@ export function createSceneLayers(
     }
   }
 
+  let lastSupply: Scene["supply"];
   let lastView: View | undefined;
   let lastPreview: WardPreview | null = null;
   function update(scene: Scene, walking: boolean) {
@@ -357,6 +450,10 @@ export function createSceneLayers(
     if (scene.showDomain && (!domain.layer.visible || fieldChanged))
       domain.draw(field);
     domain.layer.visible = !!scene.showDomain;
+    if (lastSupply !== scene.supply) {
+      drawSupply(supplyTrail, scene.supply);
+      lastSupply = scene.supply;
+    }
     lastView = scene.view;
     if (!walking) positionOnTile(hero, scene.view.stack.at);
     drawOverlay(path, scene);

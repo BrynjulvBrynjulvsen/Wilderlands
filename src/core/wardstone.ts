@@ -1,3 +1,4 @@
+import { forecastDeliveries } from "./supply";
 import { collectPower, withNodeSupply } from "./power";
 import type { Site, SiteReport } from "./discovery";
 import { nextInfluence } from "./influence";
@@ -139,12 +140,13 @@ function advanceWards(view: Funding) {
 // The outgoing allocation pays for growth. Only the resulting field can earn
 // node power for the next turn. Forecasts pass reports, resolution passes sites.
 export function advanceFunding(
-  view: Funding & Pick<View, "terrain" | "fortress">,
+  view: Funding & Pick<View, "terrain" | "fortress" | "industry">,
   sites: readonly (Site | SiteReport)[],
 ): Funding {
   const wardstones = advanceWards(view);
   const supply = nodeSupply({
     terrain: view.terrain,
+    industry: view.industry,
     fortress: view.fortress,
     wardstones,
     sites,
@@ -229,6 +231,7 @@ export function previewWard(view: View, order: WardOrder, offset?: number) {
     after,
     ...compareCoverage(view, after),
     supplyChanges,
+    deliveryChanges: forecastDeliveries(view, turns),
     initial: turns[0],
     cost: plan.cost,
     timeline,
@@ -265,6 +268,7 @@ export function forecastFunding(view: View) {
   return {
     nextWards: (turns[1] ?? turns[0]).wardstones,
     supplyChanges,
+    deliveryChanges: forecastDeliveries(view, turns),
     coverage: supplyChanges.length
       ? compareCoverage(view, { ...view, ...turns[turns.length - 1] })
       : null,

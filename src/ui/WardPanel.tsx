@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useMemo, useLayoutEffect, useRef, useState } from "react";
 import { earthNode, type SiteReport } from "../core/discovery";
+import { previewSupply, selectedTrail, type Mine } from "../core/supply";
 import { inspectDomain } from "../core/domain";
 import {
   availablePower,
@@ -11,7 +12,7 @@ import {
   type WardPreview,
 } from "../core/wardstone";
 import type { View } from "../core/valley";
-import { SupplyForecast } from "./SupplyForecast";
+import { DeliveryForecast, SupplyForecast } from "./SupplyForecast";
 import { formatCoordinates } from "./TileInfo";
 
 interface Props {
@@ -30,6 +31,17 @@ function siteOutcome(preview: WardPreview, at: number) {
   return inspectDomain(preview.after, at)?.controlled ? "Held" : "Wild";
 }
 
+function mineNote(view: View, mine: Mine) {
+  const plan = previewSupply(view, selectedTrail(view, mine));
+  if (!plan?.surveyed) return "Visit to survey";
+  if (!plan.usable) return "Scout the route";
+  if (plan.worksiteExposed) return "Mine exposed · Clear the lair";
+  if (plan.exposed.size) return "Route exposed · Check Supply";
+  if (!plan.controlled) return "Wild · No ore";
+  return view.industry.orders.some((order) => order.mineId === mine.id)
+    ? plan.output + " ore / turn"
+    : "Choose a route in Supply";
+}
 function siteNote(
   site: SiteReport,
   outcome: ReturnType<typeof siteOutcome>,
@@ -133,6 +145,14 @@ export function WardPanel(props: Props) {
   const removing = order.power === null;
   const unchanged = existing?.power === order.power;
   const canPay = view.stack.points >= preview.cost;
+  const mineNotes = useMemo(() => {
+    const notes = new Map<string, string>();
+    for (const site of preview.after.reports) {
+      if (site.kind === "mine")
+        notes.set(site.id, mineNote(preview.after, site));
+    }
+    return notes;
+  }, [preview.after]);
   const place = view.reports.find((site) => site.at === order.at)?.name;
   const free = availablePower(view);
   const limit = commitmentLimit(view, sourceAt);
@@ -321,7 +341,10 @@ export function WardPanel(props: Props) {
         {view.reports.map((site) => {
           const outcome = siteOutcome(preview, site.at);
           const remembered = !view.visible.has(site.at);
-          const note = siteNote(site, outcome, remembered);
+          const note =
+            site.kind === "mine"
+              ? mineNotes.get(site.id)
+              : siteNote(site, outcome, remembered);
           return (
             <div className="ward-report" key={site.id}>
               <div className="affinity">
@@ -340,6 +363,7 @@ export function WardPanel(props: Props) {
       <footer>
         <div aria-live="polite">
           <SupplyForecast changes={preview.supplyChanges} />
+          <DeliveryForecast changes={preview.deliveryChanges} />
         </div>
         <div className="ward-cost" id="ward-action-help" aria-live="polite">
           {unchanged

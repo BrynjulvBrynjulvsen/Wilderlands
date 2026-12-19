@@ -80,6 +80,14 @@ For a longer test, hold Amberheart as below, then raise Influence to eleven in *
 2. Cancel with Esc. Choose **Wardstone** and **Preview removal**. Check the map for lost ground and compare the standing allocation’s Mana 8 → 2. Remove the stone. This turn still has 18 power. End Turn once and check for 12 power and 20 stored mana.
 3. Rebuild with six power. The preview should show the bonus returning three turns later. Scrub the turn slider and check that the actual turn and budget stay fixed until you act.
 
+## Ironfall supply playtest
+
+1. [Build a five-point wardstone](#wardstone-playtest) at Ironfall and reach turn 6. Open **Supply** in the header. Look for the exposed crossing at (21, 17) and the pack at (20, 21). The 11-step path carries up to two ore but delivers zero. Press Esc to leave orders unchanged.
+2. Reopen Supply. Click (20, 16), one tile north and two west of the mine. The new path should cost 24 haul points and deliver one ore. Click (19, 17) to insert an earlier waypoint. The route should stay at 13 steps. Use **Undo last** to remove that edit. Choose **Use route**.
+3. Before ending turn 6, open **Wardstone** and preview removal. The turn 7 delivery should drop from one to zero. Cancel, open **Power** and lower Influence from six to three. Ironfall goes wild on turn 7, so the first missing delivery is on turn 8. Cancel to keep the original funding.
+4. End Turn four times and spend four ore in **Supply** to reinforce Highkeep. Inspect (18, 17) in Domain. Highkeep now projects two against one, bringing the meadow under control.
+5. Select **Lowest cost** and **Use route**. End Turn and check the last shipment in **Supply**. Expect zero until you clear Thornmaw, then two per turn without renewing the order. Try removing the mine ward. Shipments should stop while the mine is wild.
+
 ## Power allocation playtest
 
 1. [Build a five-point wardstone](#wardstone-playtest) at Ironfall and reach turn 6 with 4.4 influence. Open **Power** in the header. Lock Mana and Skill and lower Influence from six to three. Research should rise from two to five. Check the warning about losing Ironfall on turn 7.
