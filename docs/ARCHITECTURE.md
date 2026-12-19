@@ -33,6 +33,38 @@ Keep Northvale as a handcrafted scenario and a repeatable regression fixture, in
 
 Playtest whether the terrain creates meaningful choices. In Northvale the ridge and guarded pass offer different approaches. A generated valley can pose the same decision with different geography.
 
+Use the [regional site cases](GAME_DESIGN.md#sites-in-a-changing-region) to evaluate placements. Scenario construction chooses a location, occupants, behaviour and rewards. The simulation owns changes to those occupants, reachable targets and claimed rewards. Keep the reason a generator chose a site out of its runtime rules. For example, a pack placed near a potential supply trail should respond to actual traffic there, even if the player establishes a different route. A placement check can inspect the complete candidate world. In play, route warnings and forecasts still use only player knowledge.
+
+### Units and stacks · planned
+
+The walking prototype stores a single hero position, movement budget and destination. As [stack play](GAME_DESIGN.md#units-and-stacks) arrives, give stacks and units separate stable IDs. Address map orders and pending encounters to a stack. Keep location and journey with the stack, learned abilities and personal advancement with the unit. A representative portrait must never determine who can act.
+
+Preview and resolution should share the same capability check. For an Engineer requirement, identify eligible living members and validate the actual builder when the order resolves. Recheck eligibility when membership or survival changes. Retain the builder's identity for history without tying an operating anchor to their continued presence.
+
+For [figure health](GAME_DESIGN.md#figures-healing-and-death), store current HP per unit and derive surviving figures as `ceil(currentHP / hpPerFigure)`. Bound HP between zero and the full complement times HP per figure. Check for death before adding ordinary healing. Preserve the dead unit’s identity and spell eligibility independently of the travelling stack, even if its last member dies. Save that state while remains matter. Revalidate the target at spell resolution so a second spell cannot reuse remains already raised or consumed.
+
+Discovery belongs to the player. When replacing the prototype's single hero visit field, distinguish the visiting stack from any individual who performed a feat. Keep first visits and unique rewards keyed to the site across changes of membership. An expedition without heroes must be able to finish an encounter without triggering a hero advancement prompt. With several heroes, identify the recipient of any personal effect explicitly.
+
+Derive attack from surviving figures and attack per figure. Use the same calculation for previews, damage resolution and healing so no separate attack total can drift.
+
+### Battlefield remains · proposed
+
+Keep [fresh remains and lasting features](GAME_DESIGN.md#battlefield-remains) independent. Record the tile, dead unit identity and expiry turn for each available target. Expiry follows world turns even under fog. Check expiry and consumption again when resolving a spell. Group targets by tile for display and retain only dated observations outside sight.
+
+At battle resolution, calculate the value lost in this battle from the final casualties. Below the threshold, skip the feature roll entirely. Otherwise apply eligible Death magic to the probability and roll once using deterministic game randomness. Persist the result across save and reload. Later use or expiry of remains cannot change that result.
+
+Add a new feature’s contribution before checking control. Defer spawn checks until a later turn, after any removal and recalculation of control. Test repeated battles on the same tile without overwriting an existing site or refreshing older remains.
+
+### Magical influence · planned
+
+Retain the six school strengths per tile. Sum them for resistance and check every school minimum separately for spawn eligibility. Test equal totals with different eligibility, including a feature that would otherwise qualify itself. Keep placement eligibility separate from recurrence and persistence.
+
+Treat fortress and active anchors as sources of projected influence. An anchor needs identity, type, location, committed strength and operating state. Keep these independent of settlement simulation. Derive coverage and affected operations from current sources so removal previews and resolution use the same rules. Save commitments and damage or occupation where relevant. An inactive source has no field. Decide when its committed strength returns before introducing capture or relocation.
+
+Keep [the land's school strengths](GAME_DESIGN.md#magic-of-the-land), the wizard's projection and the site's occupants separate. Derive local power from terrain and feature contributions, including nodes. Use one strict comparison for forecast and resolution given the same inputs. A player forecast must label uncertainty when its inputs are incomplete. Avoid leaking a hidden source through an exact cost or automatically optimized route.
+
+Check control where a new occupant would arise. Recomputing influence must never remove an existing occupant or reset site history. Keep node income separate from the projection used to establish its initial control. Generated scenarios should check that at least one intended early expansion can be sustained with available power.
+
 ### Walking map decisions
 
 - The fixed scenario and rules live in `src/core`. Tile IDs are zero-based row-major integers. UI coordinates start at (1, 1). The session commits a resolved state before notifying the caller. Reentrant requests wait in FIFO order.

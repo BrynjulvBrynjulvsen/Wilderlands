@@ -34,11 +34,97 @@ A fortress sits on grassland beside a river. An abandoned mine is just outside t
 | Domain | Fortress, protected terrain, one working mine, one roaming band | A mine stops contributing when protection is withdrawn. The preview predicts the loss. |
 | Return journey | Two research options, a sealed site and a prototype outpost | The player can solve a previously visible problem in a new way. The outpost has no production queue. |
 
-### Influence experiment
+## Units and stacks
 
-Compare a uniform radius with terrain-weighted expansion on the same map. Start with weighted path cost from the fortress. Let the player select a target and preview the cheapest connected corridor. Reserve capacity for each protected tile once, even where corridors overlap. Count a tile as safe for settlement use only while connected to an active source. Initially prevent new hostile spawns inside the wards. Decide separately whether existing enemies can enter.
+The player gives an expedition order to a **stack** of one to nine units. Each unit occupies one slot regardless of its figure count. A stack can contain zero, one or several heroes. No leader is required for ordinary travel, discovery or combat. Heroes use the same unit rules and can bring unique abilities and individual progression. Elin travelling alone is the smallest example.
 
-Keep movement cost and protection cost independent. A ranger can make a forest easy to traverse without making it cheap to settle. Test whether selecting corridors is worth the extra clicks. If it becomes a chore, try automatic coverage with a player-selected direction.
+**Engineer** is a capability. A specialist unit may start with it and a hero may learn it. An anchor type specifies what construction requires. For a project requiring Engineer, any eligible member at the site can provide it. A stack of two heroes without Engineer fails that requirement. Soldiers escorting a trained engineer satisfy it. A completed anchor can operate after the builders leave.
+
+Explain whose skill enables an order and what is missing when it is unavailable. **Individual** capabilities apply to their bearer, so each traveller needs a way across water. **Shared** capabilities benefit companions, as when a scout extends the stack’s sight. **Enabling** capabilities let one eligible member perform a task for the stack, as with Engineer.
+
+**First composition experiment.** Compare sending engineers with an escort, sending a hero who has learned engineering, and leaving construction for a return trip. See whether this creates a real choice about whom to spare. Leave movement sharing, splitting and merging, construction time and progression distribution open.
+
+### Figures, healing and death
+
+Each unit has a full complement of figures and a health value per figure. A hero always has a complement of one. Damage accumulates on one figure before carrying over to the next. Six figures with 2 HP each start at 12 HP. At 11 HP one is wounded. At 10 HP five remain. Healing back to 11 HP restores the sixth figure with 1 HP.
+
+As long as one figure survives, ordinary healing can restore the unit up to its full complement. When the last figure falls, the unit dies even if its companions survive. Ordinary healing can no longer help. The dead unit becomes a target for Raise Dead, necromancy or other magic that uses remains. Individual casualties in a surviving unit supply no separate targets.
+
+Each surviving figure contributes its attack power, including a wounded figure. Six spearmen with 3 attack each contribute 18 attack at 12 or 11 HP, 15 at 10 HP and 18 again after healing to 11 HP. A hero retains full attack until the last hit point is lost. These values describe attack before defences. Placement of raised units in a full stack remains open.
+
+### Battlefield remains
+
+**Proposed experiment.** Separate the time available to use a dead unit from the lifetime of a battlefield’s magical influence.
+
+- **Fresh remains.** Give a nearby wizard a few turns to reach the battlefield and use eligible dead units. Show one entry in tile inspection with the remaining time. Let unused remains expire quietly. An ordinary skirmish needs no cleanup order.
+- **Lasting battlefield.** Only a battle with a high total value of units lost can leave a persistent feature. Even qualifying battles should rarely leave one. A Death specialist could use a ritual or enchantment to improve the odds after the battle qualifies. Try Death influence first. The feature can outlast the bodies and coexist with an existing site. In a forest it might supply the missing Death strength for a Thorn Ossuary. Keep ordinary raising limited to fresh remains.
+- **Response.** Test spending time to consecrate the ground or a spell to consume its lingering magic. Either removes the feature’s contribution. A wizard can also sustain enough influence to suppress new local spawns while leaving the feature intact. Monsters already present survive all three responses.
+
+**First valuation experiment.** Sum the value of units from both sides that finish the battle dead. Count each unit once. A surviving formation contributes nothing even if only one figure remains. Exclude temporary summons for this trial. Each battle stands alone, so repeated skirmishes at a crossing cannot accumulate enough losses to qualify. Compare losing an elite unit with losing many inexpensive troops and check for incentives to sacrifice weakened units.
+
+Show the danger before the first possible spawn. Leave the valuation formula, threshold, odds, ritual timing, expiry interval, school contributions and interaction between using bodies and clearing the feature open.
+
+## Magic of the land
+
+**Design direction · 19 December 2026** — Each tile has a strength for each school. Terrain supplies the baseline. Local features and nearby nodes can strengthen a school or introduce another. Keep all contributions when schools overlap. A dominant school describes the character of a place. The total magical power determines how hard it is to hold.
+
+| School | Natural affinity | Example source or expression |
+| --- | --- | --- |
+| Nature | Forests, jungles and other wild growth | A dryad grove |
+| Fire / Chaos | Deserts and volcanoes | A volcanic fissure |
+| Earth | Mountains, hills and caves | A deep cavern |
+| Death | Swamps and marshes | A cursed crypt |
+| Life | Plains and grasslands are candidates | An old temple |
+| Sorcery | Islands, beaches and open sea | A tidal node |
+
+Life's terrain affinity is open. Try weak Life in fertile grasslands and stronger concentrations around springs and sacred places. Nature expresses growth that reclaims cleared land. Life expresses vitality, healing and renewal. Even a place rich in Life can resist a wizard's control. Test this distinction before assigning a school to every meadow.
+
+### Overlapping schools and rare discoveries
+
+Add all six strengths at full value for territorial control. Keep the individual values for creature, site and lair eligibility. For example, the proposed **Thorn Ossuary** requires Nature ≥ 4 and Death ≥ 3 on the same tile. Both conditions must hold. Nature 7 alone gives the same resistance to control but cannot produce the ossuary.
+
+Use these prerequisites for initial placement and later arrivals. Check the underlying land before adding a candidate's own magical contribution. Meeting the thresholds makes a candidate possible. Rarity, suitable terrain, existing occupants and history still matter. A later change in affinity can open new possibilities without erasing an established dungeon. Let visible features suggest promising destinations without revealing a hidden encounter.
+
+### Control and recurrence
+
+**A wizard controls a tile only when projected influence there is strictly greater than local magical power.** Equality leaves the tile uncontrolled. Show both values and the contributing schools where known. A change of control leaves the land's affinities intact.
+
+| Local situation | Outside control | Under sustained control |
+| --- | --- | --- |
+| Occupied den | The pack remains a threat. | The same pack still threatens workers within reach. |
+| Cleared den | A new occupant may eventually settle here. | Suppress ordinary local reoccupation. |
+
+For the first trial, control also prevents new local hostile spawns. Losing control restores eligibility for recurrence. It does not instantly refill sites, erase past victories or replenish treasure. Movement by an existing band from outside is a separate question. A ward over the mine cannot by itself suppress a den beyond its boundary.
+
+### Nodes
+
+A node radiates its school into surrounding tiles and offers substantial power to a wizard who can hold it. Its location should create a decision even before capture. A nearby Earth node might make the shortest route to a mine expensive to sustain while offering a reason to mount a separate expedition.
+
+**First prototype proposal.** Keep the node's radiation after capture. Require control of its tile and resolution of any guardians before drawing power. Test the benefit as power available for allocation on the following turn. Check that a wizard can claim the node without counting its own prospective yield. Preview what would lose support if the node were cut off. Whether nodes also project influence directly remains open.
+
+### Fortress and anchors
+
+Highkeep radiates influence automatically. Upgrades and research can strengthen that field. The wizard can commit a limited amount of directed influence to anchors. Each anchor radiates the strength assigned to it around its location. A node is a natural source of magic. An anchor redistributes the wizard's existing power. Establishing one adds no population, production queue or routine turn action.
+
+**Northvale trial, pending playtest.** Give Highkeep a steady home field and a separate pool of six directed points. Assigning four to a pass leaves two for other anchors. Keep the commitment until the anchor is weakened or removed. Try losing one strength per tile of distance, down to zero. Use the strongest arriving field at each tile for the first test. This avoids making a pile of small adjacent anchors the efficient way to hold every difficult tile. School strengths still add in full.
+
+At a pass with Earth 2 and Nature 1, a four-point anchor controls the centre. One tile away it projects three, enough for a meadow of power one but insufficient for another tile of power three. A six-point anchor reaches farther but commits the entire pool. Show the affected tiles, newly exposed sites and changes in output before confirming a transfer. Derive coverage automatically. Never require individual tile orders.
+
+Test construction by a [stack on site](#units-and-stacks). Try a simple wardstone any stack can establish and a watchtower requiring Engineer. These assignments are provisional. Leave placement range, relocation cost and whether directed power draws down the home field open. Watch for free relocation becoming a reason to shuffle anchors every turn. Keep the decision to sustain a distant pocket separate from the safety of the road home.
+
+### Anchors as strategic assets
+
+The owner makes three lasting decisions about an anchor. Where should it stand? How much influence should it receive? What is worth doing to keep it operational? Its normal turn requires zero clicks. Keep settlement status independent of anchor type. A settlement may host an anchor. A solitary stone can hold a pass for an entire campaign.
+
+| Candidate type | Reason to place it | What is at stake |
+| --- | --- | --- |
+| Wardstone | Sustain a cleared pass or a cluster of nearby worksites | Losing it can expose a road and allow a cleared den to be occupied again. |
+| Watchtower | Project influence and provide early warning along an approach | Losing it shortens warning time. Prior observations remain as dated reports. |
+| Sanctuary | Maintain a distant refuge where an expedition can recover | Losing it may force a longer return journey through hostile country. |
+
+These are examples to test, beginning with the wardstone. Give each later type a distinct reason to choose its location. Avoid a universal ladder of upgrades that every anchor eventually needs. Reserve growth, recruitment and production decisions for the few places where the player wants to build a settlement.
+
+**Proposed loss rule.** An existing enemy that can reach an anchor may threaten it. Show a credible approach and the likely consequences in time to respond. Allow the player to defend, redirect influence or accept the loss. A disabled anchor stops projecting. Recalculate actual coverage from surviving sources before interrupting dependent benefits. Keep cleared sites cleared until something settles there. A fallen anchor can become a recovery expedition. Avoid routine repairs, scheduled attacks and compulsory garrison management.
 
 ## Future features and decisions to keep open
 
@@ -101,3 +187,63 @@ The [implementation sequence](IMPLEMENTATION_PLAN.md) splits discovery from the 
 A sighting adds the name, position and visible condition to Discoveries. Hover for a preview. Left-click a marker to keep its report available or choose a list entry to center the map. Neither changes the current journey. Moving onto a site records its finding once, even when passing through. This avoids a recurring search click. The sites cost only the underlying terrain and do not start fights, pay rewards, produce ore or unlock research yet.
 
 Reports remain available for the current session. Outside sight the marker dims, the last observation is dated and the first visit stays on record. A return refreshes the condition. Test whether a player can distinguish a report from current intelligence, explain a reason to return and find the site again without a quest marker. Before adding combat, revisit whether automatic movement should pause at a known threat.
+
+## Sites in a changing region
+
+**Design proposal · 19 December 2026** — A site should give the player a reason to act now, come back better prepared, or leave it alone. Its value can change even when its occupants and treasure stay the same. A wolf den beside an unused trail might become urgent when the wizard commits to a mine beyond it.
+
+### Placing sites
+
+1. Identify regional opportunities such as a mineral deposit, a crossing or an observatory. Use terrain and plausible settlement locations to find approaches, including routes a later capability could open.
+2. Give candidate sites a purpose. Compare routes from several plausible origins with and without a guarded passage. Check travel in both directions, alternative routes and which investments could become exposed. Use movement rules for expeditions and, once available, separate protection costs for supply. Nearby tiles on opposite sides of an impassable ridge may have little effect on each other.
+3. Choose inhabitants whose behaviour fits the place. Decide what they defend, where they can reach and what would prompt them to act. A sealed guardian can be dangerous to enter and harmless to leave alone. A weak raiding party can be strategically urgent.
+4. Place rewards with a plausible origin and use. Count access, safety and information among the benefits of clearing a site. A remote cache can justify a deliberate expedition. A valuable crossing may need little portable treasure. Let players discover a clue to the opportunity before committing.
+5. Check the region as a whole. Can a starting party pursue a useful goal without a forced, unwinnable fight? Does an intended shortcut actually shorten a relevant journey? Can the player respond to an emerging danger? Preserve quiet sites and occasional windfalls. Avoid making every detour equally profitable or every discovery a deadline.
+
+### From discovery to exploitation
+
+Most discoveries should widen the player's options. Finding a den gives the player useful information. It creates no upkeep, escalation timer or recurring demand for attention. Reserve unsolicited warnings for credible danger to something the player already cares about.
+
+For the first domain experiment, distinguish three questions.
+
+1. **Can Elin reach Ironfall?** A ranger can scout the deposit and leave, even if a crew could never operate there safely.
+2. **Can Highkeep extend influence there?** Preview the fortress field, any required anchor commitment and what would lose protection elsewhere. The player can choose to hold ground before putting it to use.
+3. **Can miners work and bring ore home?** Check the worksite and its actual supply route against threats capable of reaching and harming them. For this trial an unresolved exposure prevents reliable output. A den across an impassable ridge or a guardian confined to its vault may be irrelevant.
+
+When planning expansion, highlight the exposed stretch and explain the known cause, expected output and available remedies. Mark uncertain sections using dated reports or gaps in scouting. Never identify an unseen pack through the preview. Make it possible to compare clearing the den, routing around its reach or postponing the investment. Rerouting helps only if it also leaves the worksite safe. A durable solution should remain effective until conditions change.
+
+### Leaving a site unattended
+
+Separate the price of entering from the consequences of waiting. Start with existing effects such as a blocked path or a missed opportunity. For active threats, define a reachable target, a trigger, a warning, a consequence and a way to prevent or recover from it. Advance the world from its actual state. Discovering a site changes the player's knowledge and should not start a hidden countdown.
+
+| Example | If left alone | Why intervene or wait? |
+| --- | --- | --- |
+| Wolves guarding a pass | The trail remains contested. An alternate route still works. | Clear it for repeated journeys or take the ridge while scouting. |
+| Wolves ranging near a working mine | A later experiment could show tracks on the supply trail before a raid interrupts output. No traffic means no shipment to lose. | Clear the source, protect the approach or accept the interruption while pursuing a better opportunity. |
+| Sealed archive | The knowledge remains inaccessible. No escalating harm. | Mark it for a better equipped party. |
+
+Keep first-clear rewards separate from ordinary progression and repeat occupation. Test whether clearing a returning threat is worth the relief it provides even after the original treasure is gone. Avoid a cycle of compulsory patrols.
+
+## Thornmaw expedition
+
+**Proposed for stage 2 · 19 December 2026** — Use Thornmaw as one [regional site experiment](#sites-in-a-changing-region). Its pack, wound, torc and advancement are provisional scenario choices. Other lairs can have different consequences and rewards.
+
+### The approach
+
+The ridge offers a faster trip to Ironfall. Clearing Thornmaw opens the occupied tile and earns a lasting improvement. Guard only the lair tile in this experiment. Adjacent ground stays open under ordinary movement rules. Check whether players can bypass the encounter so easily that the pass loses its meaning.
+
+A known occupied lair on the planned path gets a distinct stop symbol and a warning in the travel panel. Show the turn Elin could attempt entry. Label any onward estimate as conditional. A dated report describes the last sighting. Keep the wolf pack, exact price and cache details for close inspection at the entrance. Ordinary scouting, hovering and opening Discoveries never commit to a fight.
+
+### The decision
+
+- After each revealing step, recheck the next tile. Before an affordable step into a currently occupied Thornmaw, stop on the previous tile without charging entry or recording a visit. If the step is unaffordable, use the usual End Turn and Continue flow. A sighting beside the route causes no interruption.
+- Display the decision after movement playback finishes or is skipped. Show the wolves, entry cost, expected loss and reward together. Keep the map visible. Block conflicting commands while the decision is pending. Focus Withdraw. Escape withdraws. Enter must never both accept an encounter and advance the turn.
+- **Withdraw** cancels the journey at the approach tile. Keep movement already spent, charge nothing further and leave the lair occupied. A fresh order can approach again.
+- **Engage** confirms the forecast. For the first trial Elin defeats the wolves, pays normal entry cost and suffers a wound that leaves her with 30 of 40 MP at the start of her next turn. The following turn restores the usual 40. Show this loss before engagement and in the result. Preserve that one-turn reduction in route forecasts, even when planning before End Turn. Compare this predictable cost with the value of the reward before trying random losses.
+- On victory enter the tile, record the visit, update its condition to Cleared and give Elin the **Silver Torc** from the stolen cache. Keep the trophy on her record. Its recovery earns the specialization in step 2C. If the original destination was beyond the lair, retain it for explicit Continue and recalculate after the choice. A journey ending at the lair is complete.
+
+### Advancement and history
+
+Try **Trailblazer** (forest entry costs 10 MP instead of 15, with normal diagonal scaling) against **Lookout** (Elin's sight radius increases from seven to nine tiles). Preview each benefit before selection. Leave ridge travel for the later research experiment. Compare route times and the first sighting of Vesper. The choice should influence a real trip.
+
+Keep occupation, first visit, treasure claimed and Elin's advancement separate. A future pack may occupy the den again without replacing the torc. Validate the pending encounter and reward eligibility in the core so stale or duplicate commands cannot charge twice or duplicate loot. Keep hidden state out of previews. Future saves must preserve the pending decision, any remaining wound and the reward history. The result and choice should appear once. Cleared sites behave like ordinary visited landmarks thereafter.

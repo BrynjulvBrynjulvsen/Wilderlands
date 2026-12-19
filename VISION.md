@@ -12,9 +12,17 @@ We want to sustain that feeling across an entire campaign. The reward for buildi
 
 You are a wizard. Your fortress anchors a pocket of stability in an ancient, hostile world. Within its influence, people can settle, farm and work the land. Beyond it, travel is difficult, monsters roam and abandoned places find new occupants.
 
-Your heroes can venture much farther than your protection reaches. They can bring treasure home from a distant valley long before you can keep a mine operating there. Extending your wards costs magical resources. As your knowledge grows, a small outpost might let you secure a remote site while the country between it and home remains wild.
+Your expeditions can venture much farther than your protection reaches. They can bring treasure home from a distant valley long before you can keep a mine operating there. Extending your wards costs magical resources. As your knowledge grows, a small outpost might let you secure a remote site while the country between it and home remains wild.
 
 That gap between **where you can go** and **where you can sustain civilization** is central to the game. It gives the player a reason to study the map, make plans and remember places they cannot yet use.
+
+### Why the wilderness returns
+
+Magic belongs to the land long before a wizard arrives. Forests carry Nature, mountains carry Earth and the sea carries Sorcery. Several schools can share a place. The old temple still radiates Life even as the marsh creeps up its steps. At a node, one school runs so strongly that it shapes the country around it. A wizard who masters the node can draw on that same power.
+
+Where strong currents meet, strange things become possible. A forest growing over a necropolis might harbour creatures that could never arise in either a deeper forest or a more powerful crypt alone. Learning to read the land gives a wizard clues about where to send the next expedition.
+
+Civilization depends on keeping the land stable enough for people to build a life there. A wizard gains control where their projected influence exceeds the land's magical power. Wards help a victory last. If a pack already holds a pass, someone must still deal with it. Once the pass is clear, sustaining the wards there can keep the wilderness from reclaiming it.
 
 ## The rhythm of a campaign
 
@@ -36,15 +44,21 @@ Uncovering a tile should settle the question of geography. What lives there, wha
 
 ### Make a few settlements worth caring about
 
+Favour a tall civilization. Research and improvements deepen the power of the main fortress and the influence it radiates. The wizard can direct some of their power to anchors that radiate influence around distant places. An anchor should give the player a reason to choose a location carefully and then leave it alone. Expanding magical reach should rarely add another settlement to administer.
+
 Give the player reasons to recognize each settlement by name, remember what it produces and care about a threat to it. Let ambitious players invest deeply in those places. A remote outpost should solve a particular problem without adding another full production queue.
 
 ### Let magic change the available choices
 
 Deep, branching research should change routes, reveal hidden opportunities and alter how the wizard sustains a domain. The most exciting spell in the book might be the one that finally lets the player cross a familiar stretch of water. Preserve reasons to care about geography as power grows.
 
+### Assemble an expedition
+
+A company of soldiers can escort engineers to a pass while an expedition of several heroes presses deeper into the wilderness. Both are stacks of units. Any stack can operate independently, with or without heroes. Choosing whom to send should change what the expedition can accomplish and who remains available elsewhere.
+
 ### Give heroes a history
 
-Heroes persist across expeditions. Their specializations, equipment and experiences should shape where a party can go, what it notices and how it handles danger. A scholar who can interpret a dead language deserves a place beside a veteran fighter. We want players to remember who opened the observatory.
+Heroes are powerful individual units with unique abilities and personal progression. Their specializations, equipment and experiences persist across expeditions. A scholar who can interpret a dead language deserves a place beside a veteran fighter. We want players to remember who opened the observatory.
 
 ### Let the wilderness make history too
 
