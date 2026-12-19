@@ -1,0 +1,42 @@
+.roster.journal {
+  width: min(550px, 90vw);
+  max-height: 85dvh;
+  padding-top: 0;
+  color: #c5d4d3;
+  line-height: 1.5;
+}
+.journal-title {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1d333a;
+  padding: 16px 24px;
+  margin-inline: -24px;
+  border-bottom: 1px solid #65573e;
+}
+.journal h2,
+.journal strong {
+  color: #ede8d8;
+}
+.journal h3 {
+  color: var(--gold);
+  font-size: 22px;
+  margin-top: 18px;
+}
+.journal ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.journal li {
+  padding-block: 10px;
+}
+.journal li + li {
+  border-top: 1px solid #455960;
+}
+.journal .knowledge-return,
+.unit-details .knowledge-return {
+  color: var(--gold);
+}

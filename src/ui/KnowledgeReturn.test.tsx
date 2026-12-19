@@ -1,31 +1,42 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
-import { reveal, snapshot, tile, valley } from "../core/valley";
-import { KnowledgeReturn } from "./KnowledgeReturn";
+import { reveal, snapshot, tile, valley, type View } from "../core/valley";
+import { Journal } from "./Journal";
 
-test("only a visited observatory has a return line", () => {
+function journal(view: View) {
+  return renderToStaticMarkup(<Journal view={view} close={() => {}} />);
+}
+
+test("the journal shows only known sites, and separates sightings from possessions", () => {
   const game = valley();
+  expect(journal(snapshot(game))).toContain("No finds yet");
+  expect(journal(snapshot(game))).not.toContain("Vesper");
+  const nearby = reveal({
+    ...game,
+    stack: { ...game.stack, at: tile(23, 10) },
+  }).state;
+  const sighting = journal(snapshot(nearby));
+  expect(sighting).toContain("Vesper Observatory");
+  expect(sighting).not.toMatch(/copy|star seals|Silver Torc/);
   const view = snapshot(
-    reveal({ ...game, stack: { ...game.stack, at: tile(24, 10) } }).state,
+    reveal({ ...nearby, stack: { ...nearby.stack, at: tile(24, 10) } }).state,
   );
-  const vesper = view.reports.find((report) => report.id === "vesper")!;
-  const mine = view.reports.find((report) => report.id === "ironfall")!;
   const home = { ...view, stack: { ...view.stack, at: view.fortress } };
-
+  expect(journal(view)).toContain("Bring the copy to Highkeep");
+  expect(journal(view)).toContain("Carried by Vaelith");
+  expect(journal(home)).toContain("Copy at Highkeep");
   expect(
-    renderToStaticMarkup(
-      <KnowledgeReturn view={view} report={{ ...vesper, visit: undefined }} />,
-    ),
-  ).toBe("");
-  expect(
-    renderToStaticMarkup(
-      <KnowledgeReturn view={view} report={{ ...mine, visit: vesper.visit }} />,
-    ),
-  ).toBe("");
-  expect(
-    renderToStaticMarkup(<KnowledgeReturn view={view} report={vesper} />),
-  ).toContain("Bring the copy to Highkeep");
-  expect(
-    renderToStaticMarkup(<KnowledgeReturn view={home} report={vesper} />),
-  ).toContain("Copy at Highkeep");
+    journal({
+      ...home,
+      trophies: [
+        {
+          name: "Silver Torc",
+          siteId: "thornmaw",
+          turn: 1,
+          bearerId: null,
+          stackId: home.stack.id,
+        },
+      ],
+    }),
+  ).toContain("Carried by the expedition");
 });
