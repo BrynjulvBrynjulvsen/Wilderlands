@@ -1,9 +1,9 @@
+import { foodPerTurn } from "./buildings";
 import { expect, test } from "vitest";
 import { snapshot, tile, valley } from "../valley";
 import {
   starterCity,
   buildDistrict,
-  foodPerTurn,
   farmMarket,
   previewDistrict,
   riverMarket,
@@ -104,14 +104,14 @@ test("the east edge never wraps across the valley", () => {
 
 test("one permanent district per turn and only one bonus per farm", () => {
   const view = { ...snapshot(valley()), city: starterCity() };
-  expect(foodPerTurn(view.city)).toBe(2);
+  expect(foodPerTurn(view)).toBe(2);
   const market = buildDistrict(view, {
     type: "buildDistrict",
     kind: "market",
     at: farmMarket,
   });
   if (typeof market === "string") throw Error(market);
-  expect(foodPerTurn(market)).toBe(4);
+  expect(foodPerTurn({ ...view, city: market })).toBe(4);
   expect(market.food).toBe(0);
   const built = { ...view, city: market };
   const farm = {
@@ -134,7 +134,7 @@ test("one permanent district per turn and only one bonus per farm", () => {
   });
   const expanded = buildDistrict(next, farm);
   if (typeof expanded === "string") throw Error(expanded);
-  expect(foodPerTurn(expanded)).toBe(6);
+  expect(foodPerTurn({ ...view, city: expanded })).toBe(6);
   expect(view.city.districts).toHaveLength(2);
 });
 

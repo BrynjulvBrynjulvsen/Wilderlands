@@ -19,6 +19,8 @@ test("focus the heading only on entry and preserve the selected control during c
   function choose(at: number) {
     root.render(
       <DistrictPanel
+        placementKind="market"
+        selectBuilding={vi.fn()}
         view={view}
         kind={vi.fn()}
         build={vi.fn()}

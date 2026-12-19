@@ -21,6 +21,12 @@ Start fresh at 50% zoom and right-click Vesper (25, 11). End Turn and Continue f
 
 Choose **Districts** on the normal map. Click the road immediately east of Highkeep and check why the build button is disabled. Compare **Riverbank** and **Farmland**, then build a market at Farmland (13, 16). Open Districts again to check that production rose from 2 to 4. End Turn to store 4 food. Select **Farm**, click (14, 16) and build to reach 6 per turn. To see adjoining fields instead, try a farm at (11, 16). Esc cancels a preview and restores the camera and any planned journey. Reload resets the game.
 
+## Building slots playtest
+
+From a fresh game open **Districts** and build a market at **Farmland** (13, 16). End Turn. Reopen Districts and choose **Market hall** to see both neighboring farms gain food. Esc cancels without filling a slot. Reopen and build it. End Turn and add a **Warehouse** beside the road. The market now has two permanent buildings and Highkeep produces 8 food per turn. End Turn once more, select the farm immediately west at (12, 16) and add a **Granary** for 10 per turn.
+
+Alternatively build a **Well** instead of the warehouse. Preview a second well on the western farm and check how existing coverage changes its value. Compare the roads and footpaths with the [developed city proof](art/README.md#developed-city).
+
 ## Checks
 
 Run `pnpm typecheck`, `pnpm test` and `pnpm build`. These checks require no browser.

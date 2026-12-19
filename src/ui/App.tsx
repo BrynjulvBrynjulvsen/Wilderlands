@@ -24,10 +24,11 @@ import { PowerDialog } from "./PowerDialog";
 import { WardPanel } from "./WardPanel";
 import { DomainPanel } from "./DomainPanel";
 import { toggleWaypoint } from "../core/waypoints";
+import type { Building } from "../core/city/buildings";
 import { DistrictPanel } from "./city/DistrictPanel";
 import {
   farmMarket,
-  previewDistrict,
+  previewConstruction,
   type DistrictKind,
 } from "../core/city/placement";
 import { SupplyPanel } from "./SupplyPanel";
@@ -112,13 +113,22 @@ export function App() {
   const [journalOpen, setJournalOpen] = useState(false);
   const districtButton = useRef<HTMLButtonElement>(null);
   const restoreCamera = useRef<(() => void) | null>(null);
-  const [districtAt, chooseDistrict] = useState<number | null>(null);
+  const [building, setBuilding] = useState<Building | null>(null);
+  function chooseDistrict(at: number | null) {
+    setBuilding(null);
+    setDistrictAt(at);
+  }
+  const [districtAt, setDistrictAt] = useState<number | null>(null);
   const district = useMemo(
     () =>
       districtAt === null
         ? null
-        : previewDistrict(view, districtAt, districtKind),
-    [view, districtAt, districtKind],
+        : previewConstruction(view, {
+            at: districtAt,
+            kind: districtKind,
+            building,
+          }),
+    [view, districtAt, districtKind, building],
   );
   function openDistrict() {
     if (!map.current) return;
@@ -228,7 +238,9 @@ export function App() {
   }
 
   function dispatch(command: Command) {
-    if (journalOpen || (district && command.type !== "buildDistrict")) return;
+    const construction =
+      command.type === "construct" || command.type === "buildDistrict";
+    if (journalOpen || (district && !construction)) return;
     if (trail && command.type !== "supply" && command.type !== "reinforce")
       return;
     if (powerOpen && command.type !== "allocate") return;
@@ -242,7 +254,7 @@ export function App() {
         if (command.type === "ward") setOrder(null);
         return;
       }
-      if (command.type === "buildDistrict") closeDistrict();
+      if (construction) closeDistrict();
       else if (command.type === "supply" || command.type === "reinforce") {
         closeSupply();
         if (command.type === "reinforce") {
@@ -503,13 +515,21 @@ export function App() {
       {district && (
         <DistrictPanel
           view={view}
+          selectBuilding={setBuilding}
           kind={setDistrictKind}
+          placementKind={districtKind}
           build={() =>
-            dispatch({
-              type: "buildDistrict",
-              at: district.at,
-              kind: district.kind,
-            })
+            district.building
+              ? dispatch({
+                  type: "construct",
+                  at: district.at,
+                  building: district.building,
+                })
+              : dispatch({
+                  type: "buildDistrict",
+                  at: district.at,
+                  kind: district.kind,
+                })
           }
           plan={district}
           choose={chooseDistrict}

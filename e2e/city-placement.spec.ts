@@ -103,3 +103,56 @@ test("keep the road clear and collect the market bonus", async ({ page }) => {
   await districts.click();
   await expect(panel).toContainText("4 food · +6/turn");
 });
+
+test("two market slots share the construction turn and preview without committing", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  const districts = page.getByRole("button", { name: "Districts" });
+  const panel = page.getByRole("complementary", { name: "District preview" });
+  const button = (name: string) =>
+    panel.getByRole("button", { name, exact: true });
+  const end = page.getByRole("button", { name: "End Turn" });
+  await districts.click();
+  await button("Build market").click();
+  await districts.click();
+  await button("Market hall").click();
+  await expect(button("Build Market hall")).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await end.click();
+  await districts.click();
+  await button("Market hall").click();
+  await expect(panel).toContainText("+2 food per turn");
+  await expect(panel.getByText("Empty slot")).toHaveCount(2);
+  await page.screenshot({
+    path: info.outputPath("building-preview.png"),
+    scale: "css",
+  });
+  await page.keyboard.press("Escape");
+  await districts.click();
+  await expect(panel.getByText("Empty slot")).toHaveCount(2);
+  await button("Market hall").click();
+  await button("Build Market hall").click();
+  await expect(districts).toBeFocused();
+  await end.click();
+  await districts.click();
+  await expect(panel).toContainText("10 food · +6/turn");
+  await button("Warehouse").click();
+  await expect(panel).toContainText("+2 food per turn");
+  await button("Build Warehouse").click();
+  await districts.click();
+  await expect(panel).toContainText("Both building slots are full");
+  await expect(panel).toContainText("10 food · +8/turn");
+  await expect(button("Well")).toHaveCount(0);
+  await page.mouse.click(548, 374);
+  await expect(button("Windmill")).toBeVisible();
+  await expect(panel.getByText("Empty slot")).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  await end.click();
+  await districts.click();
+  await page.mouse.click(548, 374);
+  await button("Granary").click();
+  await button("Build Granary").click();
+  await districts.click();
+  await expect(panel).toContainText("18 food · +10/turn");
+});

@@ -8,6 +8,7 @@ import {
   type DistrictBuilding,
 } from "./study/city/structures";
 import { planFarms } from "./study/city/farms";
+import { drawCityPaths } from "./study/city/paths";
 import { drawDistrict } from "./study/city/overlay";
 import type { SupplyPreview } from "../core/supply";
 import type { Route } from "../core/movement";
@@ -214,6 +215,7 @@ export function createSceneLayers(
   const roads = world.addChild(new Graphics());
   const fields = world.addChild(new Container<Sprite>());
   const yards = world.addChild(new Container<Sprite>());
+  const paths = world.addChild(new Graphics());
   const relief = world.addChild(new Container<Sprite>());
   const districtBuildings = world.addChild(new Container<Sprite>());
   const fog = world.addChild(new Container<Sprite>());
@@ -492,21 +494,12 @@ export function createSceneLayers(
     if (fieldChanged || districtChanged) {
       // A prospect needs the same foundation and tree clearance as the completed building.
       const plan = scene.district;
-      const field =
-        plan && !plan.blocked
-          ? {
-              ...base,
-              city: {
-                ...base.city,
-                districts: [
-                  ...base.city.districts,
-                  { kind: plan.kind, at: plan.at },
-                ],
-              },
-            }
-          : base;
-      if (!atlas && (lastView !== scene.view || districtChanged))
-        updatePlaceholders(field);
+      const field = plan?.after ? { ...base, city: plan.after } : base;
+      if (lastView !== scene.view || districtChanged) {
+        if (atlas)
+          drawCityPaths(paths, field, atlas.connected ? "connected" : "study");
+        else updatePlaceholders(field);
+      }
       const previous = lastPreview?.after ?? lastView;
       const placementChanged =
         !previous ||

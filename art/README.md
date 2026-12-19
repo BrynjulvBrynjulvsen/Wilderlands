@@ -6,7 +6,7 @@
 
 [Art direction and pixel budgets](../docs/ART_DIRECTION.md) · [Interactive comparison](http://127.0.0.1:5173/art/reference/). Rebuild the reference images with `pnpm art:reference` after packing the atlas.
 
-Keep PixiJS for the next art pass. See the [visual decisions](../docs/GAME_DESIGN.md#visual-direction) and [rendering architecture](../docs/ARCHITECTURE.md#optional-illustrated-map). The renderer already positions sprites on a square grid. The placeholder string patterns are a way to draw temporary textures. Replacing them with a PNG atlas requires no change to the simulation, camera math or input. The current trial uses a single 576 × 1248 texture with 74 frames, about 2.74 MiB of decoded RGBA pixels before renderer overhead. Actual GPU memory use remains unmeasured.
+Keep PixiJS for the next art pass. See the [visual decisions](../docs/GAME_DESIGN.md#visual-direction) and [rendering architecture](../docs/ARCHITECTURE.md#optional-illustrated-map). The renderer already positions sprites on a square grid. The placeholder string patterns are a way to draw temporary textures. Replacing them with a PNG atlas requires no change to the simulation, camera math or input. The current trial uses a single 576 × 1248 texture with 77 frames, about 2.74 MiB of decoded RGBA pixels before renderer overhead. Actual GPU memory use remains unmeasured.
 
 ## Review at gameplay scale
 
@@ -72,7 +72,7 @@ Inspect [Ironfall at double density](proofs/ironfall.png). A foreground oak over
 
 ## Developed city
 
-Run `pnpm art:city` after packing artwork. This subset of `pnpm art:proof` renders Highkeep at [normal density](proofs/developed-city-1x.png) and [double density](proofs/developed-city-2x.png). It includes 15 farms, four markets, the keep, a tower, the expedition and the supply road between river and woodland. Compare the same central market [under Vaelith](proofs/occupied-city-1x.png) and [at double density](proofs/occupied-city-2x.png). This fully charted test layout leaves the campaign unchanged. Keep it stable for comparisons and add examples of new features. See the [independent review checklist](../docs/ART_DIRECTION.md#independent-city-art-review).
+Run `pnpm art:city` after packing artwork. This subset of `pnpm art:proof` renders Highkeep at [normal density](proofs/developed-city-1x.png) and [double density](proofs/developed-city-2x.png). It includes 15 farms, four markets with zero to two investments, all five building choices, shared footpaths, the keep, a tower, the expedition and the supply road between river and woodland. Compare the same central market [under Vaelith](proofs/occupied-city-1x.png) and [at double density](proofs/occupied-city-2x.png). This fully charted test layout leaves the campaign unchanged. Keep it stable for comparisons and add examples of new features. See the [independent review checklist](../docs/ART_DIRECTION.md#independent-city-art-review).
 
 ## Districts and roads
 

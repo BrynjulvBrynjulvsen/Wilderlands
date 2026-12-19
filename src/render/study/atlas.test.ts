@@ -7,8 +7,10 @@ import {
   farmMarket,
   riverMarket,
   previewDistrict,
+  previewConstruction,
 } from "../../core/city/placement";
 import { planMarkets, districtSizes } from "./city/structures";
+import type { Building } from "../../core/city/buildings";
 import { planFarms } from "./city/farms";
 import { previewRoute, resolve } from "../../core/movement";
 import { createSceneLayers } from "../scene";
@@ -944,32 +946,34 @@ test.each([1, 2])(
 // fortress and expedition. Neither the campaign nor its starting view changes.
 function developedCity() {
   const { overview } = reviewViews();
-  const farm = (column: number, row: number) => ({
+  const farm = (column: number, row: number, ...buildings: Building[]) => ({
     at: tile(column, row),
+    buildings,
     kind: "farm" as const,
   });
-  const market = (column: number, row: number) => ({
+  const market = (column: number, row: number, ...buildings: Building[]) => ({
     at: tile(column, row),
+    buildings,
     kind: "market" as const,
   });
   const districts = [
-    farm(12, 14),
+    farm(12, 14, "windmill", "granary"),
     farm(13, 14),
     farm(14, 14),
-    market(9, 15),
+    market(9, 15, "well"),
     farm(10, 15),
     farm(11, 15),
-    market(12, 15),
+    market(12, 15, "marketHall", "warehouse"),
     farm(13, 15),
-    farm(9, 16),
+    farm(9, 16, "granary"),
     farm(14, 16),
     farm(9, 17),
-    market(10, 17),
+    market(10, 17, "marketHall"),
     farm(11, 17),
     farm(12, 17),
     market(13, 17),
     farm(10, 18),
-    farm(11, 18),
+    farm(11, 18, "windmill", "well"),
     farm(12, 18),
     farm(13, 18),
   ];
@@ -1013,7 +1017,7 @@ test.each([1, 2])(
       await saveProof(canvas, "developed-city-" + resolution + "x");
       const markets = planMarkets(view);
       expect(markets.yards).toHaveLength(4);
-      expect(markets.buildings).toHaveLength(16);
+      expect(markets.buildings).toHaveLength(15);
       expect(planFarms(view).fields).toHaveLength(60);
       const occupied = { ...view, stack: { ...view.stack, at: farmMarket } };
       layers.update({ ...scene, view: occupied }, false);
@@ -1116,6 +1120,9 @@ test("developed city buildings stay subordinate to Highkeep", async () => {
       marketHall: 0.6,
       farmhouse: 0.45,
       granary: 0.35,
+      windmill: 0.6,
+      well: 0.35,
+      warehouse: 0.5,
       marketStall: 0.35,
     };
     const buildings = [
@@ -1148,7 +1155,7 @@ test("adjoining fields cover the full interior once with no grass seams", async 
     tile(11, 15),
     tile(10, 16),
     tile(11, 16),
-  ].map((at) => ({ kind: "farm" as const, at }));
+  ].map((at) => ({ kind: "farm" as const, at, buildings: [] }));
   const { fields } = planFarms({ ...view, city: { ...view.city, districts } });
   const image = await loadImage("src/render/study/northvale-painted.png");
   const atlas = createAtlas(image as unknown as HTMLImageElement, "painted");
@@ -1256,6 +1263,39 @@ test.each([1, 2])(
         kind: "market",
       });
       const next = resolve(built.state, { type: "end" }).state;
+      const emptyMarket = { ...scene, view: snapshot(next) };
+      layers.update(emptyMarket, false);
+      const stalls = pixels();
+      const hallPlan = previewConstruction(emptyMarket.view, {
+        at: farmMarket,
+        kind: "market",
+        building: "marketHall",
+      });
+      layers.update({ ...emptyMarket, district: hallPlan }, false);
+      const hallPixels = () =>
+        context.getImageData(
+          (5 * tilePixels + 7) * resolution,
+          (3 * tilePixels + 7) * resolution,
+          34 * resolution,
+          34 * resolution,
+        ).data;
+      const proposed = hallPixels();
+      layers.update(emptyMarket, false);
+      expect(pixels().every((value, index) => value === stalls[index])).toBe(
+        true,
+      );
+      expect(
+        hallPixels().some((value, index) => value !== proposed[index]),
+      ).toBe(true);
+      const improved = resolve(next, {
+        type: "construct",
+        at: farmMarket,
+        building: "marketHall",
+      });
+      layers.update({ ...scene, view: snapshot(improved.state) }, false);
+      expect(
+        hallPixels().every((value, index) => value === proposed[index]),
+      ).toBe(true);
       const farm = previewDistrict(snapshot(next), tile(13, 15), "farm");
       expect(farm.foodGain).toBe(2);
       layers.update({ ...scene, view: snapshot(next), district: farm }, false);

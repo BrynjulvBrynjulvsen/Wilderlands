@@ -32,3 +32,32 @@
 .district-blocked {
   color: #ffad93;
 }
+.building-slots,
+.building-choices {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.building-slots span {
+  flex: 1;
+  border: 1px dashed #62767a;
+  border-radius: 5px;
+  color: #b2c1bd;
+  padding: 7px 4px;
+  text-align: center;
+}
+.building-slots .occupied {
+  border: 1px solid #8a7245;
+  color: var(--gold);
+  background: #312c23;
+}
+.building-choices button {
+  flex: auto;
+  padding: 7px 5px;
+  font-size: 13px;
+}
+.building-choices [aria-pressed="true"] {
+  background: #403829;
+  color: var(--gold);
+  border-color: var(--gold);
+}

@@ -1,6 +1,11 @@
 import {
-  buildDistrict,
+  construct,
   foodPerTurn,
+  type Construct,
+  type Building,
+} from "./city/buildings";
+import {
+  buildDistrict,
   type BuildDistrict,
   type DistrictKind,
 } from "./city/placement";
@@ -218,6 +223,7 @@ export function previewRoute(view: View, target: number): Route | null {
   return null;
 }
 export type Command =
+  | Construct
   | BuildDistrict
   | IndustryCommand
   | Allocate
@@ -228,6 +234,7 @@ export type Command =
   | { type: "continue"; stackId: string }
   | { type: "end" };
 export type Fact =
+  | { type: "constructed"; at: number; building: Building }
   | { type: "districtBuilt"; at: number; kind: DistrictKind }
   | {
       type: "supplyChanged";
@@ -265,6 +272,16 @@ export function resolve(game: Game, command: Command): Result {
   if (command.type === "engage" || command.type === "withdraw")
     return decideEncounter(game, command);
   if (game.encounter) return reject(game, "Resolve the encounter first");
+  if (command.type === "construct") {
+    const city = construct(snapshot(game), command);
+    if (typeof city === "string") return reject(game, city);
+    return {
+      state: { ...game, city },
+      facts: [
+        { type: "constructed", at: command.at, building: command.building },
+      ],
+    };
+  }
   if (command.type === "buildDistrict") {
     const city = buildDistrict(snapshot(game), command);
     if (typeof city === "string") return reject(game, city);
@@ -340,7 +357,10 @@ export function resolve(game: Game, command: Command): Result {
     const observation = reveal({
       ...game,
       turn,
-      city: { ...game.city, food: game.city.food + foodPerTurn(game.city) },
+      city: {
+        ...game.city,
+        food: game.city.food + foodPerTurn(snapshot(game)),
+      },
       industry,
       power,
       wardstones,

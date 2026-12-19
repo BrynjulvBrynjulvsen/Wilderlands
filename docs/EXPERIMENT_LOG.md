@@ -48,3 +48,9 @@ The lead added a dense Highkeep fixture with 19 districts and a scale check. The
 An open design question is how to connect yards and fields across district boundaries. The owner observed an implausible gap of meadow around the market between farms. Assess paths and surface continuity separately from building scale. Decorative paths currently confer no haul or movement benefits.
 
 The code reviewer found that remembered markets in the optional study renderer stayed bright. Its map has no separate veil. The lead restored explicit dimming there for paving, buildings and farm plots and added a visible–remembered–visible facade test. The painted renderer still uses its shared veil.
+
+## 05 · Districts and buildings
+
+The lead owned the construction rules, panel, integration and developed-city fixtures. Two authors worked from `00618b1`. asset_review approved the packed building frames in `293108f` and the independent path drawing and tests in `02c1d30`. Neither task modified shared scene code. The reviewer flagged the cost of rebuilding path geometry, which the lead restricted to published view and planning changes. GPU performance remains unmeasured.
+
+The playable question is whether two slots create an interesting choice when services overlap. Try the same market with and without road access. Try placing a well where another one already covers part of its neighborhood. The city fixture includes empty and improved districts so reviewers can judge their visual differences. Check the local review notes for final verdicts.

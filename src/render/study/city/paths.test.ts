@@ -8,11 +8,16 @@ const market = tile(4, 4);
 const east = market + 1;
 const seam = 5 * tilePixels;
 
-function neighborhood(districts: View["city"]["districts"]): View {
+function neighborhood(
+  districts: readonly Pick<View["city"]["districts"][number], "kind" | "at">[],
+): View {
   const view = snapshot(valley());
   return {
     ...view,
-    city: { ...view.city, districts },
+    city: {
+      ...view.city,
+      districts: districts.map(({ at, kind }) => ({ at, kind, buildings: [] })),
+    },
     terrain: Array(size * size).fill("Meadow"),
     roads: new Set(),
     visible: new Set([market]),

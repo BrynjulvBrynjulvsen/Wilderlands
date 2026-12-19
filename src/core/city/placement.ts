@@ -1,12 +1,27 @@
-import { inspectDomain } from "../domain";
-import { size, tile, valid, x, y } from "../grid";
+import { tile, valid } from "../grid";
+import {
+  sharedEdges,
+  constructionLimit,
+  forecastFood,
+  addBuilding,
+  districtAt,
+  options,
+  buildingSlots,
+  type Building,
+} from "./buildings";
 import type { View } from "../valley";
 
 export const farmMarket = tile(12, 15);
 export const riverMarket = tile(9, 15);
 export type DistrictKind = "farm" | "market";
-type District = { kind: DistrictKind; at: number };
-export type BuildDistrict = District & { type: "buildDistrict" };
+export type District = {
+  kind: DistrictKind;
+  at: number;
+  buildings: readonly Building[];
+};
+export type BuildDistrict = Pick<District, "at" | "kind"> & {
+  type: "buildDistrict";
+};
 export interface City {
   districts: readonly District[];
   food: number;
@@ -16,14 +31,20 @@ export interface City {
 export function starterCity(): City {
   return {
     districts: [
-      { kind: "farm", at: tile(11, 15) },
-      { kind: "farm", at: tile(12, 14) },
+      { kind: "farm", buildings: [], at: tile(11, 15) },
+      { kind: "farm", buildings: [], at: tile(12, 14) },
     ],
     food: 0,
     builtTurn: null,
   };
 }
-export interface DistrictPreview extends District {
+export interface DistrictPreview {
+  at: number;
+  kind: DistrictKind;
+  existing?: District;
+  building?: Building;
+  after?: City;
+  gains: { at: number; amount: number }[];
   blocked: string | null;
   unavailable: string | null;
   foodGain: number;
@@ -52,36 +73,6 @@ function obstruction(view: View, at: number) {
   return null;
 }
 
-function sharedEdges(at: number) {
-  const edges: number[] = [];
-  if (y(at) > 0) edges.push(at - size);
-  if (x(at) < size - 1) edges.push(at + 1);
-  if (y(at) < size - 1) edges.push(at + size);
-  if (x(at) > 0) edges.push(at - 1);
-  return edges;
-}
-
-function marketLocations(city: City) {
-  return new Set(
-    city.districts
-      .filter((district) => district.kind === "market")
-      .map((district) => district.at),
-  );
-}
-
-function farmYield(at: number, markets: ReadonlySet<number>) {
-  return sharedEdges(at).some((edge) => markets.has(edge)) ? 2 : 1;
-}
-
-export function foodPerTurn(city: City): number {
-  const markets = marketLocations(city);
-  let income = 0;
-  for (const district of city.districts) {
-    if (district.kind === "farm") income += farmYield(district.at, markets);
-  }
-  return income;
-}
-
 export function previewDistrict(
   view: View,
   at: number,
@@ -93,6 +84,7 @@ export function previewDistrict(
     blocked: obstruction(view, at),
     unavailable: null,
     foodGain: 0,
+    gains: [],
     servedFarms: [],
     farms: [],
     rivers: [],
@@ -100,12 +92,13 @@ export function previewDistrict(
     unknownEdges: 0,
   };
   if (view.terrain[at] && !view.visible.has(at)) plan.remembered.push(at);
-  if (view.city.builtTurn === view.turn)
-    plan.unavailable = "Already built this turn. Build again next turn.";
   if (plan.blocked) return plan;
-  if (!plan.unavailable && !inspectDomain(view, at)?.controlled)
-    plan.unavailable = "Outside your control. Extend your wards first.";
-  const markets = marketLocations(view.city);
+  plan.unavailable = constructionLimit(view, at);
+  plan.after = {
+    ...view.city,
+    districts: [...view.city.districts, { kind, at, buildings: [] }],
+  };
+  const forecast = forecastFood(view, plan.after);
   for (const neighbor of sharedEdges(at)) {
     const ground = view.terrain[neighbor];
     if (!ground) {
@@ -120,12 +113,50 @@ export function previewDistrict(
         (district) => district.at === neighbor && district.kind === "farm",
       )
     ) {
-      if (farmYield(neighbor, markets) === 2) plan.servedFarms.push(neighbor);
-      else plan.farms.push(neighbor);
+      if (forecast.gains.some((gain) => gain.at === neighbor))
+        plan.farms.push(neighbor);
+      else plan.servedFarms.push(neighbor);
     }
   }
-  plan.foodGain = kind === "farm" ? farmYield(at, markets) : plan.farms.length;
-  return plan;
+  return { ...plan, ...forecast };
+}
+
+// A selected district is inspected until the player explicitly picks a building.
+export function previewConstruction(
+  view: View,
+  selection: { at: number; kind: DistrictKind; building: Building | null },
+): DistrictPreview {
+  const { at, kind, building } = selection;
+  const existing = districtAt(view, at);
+  if (!existing) return previewDistrict(view, at, kind);
+  const plan: DistrictPreview = {
+    at,
+    kind: existing.kind,
+    existing,
+    blocked: null,
+    unavailable: constructionLimit(view, at),
+    foodGain: 0,
+    gains: [],
+    servedFarms: [],
+    farms: [],
+    rivers: [],
+    remembered: view.visible.has(at) ? [] : [at],
+    unknownEdges: 0,
+  };
+  if (existing.buildings.length >= buildingSlots)
+    return { ...plan, unavailable: "Both building slots are full." };
+  if (
+    !building ||
+    !options[existing.kind].includes(building) ||
+    existing.buildings.includes(building)
+  )
+    return plan;
+  const after = addBuilding(view.city, existing, building);
+  const forecast = forecastFood(view, after);
+  const farms = forecast.gains
+    .filter((gain) => gain.at !== at)
+    .map((gain) => gain.at);
+  return { ...plan, building, after, farms, ...forecast };
 }
 
 export function buildDistrict(
@@ -136,9 +167,9 @@ export function buildDistrict(
   const plan = previewDistrict(view, at, kind);
   if (plan.blocked) return plan.blocked;
   if (plan.unavailable) return plan.unavailable;
+  if (!plan.after) return "Choose a valid district site.";
   return {
-    ...view.city,
-    districts: [...view.city.districts, { kind, at }],
+    ...plan.after,
     builtTurn: view.turn,
   };
 }

@@ -1,8 +1,15 @@
+import {
+  buildings,
+  buildingSlots,
+  options,
+  foodPerTurn,
+  foodByDistrict,
+  type Building,
+} from "../../core/city/buildings";
 import type { View } from "../../core/valley";
 import { useLayoutEffect, useRef } from "react";
 import {
   farmMarket,
-  foodPerTurn,
   type DistrictKind,
   riverMarket,
   type DistrictPreview,
@@ -12,7 +19,9 @@ import "./district.css";
 
 interface Props {
   view: View;
+  selectBuilding: (building: Building) => void;
   kind: (kind: DistrictKind) => void;
+  placementKind: DistrictKind;
   build: () => void;
   plan: DistrictPreview;
   choose: (at: number) => void;
@@ -34,7 +43,8 @@ function Effects({ plan }: Pick<Props, "plan">) {
           </div>
           {plan.farms.map((at) => (
             <div className="district-farm" key={at}>
-              Farm {formatCoordinates(at)} · Less spoilage
+              Farm {formatCoordinates(at)} · +
+              {plan.gains.find((gain) => gain.at === at)?.amount} food
             </div>
           ))}
           {plan.servedFarms.map((at) => (
@@ -43,7 +53,7 @@ function Effects({ plan }: Pick<Props, "plan">) {
         </>
       ) : (
         <div>
-          +1 from farming{plan.foodGain === 2 ? " · +1 from a market" : ""}
+          1 base food, plus bonuses from nearby districts and buildings.
         </div>
       )}
       {plan.rivers.length > 0 ? (
@@ -63,6 +73,8 @@ function Effects({ plan }: Pick<Props, "plan">) {
 
 export function DistrictPanel({
   view,
+  selectBuilding,
+  placementKind,
   plan,
   choose,
   kind,
@@ -75,24 +87,25 @@ export function DistrictPanel({
   return (
     <aside className="district" aria-label="District preview">
       <small>
-        Highkeep · {view.city.food} food · +{foodPerTurn(view.city)}/turn
+        Highkeep · {view.city.food} food · +{foodPerTurn(view)}/turn
       </small>
       <h2 ref={heading} tabIndex={-1}>
         {name}
       </h2>
       <p>
-        Click a meadow you control. Each farm earns 1 food, plus 1 if it shares
-        an edge with any market.
+        Choose a meadow for a new district or click a farm or market to add
+        buildings.
       </p>
+      <small>New district</small>
       <div className="district-options">
         <button
-          aria-pressed={plan.kind === "farm"}
+          aria-pressed={placementKind === "farm"}
           onClick={() => kind("farm")}
         >
           Farm
         </button>
         <button
-          aria-pressed={plan.kind === "market"}
+          aria-pressed={placementKind === "market"}
           onClick={() => kind("market")}
         >
           Market
@@ -112,23 +125,112 @@ export function DistrictPanel({
           Riverbank
         </button>
       </div>
-      <div className="district-effects" aria-live="polite">
-        <small>
-          {name} · {formatCoordinates(plan.at)}
-        </small>
-        <Effects plan={plan} />
-        {plan.remembered.length > 0 && (
+      {plan.existing ? (
+        <BuildingPanel
+          view={view}
+          plan={plan}
+          selectBuilding={selectBuilding}
+          build={build}
+        />
+      ) : (
+        <>
+          <div className="district-effects" aria-live="polite">
+            <small>
+              {name} · {formatCoordinates(plan.at)}
+            </small>
+            <Effects plan={plan} />
+            {plan.remembered.length > 0 && (
+              <p>
+                Using memory at{" "}
+                {plan.remembered.map(formatCoordinates).join(" · ")}.
+              </p>
+            )}
+          </div>
           <p>
-            Using memory at {plan.remembered.map(formatCoordinates).join(" · ")}
-            .
+            {plan.unavailable ?? "One district or building per turn. No cost."}
           </p>
-        )}
-      </div>
-      <p>{plan.unavailable ?? "One permanent district per turn. No cost."}</p>
-      <button disabled={!!plan.blocked || !!plan.unavailable} onClick={build}>
-        Build {plan.kind}
-      </button>
+          <button
+            disabled={!!plan.blocked || !!plan.unavailable}
+            onClick={build}
+          >
+            Build {plan.kind}
+          </button>
+        </>
+      )}
       <button onClick={close}>Cancel · Esc</button>
     </aside>
+  );
+}
+
+function BuildingPanel({
+  view,
+  plan,
+  selectBuilding,
+  build,
+}: Pick<Props, "view" | "plan" | "selectBuilding" | "build">) {
+  const district = plan.existing!;
+  const full = district.buildings.length >= buildingSlots;
+  const selected = plan.building;
+  return (
+    <>
+      <div className="district-effects">
+        <small>
+          {formatCoordinates(plan.at)} · {foodByDistrict(view).get(plan.at)}{" "}
+          food here
+        </small>
+        <div className="building-slots" aria-label="Building slots">
+          {Array.from({ length: buildingSlots }, (_, index) => {
+            const built = district.buildings[index];
+            return (
+              <span key={index} className={built ? "occupied" : ""}>
+                {built ? buildings[built].name : "Empty slot"}
+              </span>
+            );
+          })}
+        </div>
+        {!full && (
+          <div className="building-choices">
+            {options[district.kind]
+              .filter((option) => !district.buildings.includes(option))
+              .map((option) => (
+                <button
+                  key={option}
+                  aria-pressed={selected === option}
+                  onClick={() => selectBuilding(option)}
+                >
+                  {buildings[option].name}
+                </button>
+              ))}
+          </div>
+        )}
+        <div aria-live="polite">
+          {selected ? (
+            <>
+              <p>{buildings[selected].effect}</p>
+              <strong>+{plan.foodGain} food per turn</strong>
+              {plan.gains.map(({ at, amount }) => (
+                <div key={at} className="district-farm">
+                  {formatCoordinates(at)} · +{amount} food
+                </div>
+              ))}
+              {plan.foodGain === 0 && <p>No new benefit in this layout.</p>}
+            </>
+          ) : (
+            !full && (
+              <p>
+                Choose a building to preview. Two permanent slots. Each service
+                counts once per farm.
+              </p>
+            )
+          )}
+        </div>
+      </div>
+      <p>{plan.unavailable ?? "One district or building per turn. No cost."}</p>
+      {!full && (
+        <button disabled={!selected || !!plan.unavailable} onClick={build}>
+          {selected ? "Build " + buildings[selected].name : "Choose a building"}
+        </button>
+      )}
+    </>
   );
 }

@@ -1,3 +1,4 @@
+import { buildings } from "../core/city/buildings";
 import { x, y, type View } from "../core/valley";
 import { earthNode, type SiteReport } from "../core/discovery";
 import { terrainCost, type Route, type RouteWarning } from "../core/movement";
@@ -163,6 +164,15 @@ export function TileInfo(props: TileInfoProps) {
         {view.roads.has(target) && " · Supply road (cheaper ore transport)"}
         {scouted && !report ? " · Scouted" : ""}
       </div>
+      {district && (
+        <div>
+          {district.buildings.length
+            ? district.buildings
+                .map((frame) => buildings[frame].name)
+                .join(" · ")
+            : "Two empty building slots"}
+        </div>
+      )}
       {report && <SiteInspection report={report} scene={scene} />}
       {scene.route?.warning && !props.busy && !props.error && (
         <DangerNotice

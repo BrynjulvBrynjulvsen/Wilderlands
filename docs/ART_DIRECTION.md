@@ -22,8 +22,10 @@ The limits below describe the painted subject at its intended size, excluding th
 | Travelling hero | 80 × 88 | 40 × 44 | Cloak, facing and weapon silhouette |
 | Fortress or major landmark | 88 × 88 | 44 × 44 | Roof or arch and a distinct approach |
 | Market hall | 40 × 36 | 20 × 18 | Blue roof, warm gable and open lane |
+| Windmill | 40 × 44 | 20 × 22 | Four pale sails and a dark hub |
+| Warehouse | 34 × 30 | 17 × 15 | Timber walls, wide door and crates |
 | Farmhouse | 30 × 26 | 15 × 13 | Cottage roof above crop rows |
-| Granary or market stall | 24 × 26 | 12 × 13 | Store roof or striped awning |
+| Granary, well or market stall | 24 × 26 | 12 × 13 | Store roof or striped awning |
 | Wardstone | 40 × 80 | 20 × 40 | Narrow masonry tower, brass crown, jade beacon and steps |
 | Main forest cluster | 80 × 80 | 40 × 40 | Joined mass with a lit upper edge |
 | Small cluster | 48 × 48 | 24 × 24 | Recognizable canopy at a boundary |
@@ -39,9 +41,9 @@ A future tall landmark may use **96 × 128** native pixels with its base anchore
 
 Use Highkeep as the reference for permanent buildings. Measure the visible subject at its final map size. A district can fill 48 logical pixels with ground, crops, paths or paving. Divide its structures into separately placed pieces. Vaelith is oversized for selection and cannot set the scale for housing.
 
-The developed city test measures each painted building at double density, counting pixels with alpha of at least 160. Relative to the keep, cap both width and height at 60% for the market hall, 45% for a farmhouse and 35% for a stall or granary. These are upper limits for the current roles. Compare roofs, doors, floor heights and shadows visually as well. Add an explicit role and scale comparison when introducing a new building. Document why any exceptional landmark needs to stand out.
+The developed city test measures each painted building at double density, counting pixels with alpha of at least 160. Relative to the keep, cap both width and height at 60% for the market hall or windmill, 50% for the warehouse, 45% for a farmhouse and 35% for a stall, well or granary. These are upper limits for the current roles. Compare roofs, doors, floor heights and shadows visually as well. Add an explicit role and scale comparison when introducing a new building. Document why any exceptional landmark needs to stand out.
 
-Match the upper-left daylight, roof highlights, painted shadows and pixel detail of adjacent buildings. Let a few strong cues carry recognition at 100%. For markets, keep the striped awnings legible, vary vendor positions around the hall and break up the cobbles at the grass line. Keep an open lane to the steps.
+Match the upper-left daylight, roof highlights, painted shadows and pixel detail of adjacent buildings. Let a few strong cues carry recognition at 100%. For markets, keep the striped awnings legible, vary vendor positions around the hall and break up the cobbles at the grass line. Keep an open lane to the steps. Footpaths fade at the field headland. Keep them quieter than wagon roads. Place each building at its slot anchor and keep existing investments fixed during previews.
 
 ### Independent city art review
 

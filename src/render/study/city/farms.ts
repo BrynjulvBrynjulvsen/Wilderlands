@@ -48,7 +48,8 @@ export function planFarms(view: View) {
       .filter(({ at, kind }) => kind === "farm" && view.terrain[at])
       .map(({ at }) => at),
   );
-  for (const at of farms) {
+  for (const { at, buildings: improvements } of view.city.districts) {
+    if (!farms.has(at)) continue;
     const sample = variation(x(at), y(at));
     const centerX = x(at) * tilePixels + tilePixels / 2;
     const centerY = y(at) * tilePixels + tilePixels / 2;
@@ -93,19 +94,23 @@ export function planFarms(view: View) {
       });
     });
     const side = sample(2) ? 1 : -1;
-    buildings.push({
-      frame: "farmhouse",
-      centerX: centerX + side * (4 + sample(6)),
-      centerY: centerY - 7 + sample(9),
-      diameter: districtSizes.farmhouse,
-      remembered,
-    });
-    buildings.push({
-      frame: "granary",
-      centerX: centerX - side * (7 + sample(5)),
-      centerY: centerY + 3 + sample(8),
-      diameter: districtSizes.granary,
-      remembered,
+    // Use stable sites for the two investments. Small dwellings are incidental.
+    if (sample(3) !== 0)
+      buildings.push({
+        frame: "farmhouse",
+        centerX: centerX + side * (8 + sample(4)),
+        centerY: centerY - 8 + sample(5),
+        diameter: districtSizes.farmhouse,
+        remembered,
+      });
+    improvements.forEach((frame, slot) => {
+      buildings.push({
+        frame,
+        centerX: centerX + (slot === 0 ? -side * 10 : side * 8),
+        centerY: centerY + (slot === 0 ? -4 : 11),
+        diameter: districtSizes[frame],
+        remembered,
+      });
     });
   }
   return { fields, buildings };

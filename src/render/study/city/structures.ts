@@ -7,6 +7,9 @@ import { variation, type Detail } from "../landscape";
 export const districtSizes = {
   farmhouse: 21,
   granary: 15,
+  windmill: 24,
+  warehouse: 19,
+  well: 14,
   marketHall: 26,
   marketStall: 14,
 } as const;
@@ -18,7 +21,7 @@ export type MarketYard = Omit<Detail, "frame"> & { frame: "marketYard" };
 export function planMarkets(view: View) {
   const yards: MarketYard[] = [];
   const buildings: DistrictBuilding[] = [];
-  for (const { kind, at } of view.city.districts) {
+  for (const { kind, at, buildings: improvements } of view.city.districts) {
     if (kind !== "market" || !view.terrain[at]) continue;
     const centerX = x(at) * tilePixels + tilePixels / 2;
     const centerY = y(at) * tilePixels + tilePixels / 2;
@@ -32,16 +35,16 @@ export function planMarkets(view: View) {
       mirrored: sample(2) === 1,
       remembered,
     });
-    // The busy side carries two vendors. The hall shifts away from them,
-    // leaving a lane down the middle and a quieter patch of exposed grass.
+    // Leave the middle open to pedestrians, even with both slots filled.
     const busySide = sample(2) === 0 ? -1 : 1;
-    const hallOffset = 2 + sample(3);
-    buildings.push({
-      frame: "marketHall",
-      centerX: centerX - busySide * hallOffset,
-      centerY: centerY - 7,
-      diameter: districtSizes.marketHall,
-      remembered,
+    improvements.forEach((frame, slot) => {
+      buildings.push({
+        frame,
+        centerX: centerX + (slot === 0 ? -busySide * 8 : busySide * 10),
+        centerY: centerY - 8,
+        diameter: districtSizes[frame],
+        remembered,
+      });
     });
     function vendor(offset: { across: number; down: number }) {
       buildings.push({
@@ -52,9 +55,9 @@ export function planMarkets(view: View) {
         remembered,
       });
     }
-    vendor({ across: 13, down: -3 + sample(4) });
+    if (improvements.length < 2) vendor({ across: 13, down: -5 + sample(4) });
     vendor({ across: 8 + sample(6), down: 9 + sample(4) });
-    vendor({ across: -8 - sample(6), down: 4 + sample(8) });
+    vendor({ across: -8 - sample(6), down: 7 + sample(5) });
   }
   return { yards, buildings };
 }
