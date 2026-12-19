@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("compare market sites without changing a planned journey", async ({
   page,
 }, info) => {
-  await page.goto("/?city=1");
+  await page.goto("/");
   const districts = page.getByRole("button", { name: "Districts" });
   await expect(districts).toBeEnabled();
   const center = { x: 500, y: 422 };
@@ -70,4 +70,36 @@ test("compare market sites without changing a planned journey", async ({
   await expect(districts).toBeFocused();
   await expect(journey).toBeVisible();
   await expect(page.locator(".turn")).toHaveText("Turn 1");
+});
+
+test("keep the road clear and collect the market bonus", async ({ page }) => {
+  await page.goto("/");
+  const districts = page.getByRole("button", { name: "Districts" });
+  const panel = page.getByRole("complementary", { name: "District preview" });
+  await districts.click();
+  await expect(panel).toContainText("0 food · +2/turn");
+  await page.mouse.click(500 + 48, 422);
+  await expect(panel).toContainText(
+    "Roads help ore shipments. Building here would block wagons.",
+  );
+  const build = panel.getByRole("button", { name: "Build market" });
+  await expect(build).toBeDisabled();
+  await panel.getByRole("button", { name: "Farmland" }).click();
+  await build.click();
+  await expect(districts).toBeFocused();
+  await districts.click();
+  await expect(panel).toContainText("0 food · +4/turn");
+  await panel.getByRole("button", { name: "Riverbank" }).click();
+  await expect(panel).toContainText("Already built");
+  await expect(build).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await page.getByText("End Turn").click();
+  await districts.click();
+  await expect(panel).toContainText("4 food · +4/turn");
+  await panel.getByRole("button", { name: "Farm", exact: true }).click();
+  await page.mouse.click(500 + 3 * 48, 422 - 48);
+  await expect(panel).toContainText("+2 food per turn");
+  await panel.getByRole("button", { name: "Build farm" }).click();
+  await districts.click();
+  await expect(panel).toContainText("4 food · +6/turn");
 });

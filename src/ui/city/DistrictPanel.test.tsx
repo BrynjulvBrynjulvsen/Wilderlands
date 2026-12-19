@@ -2,7 +2,11 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
-import { farmMarket, previewDistrict } from "../../core/city/placement";
+import {
+  starterCity,
+  farmMarket,
+  previewDistrict,
+} from "../../core/city/placement";
 import { snapshot, valley } from "../../core/valley";
 import { DistrictPanel } from "./DistrictPanel";
 
@@ -10,11 +14,14 @@ test("focus the heading only on entry and preserve the selected control during c
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const host = document.body.appendChild(document.createElement("div"));
   const root = createRoot(host);
-  const view = snapshot(valley());
+  const view = { ...snapshot(valley()), city: starterCity() };
   const close = vi.fn();
   function choose(at: number) {
     root.render(
       <DistrictPanel
+        view={view}
+        kind={vi.fn()}
+        build={vi.fn()}
         plan={previewDistrict(view, at)}
         choose={choose}
         close={close}
