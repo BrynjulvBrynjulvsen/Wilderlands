@@ -1,4 +1,4 @@
-import { size, tile, type View } from "../../core/valley";
+import { size, tile, x, y, type View } from "../../core/valley";
 import { tilePixels } from "../camera";
 
 import { knownGround, variation, type Detail } from "./landscape";
@@ -12,12 +12,92 @@ const directions = [
   { dx: -1, dy: 0 },
 ];
 
-export function planForest(view: View) {
+interface Lane {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+// Match drawRoads, including its isolated horizontal track and fading terminal tail.
+// Allow three pixels for the crossing drift and three for the verge.
+function woodlandLanes(view: View) {
+  const terrain = knownGround(view);
+  const lanes = new Map<number, Lane[]>();
+  for (const at of view.roads) {
+    const column = x(at);
+    const row = y(at);
+    if (terrain(column, row) !== "Forest") continue;
+    const arms = directions.filter(({ dx, dy }) => {
+      if (terrain(column + dx, row + dy) === null) return false;
+      const neighbor = tile(column + dx, row + dy);
+      return neighbor === view.fortress || view.roads.has(neighbor);
+    });
+    if (!arms.length) arms.push({ dx: -1, dy: 0 }, { dx: 1, dy: 0 });
+    const tail = arms.length === 1 ? 7 : 6;
+    const cx = column * tilePixels + half;
+    const cy = row * tilePixels + half;
+    lanes.set(
+      at,
+      arms.map(({ dx, dy }) => ({
+        left: cx - (dx < 0 ? half : dx > 0 ? tail : 6),
+        right: cx + (dx > 0 ? half : dx < 0 ? tail : 6),
+        top: cy - (dy < 0 ? half : dy > 0 ? tail : 6),
+        bottom: cy + (dy > 0 ? half : dy < 0 ? tail : 6),
+      })),
+    );
+  }
+  return lanes;
+}
+
+export function planForest(
+  view: View,
+  managed: ReadonlyMap<number, number> = new Map(),
+) {
+  const lanes = woodlandLanes(view);
+
+  // A shared seam or corner can overlap a lane in any adjoining tile.
+  function fitCrown(centerX: number, centerY: number, diameter: number) {
+    if (!lanes.size) return diameter;
+    const radius = Math.ceil(diameter / 2);
+    const firstColumn = Math.max(
+      0,
+      Math.floor((centerX - radius) / tilePixels),
+    );
+    const lastColumn = Math.min(
+      size - 1,
+      Math.floor((centerX + radius) / tilePixels),
+    );
+    const firstRow = Math.max(0, Math.floor((centerY - radius) / tilePixels));
+    const lastRow = Math.min(
+      size - 1,
+      Math.floor((centerY + radius) / tilePixels),
+    );
+    for (let row = firstRow; row <= lastRow; row++) {
+      for (let column = firstColumn; column <= lastColumn; column++) {
+        const crossings = lanes.get(tile(column, row));
+        if (!crossings) continue;
+        for (const lane of crossings) {
+          const clearance = Math.max(
+            lane.left - centerX,
+            centerX - lane.right,
+            lane.top - centerY,
+            centerY - lane.bottom,
+          );
+          diameter = Math.min(diameter, clearance * 2);
+        }
+      }
+    }
+    return diameter;
+  }
+
   const crowns: Detail[] = [];
   const glades = new Set<number>();
   const terrain = knownGround(view);
 
   function plant(centerX: number, centerY: number, diameter: number) {
+    diameter = fitCrown(centerX, centerY, diameter);
+    if (diameter < 10) return;
     const sample = variation(centerX, centerY);
     const region = variation(
       Math.floor(centerX / regionPixels),
@@ -44,7 +124,20 @@ export function planForest(view: View) {
     const jitterRange = 2 * centerJitterPixels + 1;
     const centerX = cx + sample(jitterRange) - centerJitterPixels;
     const centerY = cy + sample(jitterRange) - centerJitterPixels;
-    plant(centerX, centerY, 40 + sample(5));
+    const at = tile(column, row);
+    const recovery = managed.get(at);
+    const growth = recovery === undefined ? 1 : 0.86 - 0.15 * recovery;
+    if (lanes.has(at)) {
+      // Keep four smaller groups on the shoulders, even at a crossroads.
+      for (const sideX of [-1, 1]) {
+        for (const sideY of [-1, 1]) {
+          plant(cx + sideX * 15, cy + sideY * 15, Math.round(18 * growth));
+        }
+      }
+    } else {
+      plant(centerX, centerY, Math.round((40 + sample(5)) * growth));
+    }
+
     for (const { dx, dy } of directions) {
       const neighbor = terrain(column + dx, row + dy);
       const middleX = cx + dx * half;
