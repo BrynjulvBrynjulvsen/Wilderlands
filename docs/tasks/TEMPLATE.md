@@ -8,4 +8,5 @@
 - **Acceptance** — Reproducible starting state, actions, expected results and at least one adverse case.
 - **Verification** — Commands, evidence, integration checks and a short owner playtest.
 - **Handoff** — Candidate hash, checks actually run, measured results, assumptions and gaps.
+- **City visuals** — For visible city changes, include the developed city proof paths, independent art reviewer, observed issues and final verdict for the candidate.
 - **Review** — Reviewer, base and candidate hashes, verdict, blockers, follow-ups and retest evidence.

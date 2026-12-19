@@ -8,6 +8,7 @@ import {
   riverMarket,
   previewDistrict,
 } from "../../core/city/placement";
+import { planMarkets, districtSizes } from "./city/structures";
 import { planFarms } from "./city/farms";
 import { previewRoute, resolve } from "../../core/movement";
 import { createSceneLayers } from "../scene";
@@ -938,6 +939,160 @@ test.each([1, 2])(
     }
   },
 );
+
+// Dense, fully charted art fixture. Keep the real river, roads, forest,
+// fortress and expedition. Neither the campaign nor its starting view changes.
+function developedCity() {
+  const { overview } = reviewViews();
+  const farm = (column: number, row: number) => ({
+    at: tile(column, row),
+    kind: "farm" as const,
+  });
+  const market = (column: number, row: number) => ({
+    at: tile(column, row),
+    kind: "market" as const,
+  });
+  const districts = [
+    farm(12, 14),
+    farm(13, 14),
+    farm(14, 14),
+    market(9, 15),
+    farm(10, 15),
+    farm(11, 15),
+    market(12, 15),
+    farm(13, 15),
+    farm(9, 16),
+    farm(14, 16),
+    farm(9, 17),
+    market(10, 17),
+    farm(11, 17),
+    farm(12, 17),
+    market(13, 17),
+    farm(10, 18),
+    farm(11, 18),
+    farm(12, 18),
+    farm(13, 18),
+  ];
+  const wardstones = [
+    { at: tile(14, 15), status: "active" as const, power: 4, influence: 4 },
+  ];
+  const reserved = new Set([
+    overview.fortress,
+    overview.stack.at,
+    ...overview.roads,
+    ...wardstones.map((stone) => stone.at),
+  ]);
+  for (const district of districts) {
+    expect(overview.terrain[district.at]).toBe("Meadow");
+    expect(reserved.has(district.at)).toBe(false);
+    reserved.add(district.at);
+  }
+  return { ...overview, wardstones, city: { ...overview.city, districts } };
+}
+
+test.each([1, 2])(
+  "developed city beside Highkeep at density %i",
+  async (resolution) => {
+    const view = developedCity();
+    const scene = { view, selected: false, hover: null, route: null };
+    const app = new Application();
+    await app.init({
+      width: 11 * tilePixels,
+      height: 9 * tilePixels,
+      resolution,
+      autoStart: false,
+      preference: "canvas",
+      manageImports: false,
+      eventMode: "none",
+    });
+    const layers = createSceneLayers(app, scene, await readAtlas("painted"));
+    try {
+      layers.world.position.set(-6 * tilePixels, -12 * tilePixels);
+      layers.update(scene, false);
+      const canvas = app.canvas as unknown as Canvas;
+      await saveProof(canvas, "developed-city-" + resolution + "x");
+      const markets = planMarkets(view);
+      expect(markets.yards).toHaveLength(4);
+      expect(markets.buildings).toHaveLength(16);
+      expect(planFarms(view).fields).toHaveLength(60);
+      const occupied = { ...view, stack: { ...view.stack, at: farmMarket } };
+      layers.update({ ...scene, view: occupied }, false);
+      await saveProof(canvas, "occupied-city-" + resolution + "x");
+    } finally {
+      app.destroy(false, { children: true });
+      layers.destroyTextures();
+    }
+  },
+);
+
+test("developed city buildings stay subordinate to Highkeep", async () => {
+  const view = developedCity();
+  const image = await loadImage("src/render/study/northvale-painted.png");
+  const atlas = createAtlas(image as unknown as HTMLImageElement, "painted");
+  try {
+    // Measure actual ink at its world size. Transparent atlas padding and faint
+    // shadows should not make an ordinary building seem as large as the keep.
+    function silhouette(frame: string, diameter: number) {
+      const source = atlas.texture(frame).frame;
+      const side = diameter * 2;
+      const context = createCanvas(side, side).getContext("2d");
+      context.imageSmoothingEnabled = false;
+      context.drawImage(
+        image,
+        source.x * 2,
+        source.y * 2,
+        source.width * 2,
+        source.height * 2,
+        0,
+        0,
+        side,
+        side,
+      );
+      const pixels = context.getImageData(0, 0, side, side).data;
+      let left = side,
+        right = -1,
+        top = side,
+        bottom = -1;
+      for (let row = 0; row < side; row++)
+        for (let column = 0; column < side; column++) {
+          if (pixels[(row * side + column) * 4 + 3] < 160) continue;
+          left = Math.min(column, left);
+          right = Math.max(column, right);
+          top = Math.min(row, top);
+          bottom = Math.max(row, bottom);
+        }
+      expect(right).toBeGreaterThan(left);
+      return { width: right - left + 1, height: bottom - top + 1 };
+    }
+    const keep = silhouette("fortress", tilePixels);
+    const limits = {
+      marketHall: 0.6,
+      farmhouse: 0.45,
+      granary: 0.35,
+      marketStall: 0.35,
+    };
+    const buildings = [
+      ...planFarms(view).buildings,
+      ...planMarkets(view).buildings,
+    ];
+    const measured = new Set<string>();
+    for (const { frame, diameter } of buildings) {
+      expect(diameter).toBe(districtSizes[frame]);
+      if (measured.has(frame)) continue;
+      const bounds = silhouette(frame, diameter);
+      expect(bounds.width, frame).toBeLessThanOrEqual(
+        keep.width * limits[frame],
+      );
+      expect(bounds.height, frame).toBeLessThanOrEqual(
+        keep.height * limits[frame],
+      );
+      measured.add(frame);
+    }
+    expect(measured.size).toBe(Object.keys(districtSizes).length);
+  } finally {
+    atlas.destroy();
+  }
+});
 
 test("adjoining fields cover the full interior once with no grass seams", async () => {
   const view = snapshot(game);

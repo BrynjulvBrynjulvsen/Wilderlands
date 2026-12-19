@@ -7,6 +7,7 @@
     "dev": "vite",
     "art:pack": "node --experimental-strip-types scripts/pack-study.ts",
     "art:reference": "ART_REFERENCE=1 vitest run src/render/study -t 'Northvale .* reference'",
+    "art:city": "ART_PROOF=1 vitest run src/render/study/atlas.test.ts -t \"developed city\"",
     "art:proof": "ART_PROOF=1 vitest run src/render/study",
     "build": "vite build",
     "typecheck": "tsc --noEmit",

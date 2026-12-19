@@ -1,9 +1,9 @@
 import { size, x, y, type View } from "../../../core/valley";
 import { tilePixels } from "../../camera";
-import { variation, type Detail } from "../landscape";
+import { variation } from "../landscape";
 import type { Crop } from "../frames";
+import { districtSizes, type DistrictBuilding } from "./structures";
 
-type FarmBuilding = Omit<Detail, "frame"> & { frame: "farmhouse" | "granary" };
 export interface FieldPlot {
   crop: Crop;
   left: number;
@@ -41,7 +41,7 @@ function cropsForHolding(sample: (range: number) => number): Crop[] {
 }
 export function planFarms(view: View) {
   const fields: FieldPlot[] = [];
-  const buildings: FarmBuilding[] = [];
+  const buildings: DistrictBuilding[] = [];
   const farms = new Set(
     view.city.districts
       .filter(({ at, kind }) => kind === "farm" && view.terrain[at])
@@ -95,17 +95,16 @@ export function planFarms(view: View) {
       frame: "farmhouse",
       centerX: centerX + side * (4 + sample(6)),
       centerY: centerY - 7 + sample(9),
-      diameter: 21,
+      diameter: districtSizes.farmhouse,
       remembered,
     });
     buildings.push({
       frame: "granary",
       centerX: centerX - side * (7 + sample(5)),
       centerY: centerY + 3 + sample(8),
-      diameter: 15,
+      diameter: districtSizes.granary,
       remembered,
     });
   }
   return { fields, buildings };
 }
-export type FarmPlan = ReturnType<typeof planFarms>;

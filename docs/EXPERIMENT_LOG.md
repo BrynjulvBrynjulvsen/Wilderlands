@@ -40,3 +40,9 @@ Three authors worked from `7a78663`. Independent reviewers approved each task be
 The first combined run passed 22 browser scenarios. Owner feedback on the farm identified a scale problem despite the working controls and valid atlas. The lead replaced the oversized cottage with seeded crop plots, shared strips and two small structures. Connected proofs now compare a preview with its finished layout and check that neighboring construction preserves existing buildings. Include an ordinary structure and the fortress together in future art briefs. A frame in isolation was insufficient to judge scale.
 
 settlement_review approved the first integration `667c555` and noted that a gold footprint can still require more control or another turn. The panel explains the restriction and disables construction. A second owner inspection revealed that differently angled crop patches overlapped and left grass gaps. The revised layout uses parallel furrows, shared edges and irregular outer margins. The new test checks coverage on a square of four farms.
+
+## 04 · Independent city art review
+
+The lead added a dense Highkeep fixture with 19 districts and a scale check. The first art reviewer, city_art_eye, could tell markets apart from farms and found no clipping. Four identical bright triangles of awnings on oval paving competed with the fortress even though individual silhouettes passed. The lead varied vendor positions, broke up paving, softened highlights on the cloth and shaded the hall. Future city reviews include an occupied market and both densities. The final visual verdict is recorded in a local Git note on the reviewed commit.
+
+An open design question is how to connect yards and fields across district boundaries. The owner observed an implausible gap of meadow around the market between farms. Assess paths and surface continuity separately from building scale. Decorative paths currently confer no haul or movement benefits.

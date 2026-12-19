@@ -2,7 +2,12 @@ import { Application, Container, Graphics, Sprite, Texture } from "pixi.js";
 import { x, y, type View, type Terrain } from "../core/valley";
 import type { DistrictPreview } from "../core/city/placement";
 import { drawRoads, sameRoads } from "./study/roads";
-import { planFarms, type FarmPlan } from "./study/city/farms";
+import {
+  planMarkets,
+  type MarketYard,
+  type DistrictBuilding,
+} from "./study/city/structures";
+import { planFarms } from "./study/city/farms";
 import { drawDistrict } from "./study/city/overlay";
 import type { SupplyPreview } from "../core/supply";
 import type { Route } from "../core/movement";
@@ -208,15 +213,16 @@ export function createSceneLayers(
   const banks = world.addChild(new Container<Sprite>());
   const roads = world.addChild(new Graphics());
   const fields = world.addChild(new Container<Sprite>());
+  const yards = world.addChild(new Container<Sprite>());
   const relief = world.addChild(new Container<Sprite>());
-  const farmBuildings = world.addChild(new Container<Sprite>());
+  const districtBuildings = world.addChild(new Container<Sprite>());
   const fog = world.addChild(new Container<Sprite>());
   const domain = createDomainLayer();
   world.addChild(domain.layer);
   const fortress = world.addChild(
     atlas?.sprite("fortress") ?? marker("fortress"),
   );
-  const districts = world.addChild(new Container<Sprite | Graphics>());
+  const placeholders = world.addChild(new Container<Graphics>());
   const landmarks = world.addChild(new Container());
   const siteMarkers = new Map<string, Graphics | Sprite>();
   const districtLayer = world.addChild(new Graphics());
@@ -233,22 +239,16 @@ export function createSceneLayers(
   if (!atlas) world.setChildIndex(towers, world.getChildIndex(hero));
   const changes = world.addChild(new Graphics());
 
-  function updateDistricts(view: View) {
-    for (const graphic of districts.children) graphic.visible = false;
-    let used = 0;
-    view.city.districts.forEach(({ at, kind }) => {
-      if (atlas && kind === "farm") return;
-      const index = used++;
+  function updatePlaceholders(view: View) {
+    for (const graphic of placeholders.children) graphic.visible = false;
+    view.city.districts.forEach(({ at, kind }, index) => {
       if (!view.terrain[at]) return;
       const graphic =
-        districts.children[index] ??
-        districts.addChild(atlas?.sprite("market") ?? new Graphics());
-      if (graphic instanceof Graphics)
-        graphic
-          .clear()
-          .rect(8, 14, 32, 24)
-          .fill(kind === "farm" ? 0xbcc664 : 0xd98a60);
-      else if (atlas) graphic.texture = atlas.texture("market");
+        placeholders.children[index] ?? placeholders.addChild(new Graphics());
+      graphic
+        .clear()
+        .rect(8, 14, 32, 24)
+        .fill(kind === "farm" ? 0xbcc664 : 0xd98a60);
       positionOnTile(graphic, at);
       graphic.tint = view.visible.has(at) ? 0xffffff : 0xabb4ba;
       graphic.visible = true;
@@ -350,20 +350,19 @@ export function createSceneLayers(
       index++
     )
       fields.children[index].visible = false;
-    drawDetails(farmBuildings, farms.buildings, atlas);
+    const markets = planMarkets(view);
+    drawDetails(yards, markets.yards, atlas);
+    const buildings = farms.buildings.concat(markets.buildings);
+    drawDetails(districtBuildings, buildings, atlas);
     if (!atlas.connected) return;
-    const { background, foreground } = planForeground(
-      view,
-      details,
-      farms.buildings,
-    );
+    const { background, foreground } = planForeground(view, details, buildings);
     drawDetails(relief, background, atlas);
     drawDetails(foregroundTerrain, foreground, atlas);
   }
 
   function drawDetails(
     layer: Container<Sprite>,
-    details: Detail[] | FarmPlan["buildings"],
+    details: readonly (Detail | DistrictBuilding | MarketYard)[],
     atlas: StudyAtlas,
   ) {
     details.forEach((detail, index) => {
@@ -503,7 +502,8 @@ export function createSceneLayers(
               },
             }
           : base;
-      if (lastView !== scene.view || districtChanged) updateDistricts(field);
+      if (!atlas && (lastView !== scene.view || districtChanged))
+        updatePlaceholders(field);
       const previous = lastPreview?.after ?? lastView;
       const placementChanged =
         !previous ||

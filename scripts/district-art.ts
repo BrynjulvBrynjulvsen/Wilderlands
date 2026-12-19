@@ -29,20 +29,22 @@ function tools(brush: SKRSContext2D) {
 function courtyard(brush: SKRSContext2D) {
   const { fill, random, dab } = tools(brush);
   fill(
-    "M11 34L34 24 67 21 82 35 87 66 76 78 54 81 50 84 41 83 37 82 17 78 7 62Z",
-    "#77522ea3",
+    "M17 41L37 25 64 25 76 39 80 62 66 69 54 73 50 84 41 83 37 72 22 72 15 57Z",
+    "#77522e83",
   );
-  fill("M16 36L75 35 82 67 57 76 46 83 39 78 17 69Z", "#c39452b0");
+  fill("M23 37L67 35 74 64 53 72 46 87 39 70 20 61Z", "#c3945290");
   for (let y = 32; y < 91; y += 4) {
     for (let x = 3 + (y % 8); x < 90; x += 7) {
       const distance = Math.hypot((x - 45) / 45, (y - 55) / 36);
-      if (distance > 0.65 + random() * 0.48) continue;
+      const edge =
+        0.62 + 0.13 * Math.sin(x / 8 + y / 17) + 0.1 * Math.cos(y / 7);
+      if (distance > edge + random() * 0.38) continue;
       const left = x + random() * 2;
       const top = y + random() * 2;
 
-      dab(left, top, "#48343b99", 6, 4);
-      dab(left, top, random() < 0.5 ? "#af967b" : "#947c63", 6, 3);
-      dab(left, top, "#efce9e9c", 4, 1);
+      dab(left, top, "#48343b80", 6, 4);
+      dab(left, top, random() < 0.5 ? "#af967bbd" : "#947c63ce", 6, 3);
+      dab(left, top, "#efce9e70", 4, 1);
     }
   }
 }
@@ -235,6 +237,8 @@ function merchantHall(brush: SKRSContext2D) {
   dab(68, 27, "#763a2a", 1, 5);
   fill("M56 37L68 10 82 34 78 35 68 21 61 37Z", "#24243c");
   fill("M56 36L68 9 82 33 68 15 59 37Z", "#d4a36c");
+  fill("M20 36L57 36L76 35L75 41L57 45L25 42Z", "#321e32a6");
+  fill("M20 31L32 11H54L36 16Z", "#efd09f82");
   fill("M28 30L41 13 53 30Z", "#272041");
   fill("M31 30L41 18 50 30Z", "#f4c587");
   dab(38, 24, "#582a2c", 6, 6);
@@ -246,7 +250,7 @@ function merchantHall(brush: SKRSContext2D) {
 
 function stall(brush: SKRSContext2D) {
   const { fill, dab, ramp } = tools(brush);
-  fill("M0 31L23 19 37 32 27 37 2 36Z", "#25182b98");
+  fill("M0 31L23 19 37 32 27 37 2 36Z", "#25182bc9");
   dab(2, 7, "#53282a", 26, 26);
   dab(5, 14, "#29192a", 20, 12);
   dab(2, 17, "#d48844", 2, 13);
@@ -266,35 +270,37 @@ function stall(brush: SKRSContext2D) {
     fill(
       "M0 13Q4 7 4 0H10Q10 7 6 13Z",
       red
-        ? ramp(0, 13, "#ff965f", "#c52525", "#ff5236")
-        : ramp(0, 13, "#fff9d4", "#e4c497", "#fff7d7"),
+        ? ramp(0, 13, "#ec9558", "#a83629", "#da5934")
+        : ramp(0, 13, "#f8dc9f", "#cfaa81", "#f0d795"),
     );
     fill("M0 13H6V16Q3 21 0 16Z", red ? "#941d29" : "#c29a79");
-    dab(0, 12, red ? "#ff8251" : "#fffbd4", 6, 2);
+    dab(0, 12, red ? "#e37845" : "#efd394", 6, 2);
     brush.restore();
   }
 }
 
-export function paintMarket(brush: SKRSContext2D) {
-  courtyard(brush);
+export function paintMarketHall(brush: SKRSContext2D) {
+  brush.translate(0, 14);
   merchantHall(brush);
-  for (const [x, y] of [
-    [6, 44],
-    [60, 46],
-  ]) {
-    brush.save();
-    brush.translate(x, y);
-    stall(brush);
-    brush.restore();
-  }
+}
+
+export function paintMarketStall(brush: SKRSContext2D) {
+  brush.translate(13, 11);
+  brush.scale(2.1, 2.1);
+  stall(brush);
+}
+
+export function paintMarketYard(brush: SKRSContext2D) {
+  courtyard(brush);
   const { fill, dab } = tools(brush);
   for (const [x, y] of [
-    [25, 74],
-    [15, 77],
-    [74, 76],
+    [26, 75],
+    [17, 78],
+    [74, 73],
   ]) {
     brush.save();
     brush.translate(x, y);
+    brush.scale(0.72, 0.72);
     dab(0, 0, "#48232a", 10, 10);
     dab(1, 1, "#a1592c", 8, 7);
     fill("M0 0L2 -3H12L10 0Z M1 1L9 6V8L1 3Z", "#e6ad62");

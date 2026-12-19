@@ -1,5 +1,5 @@
 import { size, tile, x, y, type View } from "../../core/valley";
-import type { FarmPlan } from "./city/farms";
+import type { DistrictBuilding } from "./city/structures";
 import { tilePixels } from "../camera";
 
 export interface Detail {
@@ -185,13 +185,10 @@ function towerFoundation(view: View, at: number): Foundation {
 
 function foundations(
   view: View,
-  farmBuildings: FarmPlan["buildings"],
+  districtBuildings: readonly DistrictBuilding[],
 ): Foundation[] {
   const buildings = [
     view.fortress,
-    ...view.city.districts
-      .filter(({ at, kind }) => kind === "market" && view.terrain[at])
-      .map(({ at }) => at),
     ...view.reports
       .filter((site) => !isNodeRidge(view, site))
       .map((site) => site.at),
@@ -203,7 +200,7 @@ function foundations(
       halfWidth: 22,
       passage: 7,
     })),
-    ...farmBuildings.map(({ centerX, centerY, diameter }) => ({
+    ...districtBuildings.map(({ centerX, centerY, diameter }) => ({
       centerX,
       baseY: centerY + Math.floor(diameter / 4),
       halfWidth: Math.floor(diameter / 3),
@@ -326,9 +323,9 @@ function trimBehind(detail: Detail, foundation: Foundation) {
 export function planForeground(
   view: View,
   details: readonly Detail[],
-  farmBuildings: FarmPlan["buildings"] = [],
+  districtBuildings: readonly DistrictBuilding[] = [],
 ) {
-  const structures = foundations(view, farmBuildings);
+  const structures = foundations(view, districtBuildings);
   const foreground = foundationDetails(view);
   const background: Detail[] = [];
   for (const detail of details) {

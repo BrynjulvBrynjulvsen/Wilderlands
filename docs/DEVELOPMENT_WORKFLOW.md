@@ -37,6 +37,12 @@ git diff "$base" "$candidate"
 
 Return blockers to the author. Review the new commit before accepting it. A stalled reviewer or an unavailable agent leaves the review pending. Record non-blocking findings in the experiment log.
 
+### City art review
+
+When city features or their shared rendering change visibly, assign a separate read-only art reviewer alongside the integration reviewer. The lead generates `pnpm art:city` and the connected proofs from the exact candidate. Supply the base and candidate hashes, paths to the renders and the [visual checklist](ART_DIRECTION.md#independent-city-art-review). A reviewer must open the images. A passing test alone cannot establish cohesion.
+
+Ask for a first impression at 1× before inspecting 2×. Require observations tied to specific locations, a verdict for the exact commit and any verification gaps. Record the art verdict in a separate local Git note on the approved candidate and summarize findings in the experiment log. Address blockers and repeat on the new candidate before promotion. Keep game design and final taste decisions with the owner.
+
 ## 4. Integrate and promote
 
 The lead creates a local integration branch from main. Merge only approved hashes, one at a time. Resolve overlapping assumptions with the authors. Run the combined checks and repeat the player scenario. A clean textual merge alone tells us little about turn ordering or UI conflicts.

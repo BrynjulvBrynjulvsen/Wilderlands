@@ -14,6 +14,8 @@ For interaction changes, follow the strategy controls section of docs/GAME_DESIG
 
 Every new terrain feature, site and structure must blend into the surrounding landscape. Follow the [terrain integration rules](docs/ART_DIRECTION.md#terrain-integration) and include a [connected scene proof](art/README.md#required-checks-for-terrain-features) that shows how it meets nearby ground and overlaps other features.
 
+For new or changed city visuals, extend the developed city fixture as needed and run `pnpm art:city`. Obtain a separate independent [city art review](docs/DEVELOPMENT_WORKFLOW.md#city-art-review) before promotion. Reviewers must inspect the rendered settlement at both densities.
+
 ## Readability is required
 
 Apply these rules to new and changed code, including tests. During review, check that a reader can identify the intent, inputs, state changes and ordering constraints without tracing every expression.

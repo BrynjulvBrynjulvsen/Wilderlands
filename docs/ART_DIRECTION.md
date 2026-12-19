@@ -20,7 +20,10 @@ The limits below describe the painted subject at its intended size, excluding th
 | --- | ---: | ---: | --- |
 | Ground or mountain | 96 × 96 | 48 × 48 | Traversable ridge versus blocked snowcap |
 | Travelling hero | 80 × 88 | 40 × 44 | Cloak, facing and weapon silhouette |
-| Fortress or ordinary site | 88 × 88 | 44 × 44 | Roof or arch and a distinct approach |
+| Fortress or major landmark | 88 × 88 | 44 × 44 | Roof or arch and a distinct approach |
+| Market hall | 40 × 36 | 20 × 18 | Blue roof, warm gable and open lane |
+| Farmhouse | 30 × 26 | 15 × 13 | Cottage roof above crop rows |
+| Granary or market stall | 24 × 26 | 12 × 13 | Store roof or striped awning |
 | Wardstone | 40 × 80 | 20 × 40 | Narrow masonry tower, brass crown, jade beacon and steps |
 | Main forest cluster | 80 × 80 | 40 × 40 | Joined mass with a lit upper edge |
 | Small cluster | 48 × 48 | 24 × 24 | Recognizable canopy at a boundary |
@@ -30,7 +33,24 @@ The limits below describe the painted subject at its intended size, excluding th
 
 A future tall landmark may use **96 × 128** native pixels with its base anchored to one tile and the extra height extending north. This requires a taller frame, overlap tests and an explicit anchor. The current loader only accepts square frames.
 
-**Current exceptions.** The importer scales larger illustrations into 96-pixel frames. Vaelith fits a 76 × 84 box and the longest side of each building is 86. Terrain detail sprites still change size at runtime, including small crowns by doorways. For final sprites, draw distinct size variants at their intended density. Vary placement and species before stretching a cluster. Global camera zoom still applies to every layer. A shared frame size alone cannot ensure consistent brushwork.
+**Current exceptions.** The importer scales larger illustrations into 96-pixel frames. Vaelith fits a 76 × 84 box and the longest side of each imported landmark is 86. Terrain detail sprites still change size at runtime, including small crowns by doorways. For final sprites, draw distinct size variants at their intended density. Vary placement and species before stretching a cluster. Global camera zoom still applies to every layer. A shared frame size alone cannot ensure consistent brushwork.
+
+## City scale and cohesion
+
+Use Highkeep as the reference for permanent buildings. Measure the visible subject at its final map size. A district can fill 48 logical pixels with ground, crops, paths or paving. Divide its structures into separately placed pieces. Vaelith is oversized for selection and cannot set the scale for housing.
+
+The developed city test measures each painted building at double density, counting pixels with alpha of at least 160. Relative to the keep, cap both width and height at 60% for the market hall, 45% for a farmhouse and 35% for a stall or granary. These are upper limits for the current roles. Compare roofs, doors, floor heights and shadows visually as well. Add an explicit role and scale comparison when introducing a new building. Document why any exceptional landmark needs to stand out.
+
+Match the upper-left daylight, roof highlights, painted shadows and pixel detail of adjacent buildings. Let a few strong cues carry recognition at 100%. For markets, keep the striped awnings legible, vary vendor positions around the hall and break up the cobbles at the grass line. Keep an open lane to the steps.
+
+### Independent city art review
+
+For new or revised city features affecting the map, follow the [city review workflow](DEVELOPMENT_WORKFLOW.md#city-art-review). Run `pnpm art:city` for the [developed city](../art/README.md#developed-city) and include the feature in the fixture. Inspect the normal scene first. Check the following at both densities.
+
+- Can you identify Highkeep immediately and distinguish farms, markets and ward towers without labels? Does anything ordinary dominate through size, brightness or contrast?
+- Compare repeated buildings. Look for identical layouts, isolated bases, clipped roofs, competing scales, grass gaps, misplaced foreground vegetation and entrances buried by canopies.
+- Trace the road from the gate. Inspect the riverbank, woodland edge and adjacent districts. Compare the preview with the finished layout. Check that an occupying unit remains visible.
+- Report concrete locations and effects on play. Separate observed defects from stylistic preferences. Recheck the whole settlement after a correction.
 
 ## Colour and edges
 
