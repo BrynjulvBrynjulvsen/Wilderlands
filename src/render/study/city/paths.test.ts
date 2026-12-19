@@ -1,0 +1,99 @@
+import { Graphics } from "pixi.js";
+import { expect, test, vi } from "vitest";
+import { size, snapshot, tile, valley, type View } from "../../../core/valley";
+import { tilePixels } from "../../camera";
+import { drawCityPaths } from "./paths";
+
+const market = tile(4, 4);
+const east = market + 1;
+const seam = 5 * tilePixels;
+
+function neighborhood(districts: View["city"]["districts"]): View {
+  const view = snapshot(valley());
+  return {
+    ...view,
+    city: { ...view.city, districts },
+    terrain: Array(size * size).fill("Meadow"),
+    roads: new Set(),
+    visible: new Set([market]),
+  };
+}
+
+test("a market preview reaches the farm headland and clears without crossing farm rows", () => {
+  const farms = neighborhood([
+    { kind: "farm", at: east },
+    { kind: "farm", at: east + 1 },
+  ]);
+  const preview = neighborhood([
+    ...farms.city.districts,
+    { kind: "market", at: market },
+  ]);
+  const layer = new Graphics();
+  drawCityPaths(layer, preview);
+  expect(layer.bounds.maxX).toBe(seam + 6);
+  drawCityPaths(layer, farms);
+  expect(layer.context.instructions).toHaveLength(0);
+  layer.destroy();
+});
+
+test("one continuous path joins two yards in either construction order", () => {
+  const view = neighborhood([
+    { kind: "market", at: market },
+    { kind: "market", at: east },
+  ]);
+  const layer = new Graphics();
+  const rectangles = vi.spyOn(layer, "rect");
+  drawCityPaths(layer, view);
+  const first = rectangles.mock.calls.slice();
+  expect(
+    first.filter(([left, , , height]) => left === seam && height >= 10),
+  ).toHaveLength(1);
+  for (let left = seam - 10; left < seam + 10; left++) {
+    expect(
+      layer.containsPoint({ x: left + 0.5, y: 4.5 * tilePixels + 0.5 }),
+    ).toBe(true);
+  }
+  rectangles.mockClear();
+  drawCityPaths(layer, neighborhood([...view.city.districts].reverse()));
+  expect(rectangles.mock.calls).toEqual(first);
+  layer.destroy();
+});
+
+test("paths reach known roads and the keep but ignore hidden roads and row wraps", () => {
+  const view = neighborhood([{ kind: "market", at: market }]);
+  const layer = new Graphics();
+  drawCityPaths(layer, {
+    ...view,
+    roads: new Set([east]),
+    fortress: market + size,
+  });
+  expect(layer.bounds.maxX).toBe(seam + tilePixels / 2 - 2);
+  expect(layer.bounds.maxY).toBe(seam + tilePixels / 2);
+  const terrain = [...view.terrain];
+  terrain[east] = null;
+  drawCityPaths(layer, { ...view, terrain, roads: new Set([east]) });
+  expect(layer.bounds.maxX).toBeLessThanOrEqual(seam);
+  const edge = tile(size - 1, 4);
+  drawCityPaths(layer, {
+    ...neighborhood([{ kind: "market", at: edge }]),
+    roads: new Set([edge + 1]),
+  });
+  expect(layer.bounds.minX).toBeGreaterThan((size - 1) * tilePixels);
+  layer.destroy();
+});
+
+test("only study mode tints the remembered side of a crossing", () => {
+  const view = neighborhood([
+    { kind: "market", at: market },
+    { kind: "farm", at: east },
+  ]);
+  const layer = new Graphics();
+  const fills = vi.spyOn(layer, "fill");
+  drawCityPaths(layer, view);
+  const connected = fills.mock.calls.slice();
+  fills.mockClear();
+  drawCityPaths(layer, view, "study");
+  expect(fills.mock.calls[0]).toEqual(connected[0]);
+  expect(fills.mock.calls.at(-1)).not.toEqual(connected.at(-1));
+  layer.destroy();
+});
