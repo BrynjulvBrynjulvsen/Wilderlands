@@ -18,6 +18,17 @@ export type DistrictBuilding = Omit<Detail, "frame"> & {
 };
 export type MarketYard = Omit<Detail, "frame"> & { frame: "marketYard" };
 
+// Reserve both central lanes so extending a road never moves established buildings.
+export function roadsidePlot(
+  at: number,
+  corner: { east: boolean; south: boolean },
+) {
+  return {
+    centerX: x(at) * tilePixels + (corner.east ? 37 : 11),
+    centerY: y(at) * tilePixels + (corner.south ? 37 : 11),
+  };
+}
+
 export function planMarkets(view: View) {
   const yards: MarketYard[] = [];
   const buildings: DistrictBuilding[] = [];
@@ -35,6 +46,19 @@ export function planMarkets(view: View) {
       mirrored: sample(2) === 1,
       remembered,
     });
+    if (view.roads.has(at)) {
+      // Vendors occupy unused plots until a permanent building takes their place.
+      for (let plot = 0; plot < 4; plot++) {
+        const frame = improvements[plot] ?? "marketStall";
+        buildings.push({
+          frame,
+          ...roadsidePlot(at, { east: plot % 2 === 1, south: plot >= 2 }),
+          diameter: districtSizes[frame],
+          remembered,
+        });
+      }
+      continue;
+    }
     // Leave the middle open to pedestrians, even with both slots filled.
     const busySide = sample(2) === 0 ? -1 : 1;
     improvements.forEach((frame, slot) => {

@@ -11,6 +11,12 @@
   gap: 6px;
   margin: 2px 0;
 }
+.district-options.project-kinds {
+  grid-template-columns: repeat(3, 1fr);
+}
+.district p.district-road {
+  color: var(--gold);
+}
 .district-options [aria-pressed="true"] {
   color: var(--gold);
   border-color: var(--gold);

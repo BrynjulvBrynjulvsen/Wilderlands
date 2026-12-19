@@ -72,7 +72,7 @@ Inspect [Ironfall at double density](proofs/ironfall.png). A foreground oak over
 
 ## Developed city
 
-Run `pnpm art:city` after packing artwork. This subset of `pnpm art:proof` renders Highkeep at [normal density](proofs/developed-city-1x.png) and [double density](proofs/developed-city-2x.png). It includes 15 farms, four markets with zero to two investments, all five building choices, shared footpaths, the keep, a tower, the expedition and the supply road between river and woodland. Compare the same central market [under Vaelith](proofs/occupied-city-1x.png) and [at double density](proofs/occupied-city-2x.png). This fully charted test layout leaves the campaign unchanged. Keep it stable for comparisons and add examples of new features. See the [independent review checklist](../docs/ART_DIRECTION.md#independent-city-art-review).
+Run `pnpm art:city` after packing artwork. This subset of `pnpm art:proof` renders Highkeep at [normal density](proofs/developed-city-1x.png) and [double density](proofs/developed-city-2x.png). It includes 16 farms, five markets with zero to two investments, all five building choices, shared footpaths, the keep, a tower, the expedition and the supply road between river and woodland. Inspect the crossroads market beside Highkeep, the windmill east of it and the bend through the southern fields. Compare the same central market [under Vaelith](proofs/occupied-city-1x.png) and [at double density](proofs/occupied-city-2x.png). This fully charted test layout leaves the campaign unchanged. Keep it stable for comparisons and add examples of new features. See the [independent review checklist](../docs/ART_DIRECTION.md#independent-city-art-review).
 
 ## Districts and roads
 

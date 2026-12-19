@@ -7,6 +7,7 @@ import {
   farmMarket,
   riverMarket,
   previewDistrict,
+  previewRoad,
   previewConstruction,
 } from "../../core/city/placement";
 import { planMarkets, districtSizes } from "./city/structures";
@@ -966,6 +967,8 @@ function developedCity() {
     market(12, 15, "marketHall", "warehouse"),
     farm(13, 15),
     farm(9, 16, "granary"),
+    market(11, 16, "marketHall", "warehouse"),
+    farm(12, 16, "windmill", "well"),
     farm(14, 16),
     farm(9, 17),
     market(10, 17, "marketHall"),
@@ -983,7 +986,6 @@ function developedCity() {
   const reserved = new Set([
     overview.fortress,
     overview.stack.at,
-    ...overview.roads,
     ...wardstones.map((stone) => stone.at),
   ]);
   for (const district of districts) {
@@ -991,7 +993,19 @@ function developedCity() {
     expect(reserved.has(district.at)).toBe(false);
     reserved.add(district.at);
   }
-  return { ...overview, wardstones, city: { ...overview.city, districts } };
+  const roads = new Set([
+    ...overview.roads,
+    tile(11, 15),
+    tile(11, 17),
+    tile(12, 17),
+    tile(13, 17),
+  ]);
+  return {
+    ...overview,
+    roads,
+    wardstones,
+    city: { ...overview.city, districts },
+  };
 }
 
 test.each([1, 2])(
@@ -1016,9 +1030,9 @@ test.each([1, 2])(
       const canvas = app.canvas as unknown as Canvas;
       await saveProof(canvas, "developed-city-" + resolution + "x");
       const markets = planMarkets(view);
-      expect(markets.yards).toHaveLength(4);
-      expect(markets.buildings).toHaveLength(15);
-      expect(planFarms(view).fields).toHaveLength(60);
+      expect(markets.yards).toHaveLength(5);
+      expect(markets.buildings).toHaveLength(20);
+      expect(planFarms(view).fields).toHaveLength(64);
       const occupied = { ...view, stack: { ...view.stack, at: farmMarket } };
       layers.update({ ...scene, view: occupied }, false);
       await saveProof(canvas, "occupied-city-" + resolution + "x");
@@ -1243,6 +1257,33 @@ test.each([1, 2])(
         context.getImageData(0, 0, canvas.width, canvas.height).data;
       layers.update(scene, false);
       const before = pixels();
+      // A road preview changes the existing farm and the junction one tile south.
+      const farmAt = tile(11, 15);
+      const road = previewRoad(view, farmAt);
+      expect(road.blocked).toBeNull();
+      layers.update({ ...scene, district: road }, false);
+      const previewJunction = pixels();
+      layers.update(scene, false);
+      expect(pixels().every((value, index) => value === before[index])).toBe(
+        true,
+      );
+      const extended = resolve(game, { type: "buildRoad", at: farmAt });
+      expect(extended.error).toBeUndefined();
+      layers.update({ ...scene, view: snapshot(extended.state) }, false);
+      const builtRoad = pixels();
+      expect(builtRoad.some((value, index) => value !== before[index])).toBe(
+        true,
+      );
+      // Exclude the planning outline around the new segment.
+      const junctionStart = 4 * tilePixels * resolution * canvas.width * 4;
+      expect(
+        builtRoad
+          .slice(junctionStart)
+          .every(
+            (value, index) => value === previewJunction[junctionStart + index],
+          ),
+      ).toBe(true);
+      layers.update(scene, false);
       const strip = createCanvas(canvas.width * 2, canvas.height * 3);
       for (const [index, at] of [farmMarket, riverMarket].entries()) {
         const district = previewDistrict(view, at);

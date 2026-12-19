@@ -212,10 +212,11 @@ export function createSceneLayers(
   const cells = initial.view.terrain.map(() => world.addChild(new Sprite()));
   const soil = world.addChild(new Container<Sprite>());
   const banks = world.addChild(new Container<Sprite>());
-  const roads = world.addChild(new Graphics());
   const fields = world.addChild(new Container<Sprite>());
   const yards = world.addChild(new Container<Sprite>());
   const paths = world.addChild(new Graphics());
+  // Crops and paving continue up to the verges. Keep both wheel tracks readable.
+  const roads = world.addChild(new Graphics());
   const relief = world.addChild(new Container<Sprite>());
   const districtBuildings = world.addChild(new Container<Sprite>());
   const fog = world.addChild(new Container<Sprite>());
@@ -479,11 +480,11 @@ export function createSceneLayers(
 
   let lastDistrict: Scene["district"];
   let lastSupply: Scene["supply"];
+  let lastRoadMap: View | undefined;
   let lastView: View | undefined;
   let lastPreview: WardPreview | null = null;
   function update(scene: Scene, walking: boolean) {
     if (lastView !== scene.view) {
-      if (!sameRoads(lastView, scene.view)) drawRoads(roads, scene.view);
       updateTerrain(scene.view);
       updateLandmarks(scene.view);
     }
@@ -494,7 +495,15 @@ export function createSceneLayers(
     if (fieldChanged || districtChanged) {
       // A prospect needs the same foundation and tree clearance as the completed building.
       const plan = scene.district;
-      const field = plan?.after ? { ...base, city: plan.after } : base;
+      const field = plan?.afterRoads
+        ? { ...base, roads: plan.afterRoads }
+        : plan?.after
+          ? { ...base, city: plan.after }
+          : base;
+      if (!sameRoads(lastRoadMap, field)) {
+        drawRoads(roads, field);
+        lastRoadMap = field;
+      }
       if (lastView !== scene.view || districtChanged) {
         if (atlas)
           drawCityPaths(paths, field, atlas.connected ? "connected" : "study");

@@ -35,7 +35,6 @@ test("obstructions suppress even nearby gains", () => {
     [view.stack.at, "expedition"],
     [tile(10, 14), "Forest"],
     [tile(11, 15), "farm"],
-    [tile(11, 16), "wagons"],
     [tile(8, 15), "River"],
     [tile(0, 0), "Scout"],
     [-1, "Outside"],

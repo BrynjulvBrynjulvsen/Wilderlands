@@ -72,7 +72,7 @@ test("compare market sites without changing a planned journey", async ({
   await expect(page.locator(".turn")).toHaveText("Turn 1");
 });
 
-test("keep the road clear and collect the market bonus", async ({ page }) => {
+test("keep wagon access and collect the market bonus", async ({ page }) => {
   await page.goto("/");
   const districts = page.getByRole("button", { name: "Districts" });
   const panel = page.getByRole("complementary", { name: "District preview" });
@@ -80,10 +80,10 @@ test("keep the road clear and collect the market bonus", async ({ page }) => {
   await expect(panel).toContainText("0 food · +2/turn");
   await page.mouse.click(500 + 48, 422);
   await expect(panel).toContainText(
-    "Roads help ore shipments. Building here would block wagons.",
+    "Keeps both building slots and the ore transport discount.",
   );
   const build = panel.getByRole("button", { name: "Build market" });
-  await expect(build).toBeDisabled();
+  await expect(build).toBeEnabled();
   await panel.getByRole("button", { name: "Farmland" }).click();
   await build.click();
   await expect(districts).toBeFocused();
@@ -155,4 +155,59 @@ test("two market slots share the construction turn and preview without committin
   await button("Build Granary").click();
   await districts.click();
   await expect(panel).toContainText("18 food · +10/turn");
+});
+
+test("roadside districts retain both slots and a road can extend through a standing farm", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  const districts = page.getByRole("button", { name: "Districts" });
+  const panel = page.getByRole("complementary", { name: "District preview" });
+  const button = (name: string) =>
+    panel.getByRole("button", { name, exact: true });
+  const end = page.getByRole("button", { name: "End Turn" });
+  await districts.click();
+  await page.mouse.click(548, 422);
+  await expect(panel).toContainText("Wagon road");
+  await button("Build market").click();
+  await end.click();
+  await districts.click();
+  await page.mouse.click(548, 422);
+  await expect(panel.getByText("Empty slot")).toHaveCount(2);
+  await button("Warehouse").click();
+  await expect(panel).toContainText("+2 food per turn");
+  await button("Build Warehouse").click();
+  await districts.click();
+  await button("Road").click();
+  await page.mouse.click(548, 374);
+  await expect(button("Build road")).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await end.click();
+  await districts.click();
+  await button("Road").click();
+  await button("Riverbank").click();
+  await expect(button("Build road")).toBeDisabled();
+  await page.mouse.click(548, 374);
+  await expect(button("Build road")).toBeEnabled();
+  await page.keyboard.press("Escape");
+  await expect(districts).toBeFocused();
+  await districts.click();
+  await page.mouse.click(548, 374);
+  await expect(panel).not.toContainText("Wagon road");
+  await button("Road").click();
+  await button("Build road").click();
+  await end.click();
+  await districts.click();
+  await page.mouse.click(548, 374);
+  await expect(panel).toContainText("Wagon road");
+  await expect(panel.getByText("Empty slot")).toHaveCount(2);
+  await button("Windmill").click();
+  await button("Build Windmill").click();
+  await districts.click();
+  await page.mouse.click(548, 374);
+  await expect(panel.getByText("Empty slot")).toHaveCount(1);
+  await page.screenshot({
+    path: info.outputPath("roadside.png"),
+    scale: "css",
+  });
 });

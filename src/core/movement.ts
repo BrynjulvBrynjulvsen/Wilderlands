@@ -6,6 +6,7 @@ import {
 } from "./city/buildings";
 import {
   buildDistrict,
+  previewRoad,
   type BuildDistrict,
   type DistrictKind,
 } from "./city/placement";
@@ -224,6 +225,7 @@ export function previewRoute(view: View, target: number): Route | null {
 }
 export type Command =
   | Construct
+  | { type: "buildRoad"; at: number }
   | BuildDistrict
   | IndustryCommand
   | Allocate
@@ -235,6 +237,7 @@ export type Command =
   | { type: "end" };
 export type Fact =
   | { type: "constructed"; at: number; building: Building }
+  | { type: "roadBuilt"; at: number }
   | { type: "districtBuilt"; at: number; kind: DistrictKind }
   | {
       type: "supplyChanged";
@@ -280,6 +283,19 @@ export function resolve(game: Game, command: Command): Result {
       facts: [
         { type: "constructed", at: command.at, building: command.building },
       ],
+    };
+  }
+  if (command.type === "buildRoad") {
+    const { at } = command;
+    const plan = previewRoad(snapshot(game), at);
+    const error = plan.blocked ?? plan.unavailable;
+    if (error) return reject(game, error);
+    // The preview contains only charted roads. Preserve unseen infrastructure.
+    const roads = new Set(game.roads).add(at);
+    const city = { ...game.city, builtTurn: game.turn };
+    return {
+      state: { ...game, roads, city },
+      facts: [{ type: "roadBuilt", at }],
     };
   }
   if (command.type === "buildDistrict") {

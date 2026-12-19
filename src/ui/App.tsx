@@ -29,7 +29,7 @@ import { DistrictPanel } from "./city/DistrictPanel";
 import {
   farmMarket,
   previewConstruction,
-  type DistrictKind,
+  type ProjectKind,
 } from "../core/city/placement";
 import { SupplyPanel } from "./SupplyPanel";
 import {
@@ -109,7 +109,7 @@ export function App() {
   const endTurn = useRef<HTMLButtonElement>(null);
   useEffect(() => bindEndTurn(endTurn.current!), []);
   const map = useRef<Awaited<ReturnType<typeof mount>> | null>(null);
-  const [districtKind, setDistrictKind] = useState<DistrictKind>("market");
+  const [districtKind, setDistrictKind] = useState<ProjectKind>("market");
   const [journalOpen, setJournalOpen] = useState(false);
   const districtButton = useRef<HTMLButtonElement>(null);
   const restoreCamera = useRef<(() => void) | null>(null);
@@ -239,7 +239,9 @@ export function App() {
 
   function dispatch(command: Command) {
     const construction =
-      command.type === "construct" || command.type === "buildDistrict";
+      command.type === "buildRoad" ||
+      command.type === "construct" ||
+      command.type === "buildDistrict";
     if (journalOpen || (district && !construction)) return;
     if (trail && command.type !== "supply" && command.type !== "reinforce")
       return;
@@ -516,21 +518,17 @@ export function App() {
         <DistrictPanel
           view={view}
           selectBuilding={setBuilding}
-          kind={setDistrictKind}
+          kind={(next) => {
+            setBuilding(null);
+            setDistrictKind(next);
+          }}
           placementKind={districtKind}
-          build={() =>
-            district.building
-              ? dispatch({
-                  type: "construct",
-                  at: district.at,
-                  building: district.building,
-                })
-              : dispatch({
-                  type: "buildDistrict",
-                  at: district.at,
-                  kind: district.kind,
-                })
-          }
+          build={() => {
+            const { at, kind, building } = district;
+            if (kind === "road") dispatch({ type: "buildRoad", at });
+            else if (building) dispatch({ type: "construct", at, building });
+            else dispatch({ type: "buildDistrict", at, kind });
+          }}
           plan={district}
           choose={chooseDistrict}
           close={closeDistrict}

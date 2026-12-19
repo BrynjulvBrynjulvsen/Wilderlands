@@ -10,7 +10,7 @@ import type { View } from "../../core/valley";
 import { useLayoutEffect, useRef } from "react";
 import {
   farmMarket,
-  type DistrictKind,
+  type ProjectKind,
   riverMarket,
   type DistrictPreview,
 } from "../../core/city/placement";
@@ -20,8 +20,8 @@ import "./district.css";
 interface Props {
   view: View;
   selectBuilding: (building: Building) => void;
-  kind: (kind: DistrictKind) => void;
-  placementKind: DistrictKind;
+  kind: (kind: ProjectKind) => void;
+  placementKind: ProjectKind;
   build: () => void;
   plan: DistrictPreview;
   choose: (at: number) => void;
@@ -31,6 +31,21 @@ interface Props {
 function Effects({ plan }: Pick<Props, "plan">) {
   if (plan.blocked)
     return <strong className="district-blocked">{plan.blocked}</strong>;
+  if (plan.kind === "road")
+    return (
+      <>
+        <strong>Wagon road · 1 haul point instead of 2</strong>
+        <p>
+          Farms and markets keep both building slots. Expedition movement is
+          unchanged.
+        </p>
+        {plan.gains.map((gain) => (
+          <div className="district-farm" key={gain.at}>
+            Warehouse {formatCoordinates(gain.at)} · +{gain.amount} food
+          </div>
+        ))}
+      </>
+    );
   return (
     <>
       <strong>+{plan.foodGain} food per turn</strong>
@@ -81,7 +96,7 @@ export function DistrictPanel({
   build,
   close,
 }: Props) {
-  const name = plan.kind === "market" ? "Market" : "Farm";
+  const name = { market: "Market", farm: "Farm", road: "Road" }[plan.kind];
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => heading.current?.focus(), []);
   return (
@@ -93,11 +108,12 @@ export function DistrictPanel({
         {name}
       </h2>
       <p>
-        Choose a meadow for a new district or click a farm or market to add
-        buildings.
+        {plan.kind === "road"
+          ? "Extend from Highkeep or a road onto controlled meadow, including existing districts."
+          : "Choose a meadow or click a district to add buildings."}
       </p>
-      <small>New district</small>
-      <div className="district-options">
+      <small>Construction</small>
+      <div className="district-options project-kinds">
         <button
           aria-pressed={placementKind === "farm"}
           onClick={() => kind("farm")}
@@ -109,6 +125,12 @@ export function DistrictPanel({
           onClick={() => kind("market")}
         >
           Market
+        </button>
+        <button
+          aria-pressed={placementKind === "road"}
+          onClick={() => kind("road")}
+        >
+          Road
         </button>
       </div>
       <div className="district-options">
@@ -125,6 +147,11 @@ export function DistrictPanel({
           Riverbank
         </button>
       </div>
+      {view.roads.has(plan.at) && plan.kind !== "road" && (
+        <p className="district-road">
+          Wagon road · Keeps both building slots and the ore transport discount.
+        </p>
+      )}
       {plan.existing ? (
         <BuildingPanel
           view={view}
@@ -146,9 +173,7 @@ export function DistrictPanel({
               </p>
             )}
           </div>
-          <p>
-            {plan.unavailable ?? "One district or building per turn. No cost."}
-          </p>
+          <p>{plan.unavailable ?? "One construction per turn. No cost."}</p>
           <button
             disabled={!!plan.blocked || !!plan.unavailable}
             onClick={build}
@@ -178,6 +203,7 @@ function BuildingPanel({
           {formatCoordinates(plan.at)} · {foodByDistrict(view).get(plan.at)}{" "}
           food here
         </small>
+        {plan.remembered.length > 0 && <p>Using remembered terrain.</p>}
         <div className="building-slots" aria-label="Building slots">
           {Array.from({ length: buildingSlots }, (_, index) => {
             const built = district.buildings[index];
@@ -225,7 +251,7 @@ function BuildingPanel({
           )}
         </div>
       </div>
-      <p>{plan.unavailable ?? "One district or building per turn. No cost."}</p>
+      <p>{plan.unavailable ?? "One construction per turn. No cost."}</p>
       {!full && (
         <button disabled={!selected || !!plan.unavailable} onClick={build}>
           {selected ? "Build " + buildings[selected].name : "Choose a building"}

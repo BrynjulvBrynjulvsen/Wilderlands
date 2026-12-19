@@ -14,6 +14,7 @@ import type { View } from "../valley";
 export const farmMarket = tile(12, 15);
 export const riverMarket = tile(9, 15);
 export type DistrictKind = "farm" | "market";
+export type ProjectKind = DistrictKind | "road";
 export type District = {
   kind: DistrictKind;
   at: number;
@@ -40,7 +41,8 @@ export function starterCity(): City {
 }
 export interface DistrictPreview {
   at: number;
-  kind: DistrictKind;
+  kind: ProjectKind;
+  afterRoads?: ReadonlySet<number>;
   existing?: District;
   building?: Building;
   after?: City;
@@ -54,7 +56,7 @@ export interface DistrictPreview {
   remembered: number[];
   unknownEdges: number;
 }
-function obstruction(view: View, at: number) {
+function obstruction(view: View, at: number, kind: ProjectKind) {
   if (!valid(at)) return "Outside Northvale.";
   const ground = view.terrain[at];
   if (!ground) return "Scout this tile before building.";
@@ -64,24 +66,33 @@ function obstruction(view: View, at: number) {
   const report = view.reports.find((site) => site.at === at);
   if (report) return report.name + " occupies this tile.";
   if (ground !== "Meadow")
-    return ground + " terrain. Districts need open meadow.";
-  if (view.roads.has(at))
-    return "Roads help ore shipments. Building here would block wagons.";
+    return (
+      ground +
+      " terrain. " +
+      (kind === "road" ? "Roads" : "Districts") +
+      " need open meadow."
+    );
+  if (kind === "road") {
+    if (view.roads.has(at)) return "A wagon road already runs here.";
+    if (
+      !sharedEdges(at).some(
+        (edge) => edge === view.fortress || view.roads.has(edge),
+      )
+    )
+      return "Connect to Highkeep or an existing road along a shared edge.";
+    return null;
+  }
   const existing = view.city.districts.find((district) => district.at === at);
   if (existing) return "A " + existing.kind + " occupies this tile.";
   if (at === view.stack.at) return "The expedition is camped here.";
   return null;
 }
 
-export function previewDistrict(
-  view: View,
-  at: number,
-  kind: DistrictKind = "market",
-): DistrictPreview {
+function startPlan(view: View, at: number, kind: ProjectKind): DistrictPreview {
   const plan: DistrictPreview = {
     at,
     kind,
-    blocked: obstruction(view, at),
+    blocked: null,
     unavailable: null,
     foodGain: 0,
     gains: [],
@@ -92,13 +103,31 @@ export function previewDistrict(
     unknownEdges: 0,
   };
   if (view.terrain[at] && !view.visible.has(at)) plan.remembered.push(at);
+  plan.blocked = obstruction(view, at, kind);
+  if (!plan.blocked) plan.unavailable = constructionLimit(view, at);
+  return plan;
+}
+
+export function previewRoad(view: View, at: number) {
+  const plan = startPlan(view, at, "road");
   if (plan.blocked) return plan;
-  plan.unavailable = constructionLimit(view, at);
+  const afterRoads = new Set(view.roads).add(at);
+  const forecast = forecastFood(view, { city: view.city, roads: afterRoads });
+  return { ...plan, afterRoads, ...forecast };
+}
+
+export function previewDistrict(
+  view: View,
+  at: number,
+  kind: DistrictKind = "market",
+): DistrictPreview {
+  const plan = startPlan(view, at, kind);
+  if (plan.blocked) return plan;
   plan.after = {
     ...view.city,
     districts: [...view.city.districts, { kind, at, buildings: [] }],
   };
-  const forecast = forecastFood(view, plan.after);
+  const forecast = forecastFood(view, { city: plan.after, roads: view.roads });
   for (const neighbor of sharedEdges(at)) {
     const ground = view.terrain[neighbor];
     if (!ground) {
@@ -124,9 +153,10 @@ export function previewDistrict(
 // A selected district is inspected until the player explicitly picks a building.
 export function previewConstruction(
   view: View,
-  selection: { at: number; kind: DistrictKind; building: Building | null },
+  selection: { at: number; kind: ProjectKind; building: Building | null },
 ): DistrictPreview {
   const { at, kind, building } = selection;
+  if (kind === "road") return previewRoad(view, at);
   const existing = districtAt(view, at);
   if (!existing) return previewDistrict(view, at, kind);
   const plan: DistrictPreview = {
@@ -152,7 +182,7 @@ export function previewConstruction(
   )
     return plan;
   const after = addBuilding(view.city, existing, building);
-  const forecast = forecastFood(view, after);
+  const forecast = forecastFood(view, { city: after, roads: view.roads });
   const farms = forecast.gains
     .filter((gain) => gain.at !== at)
     .map((gain) => gain.at);

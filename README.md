@@ -19,7 +19,11 @@ Start fresh at 50% zoom and right-click Vesper (25, 11). End Turn and Continue f
 
 ## District placement playtest
 
-Choose **Districts** on the normal map. Click the road immediately east of Highkeep and check why the build button is disabled. Compare **Riverbank** and **Farmland**, then build a market at Farmland (13, 16). Open Districts again to check that production rose from 2 to 4. End Turn to store 4 food. Select **Farm**, click (14, 16) and build to reach 6 per turn. To see adjoining fields instead, try a farm at (11, 16). Esc cancels a preview and restores the camera and any planned journey. Reload resets the game.
+Choose **Districts** on the normal map. Click the road immediately east of Highkeep and check that the preview preserves wagon access. Compare **Riverbank** and **Farmland**, then build a market at Farmland (13, 16). Open Districts again to check that production rose from 2 to 4. End Turn to store 4 food. Select **Farm**, click (14, 16) and build to reach 6 per turn. To see adjoining fields instead, try a farm at (11, 16). Esc cancels a preview and restores the camera and any planned journey. Reload resets the game.
+
+## Road playtest
+
+Open **Districts** and build a **Market** one tile east of Highkeep (12, 17). Check the wagon tracks between stalls. End Turn, then build a **Warehouse** on that market for two food. End Turn again. Choose **Road** and click the existing farm directly north of the market (12, 16). Try Esc to cancel before committing. The preview should clear the junction and restore the farm. Build the extension, then add a **Windmill** there next turn. Both the road and the other slot remain available.
 
 ## Building slots playtest
 

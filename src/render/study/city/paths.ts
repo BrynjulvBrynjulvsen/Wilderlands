@@ -29,6 +29,12 @@ function marketLinks(view: View, markets: number[]) {
       if (!terrain(column, row)) continue;
       const to = tile(column, row);
       const destination = destinations.get(to);
+      // A wagon connection already crosses this boundary.
+      if (
+        view.roads.has(from) &&
+        (destination === "road" || destination === "keep")
+      )
+        continue;
       // The earlier market owns the entire crossing, including its bend.
       if (!destination || (destination === "market" && from > to)) continue;
       links.push({ from, to, destination });

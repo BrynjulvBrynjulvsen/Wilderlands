@@ -18,7 +18,10 @@ export const buildings = {
     name: "Market hall",
     effect: "+1 to each bordering farm without hall service.",
   },
-  warehouse: { name: "Warehouse", effect: "+2 here beside a wagon road." },
+  warehouse: {
+    name: "Warehouse",
+    effect: "+2 here on or beside a wagon road.",
+  },
 };
 export type Building = keyof typeof buildings;
 export const options: Record<DistrictKind, readonly Building[]> = {
@@ -48,7 +51,10 @@ export function foodByDistrict({ city, roads }: Economy) {
     if (district.kind === "market") {
       income.set(
         district.at,
-        has("warehouse") && edges.some((at) => roads.has(at)) ? 2 : 0,
+        has("warehouse") &&
+          (roads.has(district.at) || edges.some((at) => roads.has(at)))
+          ? 2
+          : 0,
       );
       continue;
     }
@@ -73,9 +79,9 @@ export function foodPerTurn(field: Economy) {
   return total;
 }
 
-export function forecastFood(view: View, city: City) {
+export function forecastFood(view: View, proposal: Economy) {
   const before = foodByDistrict(view);
-  const after = foodByDistrict({ city, roads: view.roads });
+  const after = foodByDistrict(proposal);
   const gains = [];
   let foodGain = 0;
   for (const [at, food] of after) {

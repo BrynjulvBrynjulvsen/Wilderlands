@@ -423,3 +423,31 @@ test("delivery forecasts use dated reports and never predict a loss for a blocke
   );
   expect(issue(hidden, end).industry.ore).toBe(0);
 });
+
+test("developing the road preserves the confirmed ore path and extending it lowers haul cost", () => {
+  const ordered = issue(heldMine(), direct);
+  const path = ordered.industry.orders[0].path;
+  const market = issue(ordered, {
+    type: "buildDistrict",
+    at: tile(11, 16),
+    kind: "market",
+  });
+  const farm = issue(issue(market, end), {
+    type: "buildDistrict",
+    at: tile(12, 16),
+    kind: "farm",
+  });
+  expect(previewSupply(snapshot(farm), { ...direct, path })).toMatchObject({
+    cost: 20,
+    roadSteps: 2,
+  });
+  const extended = issue(issue(farm, end), {
+    type: "buildRoad",
+    at: tile(13, 16),
+  });
+  expect(previewSupply(snapshot(extended), { ...direct, path })).toMatchObject({
+    cost: 19,
+    roadSteps: 3,
+  });
+  expect(issue(extended, end).industry.orders[0].path).toEqual(path);
+});

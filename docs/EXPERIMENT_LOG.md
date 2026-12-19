@@ -54,3 +54,7 @@ The code reviewer found that remembered markets in the optional study renderer s
 The lead owned the construction rules, panel, integration and developed-city fixtures. Two authors worked from `00618b1`. asset_review approved the packed building frames in `293108f` and the independent path drawing and tests in `02c1d30`. Neither task modified shared scene code. The reviewer flagged the cost of rebuilding path geometry, which the lead restricted to published view and planning changes. GPU performance remains unmeasured.
 
 The playable question is whether two slots create an interesting choice when services overlap. Try the same market with and without road access. Try placing a well where another one already covers part of its neighborhood. The city fixture includes empty and improved districts so reviewers can judge their visual differences. Check the local review notes for final verdicts.
+
+## 06 · Streets through districts
+
+One author handled the road layer, placement rules and construction UI together. The developed-city fixture now covers a crossroads between stalls, a farm beside the road and a bend through the southern fields. The browser playtest places a market on a road and extends the network through an existing farm. The route test checks the saved path and haul cost independently. Compare how much room the centered lanes leave for future denser districts. Approval and follow-up observations are recorded in the local code and art review notes.

@@ -2,7 +2,11 @@ import { size, x, y, type View } from "../../../core/valley";
 import { tilePixels } from "../../camera";
 import { variation } from "../landscape";
 import type { Crop } from "../frames";
-import { districtSizes, type DistrictBuilding } from "./structures";
+import {
+  roadsidePlot,
+  districtSizes,
+  type DistrictBuilding,
+} from "./structures";
 
 export interface FieldPlot {
   crop: Crop;
@@ -94,6 +98,23 @@ export function planFarms(view: View) {
       });
     });
     const side = sample(2) ? 1 : -1;
+    if (view.roads.has(at)) {
+      buildings.push({
+        frame: "farmhouse",
+        ...roadsidePlot(at, { east: side > 0, south: false }),
+        diameter: districtSizes.farmhouse,
+        remembered,
+      });
+      improvements.forEach((frame, slot) =>
+        buildings.push({
+          frame,
+          ...roadsidePlot(at, { east: side < 0, south: slot === 1 }),
+          diameter: districtSizes[frame],
+          remembered,
+        }),
+      );
+      continue;
+    }
     // Use stable sites for the two investments. Small dwellings are incidental.
     if (sample(3) !== 0)
       buildings.push({
