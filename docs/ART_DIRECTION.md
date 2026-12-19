@@ -26,6 +26,8 @@ The limits below describe the painted subject at its intended size, excluding th
 | Warehouse | 34 × 30 | 17 × 15 | Timber walls, wide door and crates |
 | Farmhouse | 30 × 26 | 15 × 13 | Cottage roof above crop rows |
 | Granary, well or market stall | 24 × 26 | 12 × 13 | Store roof or striped awning |
+| Wagon road | 8 across, 10–12 with shoulders | 4 across, 5–6 with shoulders | A continuous dirt lane through junctions |
+| Footpath | 4 across, 8 with worn turf | 2 across, 4 with worn turf | A quieter approach to a yard |
 | Wardstone | 40 × 80 | 20 × 40 | Narrow masonry tower, brass crown, jade beacon and steps |
 | Main forest cluster | 80 × 80 | 40 × 40 | Joined mass with a lit upper edge |
 | Small cluster | 48 × 48 | 24 × 24 | Recognizable canopy at a boundary |
@@ -42,6 +44,8 @@ A future tall landmark may use **96 × 128** native pixels with its base anchore
 Use Highkeep as the reference for permanent buildings. Measure the visible subject at its final map size. A district can fill 48 logical pixels with ground, crops, paths or paving. Divide its structures into separately placed pieces. Vaelith is oversized for selection and cannot set the scale for housing.
 
 The developed city test measures each painted building at double density, counting pixels with alpha of at least 160. Relative to the keep, cap both width and height at 60% for the market hall or windmill, 50% for the warehouse, 45% for a farmhouse and 35% for a stall, well or granary. These are upper limits for the current roles. Compare roofs, doors, floor heights and shadows visually as well. Add an explicit role and scale comparison when introducing a new building. Document why any exceptional landmark needs to stand out.
+
+Use the same pixel budget for procedural geometry as for atlas art. Judge wagon width against a tenement door and the gaps between shops. Break up paired wheel marks and soften the shoulders. Cap loose grit at one native pixel square. At 1× the lane must remain continuous even if individual specks and ruts disappear. At 2× check bends, junctions and fading track ends beside buildings.
 
 Match the upper-left daylight, roof highlights, painted shadows and pixel detail of adjacent buildings. Let a few strong cues carry recognition at 100%. For markets, keep the striped awnings legible, vary vendor positions around the hall and break up the cobbles at the grass line. Keep an open lane to the steps. Footpaths fade at the field headland. Keep them quieter than wagon roads. Keep additions at stable slot anchors. A new road through an existing district can rearrange its buildings. Show this arrangement in the preview. Keep wheel tracks visible between corner plots, including at bends and intersections. Later road branches should leave roadside buildings in place.
 

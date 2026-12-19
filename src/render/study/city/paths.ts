@@ -91,7 +91,7 @@ function scuffYard(layer: Graphics, at: number, paint: Paint) {
       .rect(left, top, 4 + sample(4), 2 + sample(3))
       .fill({ color: paint(0x97713d), alpha: 0.32 });
     layer
-      .rect(left + sample(5), top + sample(3), 2, 1)
+      .rect(left + sample(5), top + sample(3), 0.5, 0.5)
       .fill({ color: paint(0xd8b872), alpha: 0.62 });
   }
 }
@@ -116,19 +116,20 @@ function drawLink(
   const sample = variation(from, to);
   const bend = sample(15) - 7;
   const end = endDistance[destination];
-  // Two-pixel slices meet exactly at the boundary, even across memory fog.
-  for (let distance = 10; distance < end; distance += 2) {
+  // One-pixel slices meet exactly at the boundary, even across memory fog.
+  for (let distance = 10; distance < end; distance++) {
     const paint = distance < half ? paintFrom : paintTo;
     const offset = Math.round(
       bend * Math.sin((Math.PI * distance) / tilePixels) +
         2 * Math.sin((2 * Math.PI * distance) / tilePixels),
     );
     const left =
-      x(from) * tilePixels + half + dx * (distance + 1) + dy * offset;
-    const top = y(from) * tilePixels + half + dy * (distance + 1) + dx * offset;
+      x(from) * tilePixels + half + dx * (distance + 0.5) + dy * offset;
+    const top =
+      y(from) * tilePixels + half + dy * (distance + 0.5) + dx * offset;
     function strip(width: number, color: number, alpha: number, shift = 0) {
-      const across = dx ? 2 : width;
-      const down = dy ? 2 : width;
+      const across = dx ? 1 : width;
+      const down = dy ? 1 : width;
       layer
         .rect(
           left - across / 2 + dy * shift,
@@ -142,11 +143,9 @@ function drawLink(
       (destination === "farm" || destination === "frontage") && distance >= half
         ? (end - distance) / (end - half)
         : 1;
-    strip(10 + 2 * sample(4), 0x95743f, 0.43 * taper, sample(3) - 1);
-    strip(4 + 2 * sample(2), sample(3) ? 0xb39259 : 0xac8453, 0.86 * taper);
-    strip(2, 0xd8b879, 0.75 * taper, sample(3) - 1);
-    if (sample(3))
-      strip(2, 0xc3a367, 0.68 * taper, (sample(2) ? 1 : -1) * (4 + sample(4)));
+    strip(4, 0x95743f, 0.36 * taper);
+    strip(2, sample(3) ? 0xb39259 : 0xac8453, 0.84 * taper);
+    if (sample(3) === 0) strip(0.5, 0xd8b879, 0.55 * taper, 0.25);
   }
 }
 

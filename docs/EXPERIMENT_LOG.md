@@ -70,3 +70,9 @@ Compare the west bank, central junction and eastern workshops without labels. Th
 Four open corner plots per district and a path across every shared edge left the first city looking sparse. The lead revised the coupled placement and path passes together. Compare the full road grid with the same districts after withdrawing three street tiles in the showcase. The compact blocks expose more of the density change. Test an extension through the tenements southeast of Highkeep and check that the well remains in place. Straight roads and deliberate loops remain possible. More roof overlap can make individual buildings harder to count, especially at 1×. See local review notes for observations at both scales.
 
 The first independent art review found that the southern tenements read as a mass of roofs at 1×. The eastern furnaces still repeat and the selection outline partially covers the well. The code reviewer found that opposite road halves mirrored their shared offset. Horizontal and vertical regression tests reproduced six-pixel jumps at the seam. Converting the shared offset to each arm’s local direction made both tests pass. The browser scenario also cancels the branch before rebuilding it.
+
+## 09 · Road scale
+
+The road used 10–12 logical pixels including the shoulders and 2 × 2 logical pixels for individual flecks. That made one fleck four native pixels wide beside a tenement. The new surface uses four logical pixels, five to six with shoulders, and half a logical pixel for loose grit. The first narrow pass looked like parallel rails, so the final pass varies wear and breaks up the ruts. Footpaths remain half the width of the wagon surface.
+
+Compare the road by Highkeep with the lane through the fields. The finer slices increase the number of graphics commands when rebuilding a road. The scene still reuses the layer between road changes. GPU cost remains unmeasured. See the local code and art review notes for the verdicts.

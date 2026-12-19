@@ -1,4 +1,5 @@
 import { Graphics } from "pixi.js";
+import { variation } from "./landscape";
 import { size, x, y } from "../../core/grid";
 import type { View } from "../../core/valley";
 import { tilePixels } from "../camera";
@@ -11,7 +12,10 @@ function drawArm(
   layer: Graphics,
   at: number,
   direction: { dx: number; dy: number },
-  turnOffset = 0,
+  {
+    turnOffset = 0,
+    end = "junction",
+  }: { turnOffset?: number; end?: "terminus" | "junction" } = {},
 ) {
   const { dx, dy } = direction;
   const half = tilePixels / 2;
@@ -23,36 +27,47 @@ function drawArm(
     Math.imul(Math.min(at, neighbor) + 1, 73856093) ^
     Math.imul(Math.max(at, neighbor) + 1, 19349663);
   const drift = ((edgeSeed >>> 0) % 7) - 3;
-  function paving(
-    distance: number,
-    offset: number,
-    width: number,
-    color: number,
-  ) {
+  const surface = variation(at, neighbor);
+  const tail = variation(neighbor, at);
+  // Draw the short fading tail with the same carriageway and rut spacing.
+  const tailLength = end === "terminus" ? 7 : 0;
+  for (let step = -tailLength; step < half; step++) {
+    const sample = step < 0 ? tail : surface;
+    const distance = step + 0.5;
+    const progress = Math.max(0, distance);
+    const crossing = (drift * (1 - Math.cos((Math.PI * progress) / half))) / 2;
+    const corner = turnOffset * Math.max(0, 1 - progress / 14) ** 2;
+    // The crossing is world-relative. The elbow bends in local coordinates.
+    const offset = Math.round((crossing * (dx + dy) + corner) * 2) / 2;
     const left = centerX + dx * distance + dy * offset;
     const top = centerY + dy * distance + dx * offset;
-    layer
-      .rect(
-        left - (dx ? 1 : width / 2),
-        top - (dy ? 1 : width / 2),
-        dx ? 2 : width,
-        dy ? 2 : width,
-      )
-      .fill(color);
-  }
-  for (let distance = 1; distance < half; distance += 2) {
-    const seed = (at * 37 + distance * 53 + dx * 31 + dy * 97) >>> 0;
-    const crossing = (drift * (1 - Math.cos((Math.PI * distance) / half))) / 2;
-    const corner = turnOffset * Math.max(0, 1 - distance / 14) ** 2;
-    // Paving uses signed local axes. Convert the shared world offset to this arm.
-    const bend = Math.round(crossing * (dx + dy) + corner);
-    paving(distance, bend, seed % 3 ? 10 : 12, 0x716038);
-    paving(distance, bend, 8, 0xa27d49);
-    paving(distance, bend, 6, seed % 5 ? 0xc8a564 : 0xb99056);
-    paving(distance, bend - 2, 2, seed % 3 ? 0x9b7549 : 0xb58e5c);
-    paving(distance, bend + 2, 2, seed % 4 ? 0xaa8050 : 0xe1bf80);
-    if (seed % 3 === 0) paving(distance, bend + 6, 2, 0xb19453);
-    if (seed % 5 === 0) paving(distance, bend - 5, 2, 0xe6bf7c);
+    const opacity = step < 0 ? (tailLength + step + 1) / (tailLength + 1) : 1;
+
+    function strip(width: number, color: number, alpha = 1, shift = 0) {
+      const across = dx ? 1 : width;
+      const down = dy ? 1 : width;
+      layer
+        .rect(
+          left - across / 2 + dy * shift,
+          top - down / 2 + dx * shift,
+          across,
+          down,
+        )
+        .fill({ color, alpha: alpha * opacity });
+    }
+    // Half a logical pixel is one painted atlas pixel. Only secondary
+    // marks may disappear when the map is sampled at normal density.
+    strip(5 + sample(2), 0x775837, 0.45 + sample(3) * 0.1);
+    strip(4, sample(4) ? 0xbd995d : 0xc9a56b);
+    if (sample(5)) strip(0.5, 0x805933, 0.45 + sample(4) * 0.1, -1.25);
+    if (sample(5)) strip(0.5, 0x916439, 0.5 + sample(4) * 0.1, 1.25);
+    if (sample(2)) {
+      const fleck = (sample(13) - 6) * 0.5;
+      layer.rect(left + dy * fleck, top + dx * fleck, 0.5, 0.5).fill({
+        color: sample(3) ? 0xf1cd89 : 0x805d36,
+        alpha: 0.72 * opacity,
+      });
+    }
   }
 }
 
@@ -81,21 +96,12 @@ export function drawRoads(layer: Graphics, view: RoadMap) {
           ? connections.find((arm) => arm !== direction)
           : undefined;
       const turnOffset = other
-        ? 5 * (direction.dx * other.dy + direction.dy * other.dx)
+        ? 3 * (direction.dx * other.dy + direction.dy * other.dx)
         : 0;
-      drawArm(layer, at, direction, turnOffset);
-    }
-    if (connections.length === 1) {
-      // Break up the end of a road where the tracks run out into the grass.
-      const { dx, dy } = connections[0];
-      for (let distance = 0; distance < 10; distance += 2) {
-        for (const offset of [-3, 2]) {
-          if (distance === 6 && offset === 2) continue;
-          const left = (x(at) + 0.5) * tilePixels - dx * distance + dy * offset;
-          const top = (y(at) + 0.5) * tilePixels - dy * distance + dx * offset;
-          layer.rect(left, top, 2, 2).fill(distance < 4 ? 0xbb9558 : 0x998c4e);
-        }
-      }
+      drawArm(layer, at, direction, {
+        turnOffset,
+        end: connections.length === 1 ? "terminus" : "junction",
+      });
     }
     if (!connections.length) {
       drawArm(layer, at, { dx: -1, dy: 0 });

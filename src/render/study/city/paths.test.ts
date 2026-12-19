@@ -51,13 +51,20 @@ test("one continuous path joins two yards in either construction order", () => {
   drawCityPaths(layer, view);
   const first = rectangles.mock.calls.slice();
   expect(
-    first.filter(([left, , , height]) => left === seam && height >= 10),
+    first.filter(([left, , , height]) => left === seam && height === 4),
   ).toHaveLength(1);
-  for (let left = seam - 10; left < seam + 10; left++) {
-    expect(
-      layer.containsPoint({ x: left + 0.5, y: 4.5 * tilePixels + 0.5 }),
-    ).toBe(true);
-  }
+  // Follow the meander itself. Adjacent strips should overlap even at
+  // the sharpest part of the bend, with no gaps or double crossings.
+  const surface = first.filter(
+    ([left, , width, height]) =>
+      left >= seam - 10 && left < seam + 10 && width === 1 && height === 2,
+  );
+  expect(surface).toHaveLength(20);
+  surface.forEach(([left, top], index) => {
+    expect(left).toBe(seam - 10 + index);
+    if (index > 0)
+      expect(Math.abs(top - surface[index - 1][1])).toBeLessThan(2);
+  });
   rectangles.mockClear();
   drawCityPaths(layer, neighborhood([...view.city.districts].reverse()));
   expect(rectangles.mock.calls).toEqual(first);
@@ -75,7 +82,7 @@ test.each([market, east])(
     const rectangles = vi.spyOn(layer, "rect");
     drawCityPaths(layer, { ...view, roads: new Set([road]) });
     const crossings = rectangles.mock.calls.filter(
-      ([left, , width, height]) => left === seam && width === 2 && height >= 10,
+      ([left, , width, height]) => left === seam && width === 1 && height === 4,
     );
     expect(crossings).toHaveLength(1);
     layer.destroy();
