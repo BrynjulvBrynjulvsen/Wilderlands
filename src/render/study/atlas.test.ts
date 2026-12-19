@@ -1077,6 +1077,23 @@ test.each([1, 2])(
       layers.world.position.set(-7 * tilePixels, -12 * tilePixels);
       layers.update({ ...scene, view: neighborhood }, false);
       await saveProof(canvas, "neighborhoods-" + resolution + "x");
+      const extension = previewRoad(neighborhood, tile(11, 17));
+      expect(extension.blocked).toBeNull();
+      expect(extension.unavailable).toBeNull();
+      layers.update(
+        { ...scene, view: neighborhood, district: extension },
+        false,
+      );
+      await saveProof(canvas, "street-preview-" + resolution + "x");
+      const extended = { ...neighborhood, roads: extension.afterRoads! };
+      layers.update({ ...scene, view: extended }, false);
+      await saveProof(canvas, "street-built-" + resolution + "x");
+      const grid = new Set([...extended.roads, tile(12, 17), tile(11, 15)]);
+      layers.update(
+        { ...scene, view: { ...neighborhood, roads: grid } },
+        false,
+      );
+      await saveProof(canvas, "street-grid-" + resolution + "x");
     } finally {
       app.destroy(false, { children: true });
       layers.destroyTextures();

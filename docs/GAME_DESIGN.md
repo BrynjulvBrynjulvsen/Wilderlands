@@ -241,7 +241,7 @@ Each farm sends one food to Highkeep at turn end, plus one if any market shares 
 
 The [neighborhood study](../README.md#neighborhood-playtest) adds three residential densities (cottages, terraces, tenements), commercial shops, smithies and industry. Shops do not provide the open market’s farm service. These six districts start with no income. Wells and warehouses give them a provisional use until we test population, employment and production. Ordinary houses, stalls and workshops describe land use and consume no investment slots. Choose density at placement. Conversion remains open.
 
-A zero-gain investment can become useful later. Local paths link developed yards to neighboring fields, districts, roads and the keep. Only wagon roads affect supply costs. Food accumulates without consumption for now. Docks are a future opportunity, so reserving a riverbank has no immediate reward.
+A zero-gain investment can become useful later. Close-packed districts share continuous rooflines. Wagon roads clear a passage and permanent investments take priority over ordinary houses. Only open markets and cottage gardens start local paths to fields, building fronts, roads and the keep. Only wagon roads affect supply costs. Food accumulates without consumption for now. Docks are a future opportunity, so reserving a riverbank has no immediate reward.
 
 ### Questions for a future playtest
 

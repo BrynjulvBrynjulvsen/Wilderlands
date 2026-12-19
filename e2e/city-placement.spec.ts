@@ -250,4 +250,12 @@ test("compare housing densities, settle beside a road and tour developed Highkee
     path: info.outputPath("city-tour.png"),
     scale: "css",
   });
+  await choose("Road");
+  await page.mouse.click(548, 470);
+  await choose("Build road");
+  await districts.click();
+  await page.mouse.click(548, 470);
+  await expect(panel.getByRole("heading")).toHaveText("Tenements");
+  await expect(panel).toContainText("Wagon road");
+  await expect(panel.locator(".occupied")).toHaveText("Well");
 });

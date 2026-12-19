@@ -11,11 +11,18 @@ function drawArm(
   layer: Graphics,
   at: number,
   direction: { dx: number; dy: number },
+  turnOffset = 0,
 ) {
   const { dx, dy } = direction;
   const half = tilePixels / 2;
   const centerX = x(at) * tilePixels + half;
   const centerY = y(at) * tilePixels + half;
+  // Both halves sample the same crossing, including the approach to Highkeep.
+  const neighbor = at + dx + dy * size;
+  const edgeSeed =
+    Math.imul(Math.min(at, neighbor) + 1, 73856093) ^
+    Math.imul(Math.max(at, neighbor) + 1, 19349663);
+  const drift = ((edgeSeed >>> 0) % 7) - 3;
   function paving(
     distance: number,
     offset: number,
@@ -35,7 +42,9 @@ function drawArm(
   }
   for (let distance = 1; distance < half; distance += 2) {
     const seed = (at * 37 + distance * 53 + dx * 31 + dy * 97) >>> 0;
-    const bend = distance > 5 && distance < 19 ? 1 : 0;
+    const crossing = (drift * (1 - Math.cos((Math.PI * distance) / half))) / 2;
+    const corner = turnOffset * Math.max(0, 1 - distance / 14) ** 2;
+    const bend = Math.round(crossing + corner);
     paving(distance, bend, seed % 3 ? 10 : 12, 0x716038);
     paving(distance, bend, 8, 0xa27d49);
     paving(distance, bend, 6, seed % 5 ? 0xc8a564 : 0xb99056);
@@ -60,10 +69,20 @@ export function drawRoads(layer: Graphics, view: RoadMap) {
       if (x(at) + dx < 0 || x(at) + dx >= size) continue;
       const adjacent = at + dx + dy * size;
       if (!view.roads.has(adjacent) && adjacent !== view.fortress) continue;
-      drawArm(layer, at, direction);
+      connections.push(direction);
       if (adjacent === view.fortress)
         drawArm(layer, adjacent, { dx: -dx, dy: -dy });
-      connections.push(direction);
+    }
+    // On an elbow, draw both tracks toward the inside of the turn.
+    for (const direction of connections) {
+      const other =
+        connections.length === 2
+          ? connections.find((arm) => arm !== direction)
+          : undefined;
+      const turnOffset = other
+        ? 5 * (direction.dx * other.dy + direction.dy * other.dx)
+        : 0;
+      drawArm(layer, at, direction, turnOffset);
     }
     if (connections.length === 1) {
       // Break up the end of a road where the tracks run out into the grass.

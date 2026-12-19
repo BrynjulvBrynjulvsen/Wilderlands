@@ -1,10 +1,11 @@
+import { isDenseDistrict } from "./neighborhoods";
 import type { Graphics } from "pixi.js";
 import { tile, x, y, type View } from "../../../core/valley";
 import { tilePixels } from "../../camera";
 import { knownGround, variation } from "../landscape";
 
 type Mode = "connected" | "study";
-type Destination = "farm" | "yard" | "road" | "keep";
+type Destination = "farm" | "frontage" | "yard" | "road" | "keep";
 type Link = { from: number; to: number; destination: Destination };
 const half = tilePixels / 2;
 
@@ -12,12 +13,16 @@ function yardLinks(view: View, yards: number[]) {
   const terrain = knownGround(view);
   const destinations = new Map<number, Destination>();
   for (const { at, kind } of view.city.districts)
-    destinations.set(at, kind === "farm" ? "farm" : "yard");
+    destinations.set(
+      at,
+      isDenseDistrict(kind) ? "frontage" : kind === "farm" ? "farm" : "yard",
+    );
   for (const road of view.roads) destinations.set(road, "road");
   destinations.set(view.fortress, "keep");
 
   const links: Link[] = [];
   for (const from of yards) {
+    const approaches: Link[] = [];
     for (const [dx, dy] of [
       [1, 0],
       [0, 1],
@@ -40,8 +45,20 @@ function yardLinks(view: View, yards: number[]) {
         continue;
       // For two pedestrian yards the lower tile index owns the crossing.
       if (!destination || (destination === "yard" && from > to)) continue;
-      links.push({ from, to, destination });
+      approaches.push({ from, to, destination });
     }
+    // Prefer existing transport links. Without one, start a single
+    // wandering approach so neighboring gardens do not create a street grid.
+    if (!approaches.length) continue;
+    const access = approaches.filter(
+      (link) => link.destination === "road" || link.destination === "keep",
+    );
+    if (access.length) {
+      links.push(...access);
+      continue;
+    }
+    const sample = variation(x(from), y(from));
+    links.push(approaches[sample(approaches.length)]);
   }
   return links;
 }
@@ -80,6 +97,7 @@ function scuffYard(layer: Graphics, at: number, paint: Paint) {
 }
 
 const endDistance: Record<Destination, number> = {
+  frontage: half + 8,
   farm: half + 6, // only the feathered headland
   yard: tilePixels - 10,
   road: tilePixels - 2,
@@ -96,13 +114,14 @@ function drawLink(
   const dx = x(to) - x(from);
   const dy = y(to) - y(from);
   const sample = variation(from, to);
-  const bend = sample(9) - 4;
+  const bend = sample(15) - 7;
   const end = endDistance[destination];
   // Two-pixel slices meet exactly at the boundary, even across memory fog.
   for (let distance = 10; distance < end; distance += 2) {
     const paint = distance < half ? paintFrom : paintTo;
     const offset = Math.round(
-      bend * Math.sin((Math.PI * distance) / tilePixels),
+      bend * Math.sin((Math.PI * distance) / tilePixels) +
+        2 * Math.sin((2 * Math.PI * distance) / tilePixels),
     );
     const left =
       x(from) * tilePixels + half + dx * (distance + 1) + dy * offset;
@@ -120,7 +139,9 @@ function drawLink(
         .fill({ color: paint(color), alpha });
     }
     const taper =
-      destination === "farm" && distance >= half ? (end - distance) / 6 : 1;
+      (destination === "farm" || destination === "frontage") && distance >= half
+        ? (end - distance) / (end - half)
+        : 1;
     strip(10 + 2 * sample(4), 0x95743f, 0.43 * taper, sample(3) - 1);
     strip(4 + 2 * sample(2), sample(3) ? 0xb39259 : 0xac8453, 0.86 * taper);
     strip(2, 0xd8b879, 0.75 * taper, sample(3) - 1);
@@ -136,7 +157,10 @@ export function drawCityPaths(
 ) {
   layer.clear();
   const yards = view.city.districts
-    .filter(({ at, kind }) => kind !== "farm" && view.terrain[at])
+    .filter(
+      ({ at, kind }) =>
+        kind !== "farm" && !isDenseDistrict(kind) && view.terrain[at],
+    )
     .map(({ at }) => at)
     .sort((a, b) => a - b);
   if (!yards.length) return;

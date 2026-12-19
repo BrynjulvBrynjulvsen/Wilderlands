@@ -120,3 +120,16 @@ test("only study mode tints the remembered side of a crossing", () => {
   expect(fills.mock.calls.at(-1)).not.toEqual(connected.at(-1));
   layer.destroy();
 });
+
+test("a solid urban block creates no pedestrian grid", () => {
+  const view = neighborhood([
+    { kind: "tenements", at: market },
+    { kind: "shops", at: east },
+    { kind: "terraces", at: market + size },
+    { kind: "industry", at: east + size },
+  ]);
+  const layer = new Graphics();
+  drawCityPaths(layer, view);
+  expect(layer.context.instructions).toHaveLength(0);
+  layer.destroy();
+});

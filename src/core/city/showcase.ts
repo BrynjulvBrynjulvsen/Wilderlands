@@ -46,14 +46,6 @@ export function cityShowcase() {
   district(14, 18, "farm");
   const roads = new Set(game.roads);
   for (let column = 13; column <= 16; column++) roads.add(tile(column, 16));
-  for (const at of [
-    tile(11, 15),
-    tile(11, 17),
-    tile(12, 17),
-    tile(13, 17),
-    tile(13, 18),
-    tile(15, 17),
-  ])
-    roads.add(at);
+  for (const at of [tile(13, 17), tile(13, 18), tile(15, 17)]) roads.add(at);
   return { ...game, roads, city: { ...game.city, districts } };
 }
