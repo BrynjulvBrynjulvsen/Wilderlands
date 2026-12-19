@@ -2,7 +2,7 @@ import type { Stack } from "./units";
 
 type SiteState =
   | { kind: "mine"; condition: "abandoned" }
-  | { kind: "lair"; occupation: "occupied" | "empty" }
+  | { kind: "lair"; occupation: "occupied" | "empty" | "cleared" }
   | { kind: "observatory"; condition: "sealed" };
 
 type VisibleSite = SiteState & {
@@ -11,7 +11,15 @@ type VisibleSite = SiteState & {
   name: string;
 };
 
-export type Site = VisibleSite & { finding: string };
+export type Site = VisibleSite & { finding: string } & (
+    | { kind: "mine" | "observatory" }
+    | {
+        kind: "lair";
+        defenders: string;
+        treasure: string;
+        firstClearedTurn?: number;
+      }
+  );
 
 export type SiteReport = VisibleSite & {
   discoveredTurn: number;

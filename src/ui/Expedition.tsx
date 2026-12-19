@@ -11,18 +11,22 @@ import {
   livingFigures,
   maximumHealth,
   stackLimit,
+  type Specialize,
   type Stack,
   type Unit,
 } from "../core/units";
 import { atlasUrl, currentArtMode } from "../render/study/art";
 import { columns, frames } from "../render/study/frames";
 import { formatCoordinates } from "./TileInfo";
+import type { Trophy } from "../core/encounter";
+import { startingHeroId } from "../core/valley";
+import { benefits, SpecializationChoice } from "./SpecializationChoice";
 
 const heroFrame = frames.indexOf("hero");
 
 function Portrait({ unit, size }: { unit: Unit; size: 48 | 96 }) {
   const mode = currentArtMode();
-  if (unit.id !== "elin" || mode === "placeholder")
+  if (unit.id !== startingHeroId || mode === "placeholder")
     return (
       <span className="monogram" aria-hidden="true">
         {unit.name.slice(0, 2)}
@@ -51,10 +55,14 @@ function preventRepeatedActivation(event: KeyboardEvent) {
 function UnitDetails({
   unit,
   stack,
+  trophies,
+  specialize,
   onClose,
 }: {
   unit: Unit;
   stack: Stack;
+  trophies: readonly Trophy[];
+  specialize: (command: Specialize) => void;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -113,11 +121,33 @@ function UnitDetails({
               {skill} · {capabilityScope[skill]}
             </div>
           ))}
+          {trophies.map((trophy) => (
+            <div key={trophy.siteId}>
+              Trophy · {trophy.name} · Turn {trophy.turn}
+            </div>
+          ))}
+          {unit.specialization && unit.specialization !== "pending" && (
+            <div className="learned">
+              <strong>{unit.specialization}</strong> ·{" "}
+              {benefits[unit.specialization]}
+            </div>
+          )}
         </div>
       </div>
-      <button type="button" onClick={closeDetails}>
-        Close <kbd>Esc</kbd>
-      </button>
+      {unit.specialization === "pending" ? (
+        <SpecializationChoice
+          hero={unit}
+          onChoose={(command) => {
+            specialize(command);
+            closeDetails();
+          }}
+          onDefer={closeDetails}
+        />
+      ) : (
+        <button type="button" onClick={closeDetails}>
+          Close <kbd>Esc</kbd>
+        </button>
+      )}
     </dialog>
   );
 }
@@ -139,7 +169,10 @@ function UnitSlot({
 }) {
   const maxHP = maximumHealth(unit);
   const health = unit.hp / maxHP;
-  const summary = `${unit.name} · ${unit.hp} / ${maxHP} HP`;
+  const pending = unit.specialization === "pending";
+  const summary =
+    `${unit.name} · ${unit.hp} / ${maxHP} HP` +
+    (pending ? " · Specialization available" : "");
   return (
     <button
       type="button"
@@ -157,6 +190,11 @@ function UnitSlot({
       }}
     >
       <Portrait unit={unit} size={48} />
+      {pending && (
+        <span className="advance-star" aria-hidden="true">
+          ★
+        </span>
+      )}
       {unit.figures > 1 && (
         <span className="figure-count">{livingFigures(unit)}</span>
       )}
@@ -173,9 +211,13 @@ function UnitSlot({
 // Route previews change with the pointer. The roster only changes with the stack or playback.
 export const Expedition = memo(function Expedition({
   stack,
+  specialize,
+  trophies = [],
   busy,
 }: {
   stack: Stack;
+  specialize: (command: Specialize) => void;
+  trophies?: readonly Trophy[];
   busy: boolean;
 }) {
   const [inspectedId, inspect] = useState<string | null>(null);
@@ -204,7 +246,9 @@ export const Expedition = memo(function Expedition({
       {inspected && (
         <UnitDetails
           unit={inspected}
+          specialize={specialize}
           stack={stack}
+          trophies={trophies.filter((claim) => claim.bearerId === inspected.id)}
           onClose={() => inspect(null)}
         />
       )}

@@ -57,6 +57,10 @@ test("a round trip preserves each first investigation and its turn", () => {
     issue({ type: "move", stackId, to });
     while (game.stack.at !== to) {
       expect(game.turn).toBeLessThan(20);
+      if (game.encounter) {
+        issue({ type: "engage", stackId, encounterId: game.encounter.id });
+        continue;
+      }
       issue({ type: "end" });
       issue({ type: "continue", stackId });
     }

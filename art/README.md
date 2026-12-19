@@ -10,7 +10,7 @@ Keep PixiJS for the next art pass. See the [visual decisions](../docs/GAME_DESIG
 
 ## Review at gameplay scale
 
-- At 100%, look for Elin's red cloak and Highkeep's blue roofs against busy terrain. At 125%, check the thin edges of the bow and tower against the 100% view. Nearest sampling preserves crisp edges but fractional pixel ratios can make thin features uneven.
+- At 100%, look for Vaelith's red cloak and Highkeep's blue roofs against busy terrain. At 125%, check the thin edges of the bow and tower against the 100% view. Nearest sampling preserves crisp edges but fractional pixel ratios can make thin features uneven.
 - Move east once, then hover over Ironfall. The route passes behind the landmark so the mine entrance stays legible. Check whether the destination is obvious. Move back west to see the last report in dimmed terrain.
 - Compare 200% on a standard display with 100% at double pixel density. Both give a 96-pixel frame 96 physical pixels. Extra detail is useful there. At 100% on a standard display it is much easier to read a strong silhouette than the observatory's brass rings.
 
@@ -36,7 +36,7 @@ The atlas now includes two transparent canopy frames and a glade floor. Review [
 
 Compare the [island, bends and mountain pass](proofs/terrain.png) or [double density version](proofs/terrain-2x.png). On the right, the banks curve around an island and taper around the ends of a channel. Each river quarter chooses from five shapes in four variations. The bank profiles match at the joins. Reusing the atlas costs four quarter sprites per river tile.
 
-The ridges share rocky outcrops. Smaller foothills overlap meadow edges and the trees come closer to the water. Snowcaps draw last in the background relief pass so blocked peaks remain recognizable. In the playable valley, hover across the western river crossing and the ridge east of Elin. Watch for a difference between the apparent terrain and the movement preview, especially where diagonal rocks meet. The original grid still determines movement.
+The ridges share rocky outcrops. Smaller foothills overlap meadow edges and the trees come closer to the water. Snowcaps draw last in the background relief pass so blocked peaks remain recognizable. In the playable valley, hover across the western river crossing and the ridge east of Vaelith. Watch for a difference between the apparent terrain and the movement preview, especially where diagonal rocks meet. The original grid still determines movement.
 
 ## Mixed borders
 
@@ -44,7 +44,7 @@ Compare [forest, highlands and river](proofs/mixed.png) or [double density](proo
 
 ## Landmark overlays
 
-Check [site movement](proofs/site-movement.png) after running `pnpm art:proof`. Each row shows a site before arrival, while occupied, halfway through departure and during the following step. Only the part behind Elin should be obscured.
+Check [site movement](proofs/site-movement.png) after running `pnpm art:proof`. Each row shows a site before arrival, while occupied, halfway through departure and during the following step. Only the part behind Vaelith should be obscured.
 
 Compare [the known sites](proofs/sites.png) with [the same ground without reports](proofs/sites-terrain.png). Highkeep remains in both because it belongs to the player. Ironfall and Thornmaw should sit among trees while Vesper stands on open ground. A small patch of rubble or worn earth is packed into each transparent illustration. Check [remembered sites](proofs/forest-memory.png) for legible, dimmed buildings.
 

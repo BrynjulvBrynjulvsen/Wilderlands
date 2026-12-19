@@ -14,7 +14,7 @@ import { previewRoute, resolve } from "./movement";
 import { reveal, snapshot, tile, valley } from "./valley";
 
 const home = valley();
-const elin = home.stack.units[0];
+const vaelith = home.stack.units[0];
 const spearmen: Unit = {
   id: "spearmen",
   name: "Spearmen",
@@ -32,7 +32,7 @@ const engineers: Unit = {
   capabilities: ["Engineer"],
 };
 const scout: Unit = {
-  ...elin,
+  ...vaelith,
   id: "scout",
   name: "Scout",
   capabilities: ["Scouting", "Swimming"],
@@ -48,25 +48,25 @@ test("one to nine distinct living units fit regardless of figure count", () => {
     id: "troop-" + index,
   }));
   expect(muster(full).units).toHaveLength(9);
-  expect(() => muster([...full, elin])).toThrow();
+  expect(() => muster([...full, vaelith])).toThrow();
   expect(() => muster([])).toThrow();
-  expect(() => muster([elin, elin])).toThrow("Duplicate");
-  expect(() => muster([{ ...elin, id: "patrol" }])).toThrow("own ID");
-  expect(() => muster([{ ...elin, figures: 2 }])).toThrow();
-  expect(() => muster([damage(elin, elin.hp)])).toThrow();
+  expect(() => muster([vaelith, vaelith])).toThrow("Duplicate");
+  expect(() => muster([{ ...vaelith, id: "patrol" }])).toThrow("own ID");
+  expect(() => muster([{ ...vaelith, figures: 2 }])).toThrow();
+  expect(() => muster([damage(vaelith, vaelith.hp)])).toThrow();
   expect(() => muster([{ ...spearmen, hp: 13 }])).toThrow();
   expect(() => muster([{ ...spearmen, hpPerFigure: 1.5 }])).toThrow();
 });
 
 test("a stack can have two engineers, but a member can only have Engineer once", () => {
-  const trainedHero: Unit = { ...elin, capabilities: ["Engineer"] };
+  const trainedHero: Unit = { ...vaelith, capabilities: ["Engineer"] };
   const shared = muster([trainedHero, engineers]);
   expect(capabilityProviders(shared, "Engineer")).toEqual([
     trainedHero,
     engineers,
   ]);
   expect(() =>
-    muster([{ ...elin, capabilities: ["Engineer", "Engineer"] }]),
+    muster([{ ...vaelith, capabilities: ["Engineer", "Engineer"] }]),
   ).toThrow("Duplicate unit capability");
 });
 
@@ -107,14 +107,16 @@ test("only losing a whole figure reduces attack and ordinary healing stops at de
   const survivor = damage(spearmen, 11);
   expect(attackPower(survivor)).toBe(3);
   expect(heal(survivor, 20)).toEqual(spearmen);
-  for (const unit of [elin, spearmen]) {
+  for (const unit of [vaelith, spearmen]) {
     const dead = damage(unit, 100);
     expect(dead.hp).toBe(0);
     expect(attackPower(dead)).toBe(0);
     expect(heal(dead, 1)).toBe(dead);
   }
-  expect(attackPower(damage(elin, elin.hp - 1))).toBe(attackPower(elin));
-  expect(() => damage(elin, -1)).toThrow();
+  expect(attackPower(damage(vaelith, vaelith.hp - 1))).toBe(
+    attackPower(vaelith),
+  );
+  expect(() => damage(vaelith, -1)).toThrow();
   expect(() => heal(five, 0.5)).toThrow();
 });
 
@@ -124,8 +126,10 @@ test("individual, shared and enabling requirements check the relevant members", 
   expect(stackMeetsRequirement(muster([scout]), "Swimming")).toBe(true);
   expect(stackMeetsRequirement(mixed, "Scouting")).toBe(true);
   expect(capabilityProviders(mixed, "Engineer")).toEqual([engineers]);
-  expect(stackMeetsRequirement(muster([elin, scout]), "Engineer")).toBe(false);
-  const trained: Unit = { ...elin, capabilities: ["Engineer"] };
+  expect(stackMeetsRequirement(muster([vaelith, scout]), "Engineer")).toBe(
+    false,
+  );
+  const trained: Unit = { ...vaelith, capabilities: ["Engineer"] };
   expect(stackMeetsRequirement(muster([trained, spearmen]), "Engineer")).toBe(
     true,
   );
@@ -136,8 +140,8 @@ test("ordinary troops, one hero and multiple heroes can complete the same journe
   const forecast = previewRoute(snapshot(home), mine);
   for (const units of [
     [spearmen, engineers],
-    [elin],
-    [scout, spearmen, elin],
+    [vaelith],
+    [scout, spearmen, vaelith],
   ]) {
     const stack = muster(units);
     const start = { ...home, stack };
@@ -166,8 +170,8 @@ test("ordinary troops, one hero and multiple heroes can complete the same journe
 test("a unit ID cannot issue an order for the expedition", () => {
   const game = { ...home, stack: { ...home.stack, destination: tile(21, 16) } };
   for (const command of [
-    { type: "move", stackId: elin.id, to: tile(14, 16) },
-    { type: "continue", stackId: elin.id },
+    { type: "move", stackId: vaelith.id, to: tile(14, 16) },
+    { type: "continue", stackId: vaelith.id },
   ] as const) {
     const result = resolve(game, command);
     expect(result.error).toBeTruthy();

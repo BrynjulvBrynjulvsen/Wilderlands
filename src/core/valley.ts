@@ -1,4 +1,11 @@
-import { createStack, movementBudget, type Stack, type Unit } from "./units";
+import type { Encounter, Trophy } from "./encounter";
+import {
+  createStack,
+  hasSpecialist,
+  movementBudget,
+  type Stack,
+  type Unit,
+} from "./units";
 import { observeSites, type Site, type SiteReport } from "./discovery";
 
 import { size, x, y, tile } from "./grid";
@@ -12,6 +19,9 @@ export interface Game {
   fortress: number;
   stack: Stack;
   turn: number;
+  encounter: Encounter | null;
+  lastEncounterId: number;
+  trophies: readonly Trophy[];
 }
 export type View = Omit<Game, "terrain" | "explored" | "sites"> & {
   terrain: readonly (Terrain | null)[];
@@ -22,10 +32,10 @@ function squaredDistance(from: number, to: number) {
   return (x(to) - x(from)) ** 2 + (y(to) - y(from)) ** 2;
 }
 
-function sight(stackTile: number, fortress: number) {
+function sight(stack: Stack, fortress: number) {
   const seen = new Set<number>();
   const sources = [
-    { center: stackTile, radius: 7 },
+    { center: stack.at, radius: hasSpecialist(stack, "Lookout") ? 9 : 7 },
     { center: fortress, radius: 4 },
   ];
   for (const { center, radius } of sources) {
@@ -37,7 +47,7 @@ function sight(stackTile: number, fortress: number) {
 }
 
 export function reveal(game: Game) {
-  const visible = sight(game.stack.at, game.fortress);
+  const visible = sight(game.stack, game.fortress);
   const { reports, facts } = observeSites({ ...game, visible });
   return {
     state: {
@@ -59,7 +69,7 @@ export function snapshot({
     terrain: terrain.map((ground, tileId) =>
       explored.has(tileId) ? ground : null,
     ),
-    visible: sight(rest.stack.at, rest.fortress),
+    visible: sight(rest.stack, rest.fortress),
   };
 }
 const forestPatches = [
@@ -132,8 +142,9 @@ const landmarks: readonly Site[] = [
     kind: "lair",
     name: "Thornmaw Lair",
     occupation: "occupied",
-    finding:
-      "Wolf tracks lead to a cache of stolen goods. The pack guards the cache at the southern pass.",
+    defenders: "Wolf pack",
+    treasure: "Silver Torc",
+    finding: "A cache of stolen goods lies in the den above the southern pass.",
   },
   {
     id: "vesper",
@@ -146,10 +157,13 @@ const landmarks: readonly Site[] = [
   },
 ];
 
+// Identity stays stable across display name changes.
+export const startingHeroId = "elin";
+
 export function valley(): Game {
-  const elin: Unit = {
-    id: "elin",
-    name: "Elin",
+  const vaelith: Unit = {
+    id: startingHeroId,
+    name: "Vaelith",
     kind: "hero",
     figures: 1,
     hpPerFigure: 16,
@@ -171,10 +185,13 @@ export function valley(): Game {
     stack: createStack({
       id: "northvale-expedition",
       at: tile(13, 16),
-      units: [elin],
+      units: [vaelith],
       points: movementBudget,
       destination: null,
     }),
     turn: 1,
+    encounter: null,
+    lastEncounterId: 0,
+    trophies: [],
   }).state;
 }

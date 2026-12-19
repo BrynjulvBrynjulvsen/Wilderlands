@@ -1,4 +1,18 @@
-import { movementBudget } from "./units";
+import {
+  forecastEncounter,
+  matchesForecast,
+  movementAtTurnStart,
+  recordVictory,
+  type Decision,
+  type Victory,
+} from "./encounter";
+import {
+  hasSpecialist,
+  learnSpecialization,
+  movementBudget,
+  type Stack,
+  type Specialize,
+} from "./units";
 import {
   isGuardedSite,
   type DiscoveryFact,
@@ -60,8 +74,15 @@ function canEnter(view: View, tileId: number) {
   return Number.isFinite(terrainCost(view, tileId));
 }
 
-function terrainCost(view: View, tileId: number) {
-  return costs[view.terrain[tileId] ?? "Meadow"];
+export function terrainCost(view: View, tileId: number) {
+  const terrain = view.terrain[tileId] ?? "Meadow";
+  return entryCost(view.stack, terrain);
+}
+
+export function entryCost(stack: Stack, terrain: keyof typeof costs) {
+  if (terrain === "Forest" && hasSpecialist(stack, "Trailblazer"))
+    return costs.Meadow;
+  return costs[terrain];
 }
 
 export interface Step {
@@ -100,7 +121,8 @@ function firstRouteWarning(
 }
 type Arrival = Step & { previous?: Arrival };
 
-// Full movement resets make any earlier arrival preferable.
+// Even the wounded allowance covers the most expensive legal step (28 MP).
+// Arriving earlier still lets us take any step available to a later arrival.
 function isBetterArrival(candidate: Step, previous: Step) {
   if (candidate.turn !== previous.turn) return candidate.turn < previous.turn;
   return candidate.points > previous.points;
@@ -152,7 +174,9 @@ export function previewRoute(view: View, target: number): Route | null {
       if (stepCost > movementBudget) continue;
 
       const needsNewTurn = stepCost > current.points;
-      const availablePoints = needsNewTurn ? movementBudget : current.points;
+      const availablePoints = needsNewTurn
+        ? movementAtTurnStart(view.stack, current.turn + 1)
+        : current.points;
       const next = {
         at: neighbor,
         turn: needsNewTurn ? current.turn + 1 : current.turn,
@@ -169,11 +193,21 @@ export function previewRoute(view: View, target: number): Route | null {
   return null;
 }
 export type Command =
+  | Specialize
+  | Decision
   | { type: "move"; stackId: string; to: number }
   | { type: "continue"; stackId: string }
   | { type: "end" };
 export type Fact =
   | DiscoveryFact
+  | { type: "encounter"; encounterId: number }
+  | { type: "withdrawn"; encounterId: number }
+  | { type: "victory"; victory: Victory }
+  | {
+      type: "specialized";
+      unitId: string;
+      specialization: Specialize["specialization"];
+    }
   | { type: "walk"; stackId: string; from: number; to: number }
   | { type: "turn"; turn: number }
   | { type: "planned"; stackId: string; to: number };
@@ -183,12 +217,34 @@ export interface Result {
   error?: string;
 }
 export function resolve(game: Game, command: Command): Result {
+  if (command.type === "engage" || command.type === "withdraw")
+    return decideEncounter(game, command);
+  if (game.encounter) return reject(game, "Resolve the encounter first");
+  if (command.type === "specialize") {
+    const stack = learnSpecialization(game.stack, command);
+    if (!stack) return reject(game, "Specialization unavailable");
+    // Lookout can reveal a blocked destination before the next movement order.
+    const observation = reveal({ ...game, stack });
+    return finishMovement(observation.state, [
+      {
+        type: "specialized",
+        unitId: command.unitId,
+        specialization: command.specialization,
+      },
+      ...observation.facts,
+    ]);
+  }
   if (command.type === "end") {
     const turn = game.turn + 1;
     const observation = reveal({
       ...game,
       turn,
-      stack: { ...game.stack, points: movementBudget },
+      stack: {
+        ...game.stack,
+        points: movementAtTurnStart(game.stack, turn),
+        woundedTurn:
+          game.stack.woundedTurn === turn ? undefined : game.stack.woundedTurn,
+      },
     });
     return {
       state: observation.state,
@@ -196,36 +252,108 @@ export function resolve(game: Game, command: Command): Result {
     };
   }
   if (command.stackId !== game.stack.id)
-    return { state: game, facts: [], error: "Unknown expedition" };
+    return reject(game, "Unknown expedition");
   const to = command.type === "move" ? command.to : game.stack.destination;
   const route = to === null ? null : previewRoute(snapshot(game), to);
-  if (!route || to === null)
-    return { state: game, facts: [], error: "No available route" };
+  if (!route || to === null) return reject(game, "No available route");
   return followRoute(game, to, route);
+}
+
+function reject(game: Game, error: string): Result {
+  return { state: game, facts: [], error };
+}
+
+function cancelJourney(game: Game): Game {
+  return { ...game, stack: { ...game.stack, destination: null } };
+}
+
+function finishMovement(state: Game, facts: Fact[]): Result {
+  const { destination, at } = state.stack;
+  if (
+    destination !== null &&
+    (at === destination || !previewRoute(snapshot(state), destination))
+  )
+    state = cancelJourney(state);
+  return { state, facts };
+}
+
+function enterTile(
+  game: Game,
+  step: { at: number; entryCost: number },
+): Result {
+  const { stack } = game;
+  const observation = reveal({
+    ...game,
+    stack: { ...stack, at: step.at, points: stack.points - step.entryCost },
+  });
+  return {
+    state: observation.state,
+    facts: [
+      { type: "walk", stackId: stack.id, from: stack.at, to: step.at },
+      ...observation.facts,
+    ],
+  };
 }
 
 function followRoute(game: Game, to: number, route: Route): Result {
   let state: Game = { ...game, stack: { ...game.stack, destination: to } };
   const facts: Fact[] = [{ type: "planned", stackId: game.stack.id, to }];
-  for (const step of route.steps) {
-    // Sight covers every adjacent tile, including both diagonal flanks.
-    const { stack } = state;
-    const price = cost(snapshot(state), { from: stack.at, to: step.at });
-    if (price > stack.points) break;
-    facts.push({
-      type: "walk",
-      stackId: stack.id,
-      from: stack.at,
-      to: step.at,
-    });
-    const observation = reveal({
-      ...state,
-      stack: { ...stack, at: step.at, points: stack.points - price },
-    });
-    state = observation.state;
-    facts.push(...observation.facts);
+  for (const { at } of route.steps) {
+    // Each step may have revealed terrain that changes the price of the next one.
+    const entryCost = cost(snapshot(state), { from: state.stack.at, to: at });
+    if (entryCost > state.stack.points) break;
+    const step = { at, entryCost };
+    const encounter = forecastEncounter(state, step);
+    if (encounter) {
+      facts.push({ type: "encounter", encounterId: encounter.id });
+      return {
+        state: { ...state, encounter, lastEncounterId: encounter.id },
+        facts,
+      };
+    }
+    const entry = enterTile(state, step);
+    state = entry.state;
+    facts.push(...entry.facts);
   }
-  if (state.stack.at === to || !previewRoute(snapshot(state), to))
-    state = { ...state, stack: { ...state.stack, destination: null } };
-  return { state, facts };
+  return finishMovement(state, facts);
+}
+
+function decideEncounter(game: Game, command: Decision): Result {
+  const pending = game.encounter;
+  if (
+    !pending ||
+    command.encounterId !== pending.id ||
+    command.stackId !== pending.stackId ||
+    game.stack.id !== pending.stackId
+  )
+    return reject(game, "This encounter is no longer active");
+  if (command.type === "withdraw") {
+    return {
+      state: cancelJourney({ ...game, encounter: null }),
+      facts: [{ type: "withdrawn", encounterId: pending.id }],
+    };
+  }
+
+  const entryCost = cost(snapshot(game), {
+    from: game.stack.at,
+    to: pending.at,
+  });
+  const current = forecastEncounter(game, { at: pending.at, entryCost });
+  if (
+    !current ||
+    entryCost > game.stack.points ||
+    !matchesForecast(pending, current)
+  )
+    return reject(
+      game,
+      "The encounter has changed. Withdraw and approach again.",
+    );
+
+  // Clear the lair before observing the first visit. Stop here even on a through-route.
+  const { state, victory } = recordVictory(game, current);
+  const entry = enterTile(state, current);
+  return finishMovement(entry.state, [
+    ...entry.facts,
+    { type: "victory", victory },
+  ]);
 }

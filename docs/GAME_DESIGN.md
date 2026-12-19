@@ -36,9 +36,9 @@ A fortress sits on grassland beside a river. An abandoned mine is just outside t
 
 ## Units and stacks
 
-The player gives an expedition order to a **stack** of one to nine units. Each unit occupies one slot regardless of its figure count. A stack can contain zero, one or several heroes. No leader is required for ordinary travel, discovery or combat. Heroes use the same unit rules and can bring unique abilities and individual progression. Elin travelling alone is the smallest example.
+The player gives an expedition order to a **stack** of one to nine units. Each unit occupies one slot regardless of its figure count. A stack can contain zero, one or several heroes. No leader is required for ordinary travel, discovery or combat. Heroes use the same unit rules and can bring unique abilities and individual progression. Vaelith travelling alone is the smallest example.
 
-**Playable in 2B.** The sidebar shows all nine slots in a 3 × 3 grid. Each occupied slot shows health and formations show their surviving figure count. The bars use green above half health, amber at half or less and red at a quarter or less. Hover for exact HP. Her one figure has a provisional 16 HP and 6 attack. Northvale still starts with only Elin. Figure damage, healing and capability requirements are exercised in core scenarios. Combat and skill effects on the map come later.
+**Playable in 2B.** The sidebar shows all nine slots in a 3 × 3 grid. Each occupied slot shows health and formations show their surviving figure count. The bars use green above half health, amber at half or less and red at a quarter or less. Hover for exact HP. Her one figure has a provisional 16 HP and 6 attack. Northvale still starts with only Vaelith. Figure damage, healing and capability requirements are exercised in core scenarios. The Thornmaw wound affects movement only. Tactical combat comes later.
 
 **Engineer** is a capability. A specialist unit may start with it and a hero may learn it. An anchor type specifies what construction requires. For a project requiring Engineer, any eligible member at the site can provide it. A stack of two heroes without Engineer fails that requirement. Soldiers escorting a trained engineer satisfy it. A completed anchor can operate after the builders leave.
 
@@ -146,7 +146,7 @@ These are possible directions. Add only the small accommodation in the middle co
 
 **Northvale study · 19 December 2026**
 
-Aim for original, richly coloured fantasy pixel art with the overhead readability of early 1990s strategy games and a larger pixel budget. At normal zoom, the player should recognize Elin, pick out a destination and judge a route through the landscape. Keep the square grid reliable for orders while letting natural features cross its edges.
+Aim for original, richly coloured fantasy pixel art with the overhead readability of early 1990s strategy games and a larger pixel budget. At normal zoom, the player should recognize Vaelith, pick out a destination and judge a route through the landscape. Keep the square grid reliable for orders while letting natural features cross its edges.
 
 | What we saw | Direction for the next art pass |
 | --- | --- |
@@ -166,7 +166,7 @@ Give each task one player-visible outcome, a small scenario and an acceptance te
 
 ## Walking map playtest defaults · 19 December 2026
 
-Elin starts with 40 movement points. Entering meadow costs 10, forest 15 and ridge 20. Diagonals cost 14, 21 and 28 respectively. Both flanking tiles must be passable. Rivers and peaks block travel. Unused points expire on End Turn. Continue resumes a journey explicitly.
+Vaelith starts with 40 movement points. Entering meadow costs 10, forest 15 and ridge 20. Diagonals cost 14, 21 and 28 respectively. Both flanking tiles must be passable. Rivers and peaks block travel. Unused points expire on End Turn. Continue resumes a journey explicitly.
 
 Unknown ground is estimated as meadow. As each step reveals terrain, the hero stops before any blocked or unaffordable step. Check whether the estimate feels fair when a peak appears, and whether Continue feels worthwhile after several turns.
 
@@ -185,12 +185,12 @@ The [implementation sequence](IMPLEMENTATION_PLAN.md) splits discovery from the 
 | Landmark | Map coordinates | Seen from a distance | First visit |
 | --- | --- | --- | --- |
 | Ironfall Mine | 22, 17 | Abandoned mine beyond the ridge | A rich iron deposit needs protection from Highkeep. |
-| Thornmaw Lair | 20, 21 | Occupied den at the southern pass | A wolf pack guards stolen goods. |
-| Vesper Observatory | 25, 11 | Sealed building in the northeast | Elin copies an inscription. Reading the star seals is required for entry. |
+| Thornmaw Lair | 20, 21 | Occupied den at the southern pass | Defeat the pack and recover the Silver Torc. |
+| Vesper Observatory | 25, 11 | Sealed building in the northeast | Vaelith copies an inscription. Reading the star seals is required for entry. |
 
-A sighting adds the name, position and visible condition to Discoveries. Hover for a preview. Left-click a marker to keep its report available or choose a list entry to center the map. Neither changes the current journey. Moving onto a site records its finding once, even when passing through. This avoids a recurring search click. The sites cost only the underlying terrain and do not start fights, pay rewards, produce ore or unlock research yet.
+A sighting adds the name, position and visible condition to Discoveries. Hover for a preview. Left-click a marker to keep its report available or choose a list entry to center the map. Neither changes the current journey. Moving onto a site records its finding once, even when passing through. This avoids a recurring search click. Entry costs the underlying terrain. An occupied lair requires a decision before entry. Mine production and observatory research come later.
 
-Scroll the Discoveries list independently so selecting another site keeps the inspection heading visible. Reports remain available for the current session. Outside sight the marker dims, the last observation is dated and the first visit stays on record. A return refreshes the condition. Test whether a player can distinguish a report from current intelligence, explain a reason to return and find the site again without a quest marker. Before adding combat, revisit whether automatic movement should pause at a known threat.
+Scroll the Discoveries list independently so selecting another site keeps the inspection heading visible. Reports remain available for the current session. Outside sight the marker dims, the last observation is dated and the first visit stays on record. A return refreshes the condition. Test whether a player can distinguish a report from current intelligence, explain a reason to return and find the site again without a quest marker. A sighting off the route never interrupts a walk.
 
 ## Sites in a changing region
 
@@ -210,7 +210,7 @@ Most discoveries should widen the player's options. Finding a den gives the play
 
 For the first domain experiment, distinguish three questions.
 
-1. **Can Elin reach Ironfall?** A ranger can scout the deposit and leave, even if a crew could never operate there safely.
+1. **Can Vaelith reach Ironfall?** A ranger can scout the deposit and leave, even if a crew could never operate there safely.
 2. **Can Highkeep extend influence there?** Preview the fortress field, any required anchor commitment and what would lose protection elsewhere. The player can choose to hold ground before putting it to use.
 3. **Can miners work and bring ore home?** Check the worksite and its actual supply route against threats capable of reaching and harming them. For this trial an unresolved exposure prevents reliable output. A den across an impassable ridge or a guardian confined to its vault may be irrelevant.
 
@@ -230,26 +230,30 @@ Keep first-clear rewards separate from ordinary progression and repeat occupatio
 
 ## Thornmaw expedition
 
-**Proposed for stage 2 · 19 December 2026** — Use Thornmaw as one [regional site experiment](#sites-in-a-changing-region). Its pack, wound, torc and advancement are provisional scenario choices. Other lairs can have different consequences and rewards.
+**Playable in stage 2 · 19 December 2026** — Use Thornmaw as one [regional site experiment](#sites-in-a-changing-region). Its pack, wound, torc and advancement are provisional scenario choices. Other lairs can have different consequences and rewards.
 
 ### The approach
 
 The ridge offers a faster trip to Ironfall. Clearing Thornmaw opens the occupied tile and earns a lasting improvement. Guard only the lair tile in this experiment. Adjacent ground stays open under ordinary movement rules. Check whether players can bypass the encounter so easily that the pass loses its meaning.
 
-**Playable in 2A.** A red diamond marks the crossing into the first reported occupied lair on the path. The panel identifies the approach tile and forecast entry turn. Onward arrival depends on a clear passage. When only the path beyond the lair is uncharted, show an estimated onward arrival while keeping the known entry turn precise. Reports outside sight show the last observation. The warning is advisory. Current movement still enters and investigates the lair without a decision.
+**Playable in 2A.** A red diamond marks the crossing into the first reported occupied lair on the path. The panel identifies the approach tile and forecast entry turn. Onward arrival depends on a clear passage. When only the path beyond the lair is uncharted, show an estimated onward arrival while keeping the known entry turn precise. Reports outside sight show the last observation. Recheck actual occupation before entering.
 
-For the encounter step, keep the wolf pack, exact price and cache details for close inspection at the entrance. Ordinary scouting, hovering and opening Discoveries never commit to a fight.
+Reveal the wolf pack and exact price at the entrance. Keep treasure hidden until victory. Ordinary scouting, hovering and opening Discoveries never commit to a fight.
 
 ### The decision
 
+**Playable in 2C.** The forecast is deterministic. The wound reduces the stack’s next movement allowance without changing any figure’s HP. The sole hero receives the trophy. For expeditions with zero or several heroes, this trial credits the expedition and leaves the personal recipient unset.
+
 - After each revealing step, recheck the next tile. Before an affordable step into a currently occupied Thornmaw, stop on the previous tile without charging entry or recording a visit. If the step is unaffordable, use the usual End Turn and Continue flow. A sighting beside the route causes no interruption.
-- Display the decision after movement playback finishes or is skipped. Show the wolves, entry cost, expected loss and reward together. Keep the map visible. Block conflicting commands while the decision is pending. Focus Withdraw. Escape withdraws. Enter must never both accept an encounter and advance the turn.
+- Display the decision after movement playback finishes or is skipped. Show the wolves, entry cost and expected loss together. Keep the map visible. Block conflicting commands while the decision is pending. Focus Withdraw. Escape withdraws. Enter must never both accept an encounter and advance the turn.
 - **Withdraw** cancels the journey at the approach tile. Keep movement already spent, charge nothing further and leave the lair occupied. A fresh order can approach again.
-- **Engage** confirms the forecast. For the first trial Elin defeats the wolves, pays normal entry cost and suffers a wound that leaves her with 30 of 40 MP at the start of her next turn. The following turn restores the usual 40. Show this loss before engagement and in the result. Preserve that one-turn reduction in route forecasts, even when planning before End Turn. Compare this predictable cost with the value of the reward before trying random losses.
-- On victory enter the tile, record the visit, update its condition to Cleared and give Elin the **Silver Torc** from the stolen cache. Keep the trophy on her record. Its recovery earns the specialization in step 2D. If the original destination was beyond the lair, retain it for explicit Continue and recalculate after the choice. A journey ending at the lair is complete.
+- **Engage** confirms the forecast. For the first trial Vaelith defeats the wolves, pays normal entry cost and suffers a wound that leaves her with 30 of 40 MP at the start of her next turn. The following turn restores the usual 40. Show this loss before engagement and in the result. Preserve that one-turn reduction in route forecasts, even when planning before End Turn. Compare this predictable cost with the value of the reward before trying random losses.
+- On victory enter the tile, record the visit, update its condition to Cleared and give Vaelith the **Silver Torc** from the stolen cache. Keep the trophy on her record. The first clearance also earns the sole hero a specialization, independent of the item recovered. If the original destination was beyond the lair, retain it for explicit Continue and recalculate after the choice. A journey ending at the lair is complete.
 
 ### Advancement and history
 
-Try **Trailblazer** (forest entry costs 10 MP instead of 15, with normal diagonal scaling) against **Lookout** (Elin's sight radius increases from seven to nine tiles). Preview each benefit before selection. Leave ridge travel for the later research experiment. Compare route times and the first sighting of Vesper. The choice should influence a real trip.
+**Playable in 2D.** Compare **Trailblazer** (forest entry costs 10 MP instead of 15, with normal diagonal scaling) against **Lookout** (Vaelith's sight radius increases from seven to nine tiles). Show both benefits before selection. Confirm a permanent choice, or use Later or Esc and return to the starred portrait. Lookout reveals new ground immediately. Neither choice spends movement or resumes travel. Expeditions with zero or several heroes get the shared trophy and no advancement prompt in this trial. Leave ridge travel for the later research experiment. Compare route times and the first sighting of Vesper. The choice should influence a real trip.
 
-Keep occupation, first visit, treasure claimed and Elin's advancement separate. A future pack may occupy the den again without replacing the torc. Validate the pending encounter and reward eligibility in the core so stale or duplicate commands cannot charge twice or duplicate loot. Keep hidden state out of previews. Future saves must preserve the pending decision, any remaining wound and the reward history. The result and choice should appear once. Cleared sites behave like ordinary visited landmarks thereafter.
+For future treasure, draw from a random table appropriate to the cleared site’s tier on first victory. Most previews should leave the prize unknown. A specific quest or a known relic could explicitly reveal a promised reward. Northvale uses a fixed torc to keep the playtest repeatable.
+
+Keep occupation, first visit, treasure claimed and Vaelith's advancement separate. A future pack may occupy the den again without replacing the torc. Validate the pending encounter and reward eligibility in the core so stale or duplicate commands cannot charge twice or duplicate loot. Keep hidden state out of previews. Future saves must preserve the pending decision, any remaining wound and the reward history. The result and choice should appear once. Cleared sites behave like ordinary visited landmarks thereafter.

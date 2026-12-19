@@ -6,7 +6,7 @@
 
 ## What the eye should find
 
-Take the quick terrain recognition of *Master of Magic* and the inviting, richly modelled places of *Heroes of Might and Magic III* as reference points. Draw original silhouettes and architecture for Wilderlands. At a glance a player should find Elin, read the way through the pass and pick a destination. On closer inspection the timber supports at Ironfall, the eye glow at Thornmaw and the brass rings at Vesper should reward curiosity.
+Take the quick terrain recognition of *Master of Magic* and the inviting, richly modelled places of *Heroes of Might and Magic III* as reference points. Draw original silhouettes and architecture for Wilderlands. At a glance a player should find Vaelith, read the way through the pass and pick a destination. On closer inspection the timber supports at Ironfall, the eye glow at Thornmaw and the brass rings at Vesper should reward curiosity.
 
 Use a steep overhead view with north up. Show enough of the south face to read a door or cave mouth. Light falls from upper left. Keep a tight contact shadow at the feet and bias cast shadows down and right. Give terrain broad areas of related colour. Save strong value changes and small bright accents for entrances, units and points of interest. A red cloak should read before individual leaves.
 
@@ -29,7 +29,7 @@ The limits below describe the painted subject at its intended size, excluding th
 
 A future tall landmark may use **96 × 128** native pixels with its base anchored to one tile and the extra height extending north. This requires a taller frame, overlap tests and an explicit anchor. The current loader only accepts square frames.
 
-**Current exceptions.** The importer scales larger illustrations into 96-pixel frames. Elin fits a 76 × 84 box and the longest side of each building is 86. Terrain detail sprites still change size at runtime, including small crowns by doorways. For final sprites, draw distinct size variants at their intended density. Vary placement and species before stretching a cluster. Global camera zoom still applies to every layer. A shared frame size alone cannot ensure consistent brushwork.
+**Current exceptions.** The importer scales larger illustrations into 96-pixel frames. Vaelith fits a 76 × 84 box and the longest side of each building is 86. Terrain detail sprites still change size at runtime, including small crowns by doorways. For final sprites, draw distinct size variants at their intended density. Vary placement and species before stretching a cluster. Global camera zoom still applies to every layer. A shared frame size alone cannot ensure consistent brushwork.
 
 ## Colour and edges
 
@@ -40,7 +40,7 @@ Start from these material ramps in the [reference generator](../scripts/palette.
 | Woodland and grass | `#203E35` | `#799649` | `#C7CE57` |
 | River and shallows | `#19354D` | `#235B80` | `#80BFAC` |
 | Timber and brass | `#503236` | `#965837` | `#E1A755` |
-| Elin's cloak | `#461930` | `#AB2A25` | `#FB7850` |
+| Vaelith's cloak | `#461930` | `#AB2A25` | `#FB7850` |
 | Roof and snow | `#242451` | `#5366A7` | `#F5FAFC` |
 
 - Break repeated contours across tile edges. Join crowns and foothills over shared ground. Keep a one-tile glade open, a pass legible and the dry bank continuous with its neighboring soil.
@@ -51,7 +51,7 @@ Start from these material ramps in the [reference generator](../scripts/palette.
 ## How to review an asset
 
 1. Record provenance, source crop, native bounds and ground anchor. Keep full-size source material separate from the packed atlas. Rebuild with `pnpm art:pack` and review the change in the connected scene.
-2. Run `pnpm art:reference` to regenerate the [comparison images](../art/reference/). Compare at desktop width of at least 1088 CSS pixels and browser zoom 100%. Start at playing size. Use the linked magnifier to inspect Elin's bow, Ironfall's rails and the Vesper dome. On a standard display use the magnifier to inspect double-density detail.
+2. Run `pnpm art:reference` to regenerate the [comparison images](../art/reference/). Compare at desktop width of at least 1088 CSS pixels and browser zoom 100%. Start at playing size. Use the linked magnifier to inspect Vaelith's bow, Ironfall's rails and the Vesper dome. On a standard display use the magnifier to inspect double-density detail.
 3. Run `pnpm art:proof` and check [the visual fixtures](../art/README.md). Review 100%, 125% and 200% in the game. Walk east, hover Ironfall, then return west. Check route visibility, the remembered mine and the fog edge. Fractional zoom can make thin marks uneven.
 4. Check the [scene ordering and knowledge rules](ARCHITECTURE.md#optional-illustrated-map). Run type checking, tests, the build and Docker smoke suite when changing the renderer.
 

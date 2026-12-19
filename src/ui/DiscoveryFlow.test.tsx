@@ -8,7 +8,7 @@ import { App } from "./App";
 
 vi.mock("../render/map", () => ({ mount: vi.fn() }));
 
-test("inspection and recentering preserve the order until Elin investigates", async () => {
+test("inspection and recentering preserve the order until Vaelith investigates", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const host = document.createElement("div");
   document.body.append(host);

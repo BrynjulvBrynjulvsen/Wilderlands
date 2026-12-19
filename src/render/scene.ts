@@ -112,7 +112,7 @@ export function createSceneLayers(
   const siteMarkers = new Map<string, Graphics | Sprite>();
   const path = world.addChild(new Graphics());
   // The route crosses Highkeep but passes behind reported sites. Nearby
-  // treetops may overlap a facade. Elin must stay visible throughout a walk.
+  // treetops may overlap a facade. Vaelith must stay visible throughout a walk.
   if (atlas) world.swapChildren(path, landmarks);
   const foregroundTrees = world.addChild(new Container<Sprite>());
   const warning = world.addChild(new Graphics());

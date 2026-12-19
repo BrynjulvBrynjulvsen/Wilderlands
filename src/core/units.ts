@@ -10,6 +10,13 @@ export const capabilityScope = {
 } as const;
 
 export type Capability = keyof typeof capabilityScope;
+export const specializations = ["Trailblazer", "Lookout"] as const;
+export type Specialization = (typeof specializations)[number];
+export type Specialize = {
+  type: "specialize";
+  unitId: string;
+  specialization: Specialization;
+};
 
 export interface Unit {
   readonly id: string;
@@ -20,6 +27,7 @@ export interface Unit {
   readonly attackPerFigure: number;
   readonly hp: number;
   readonly capabilities: readonly Capability[];
+  readonly specialization?: "pending" | Specialization;
 }
 
 export interface Stack {
@@ -28,6 +36,34 @@ export interface Stack {
   readonly at: number;
   readonly points: number;
   readonly destination: number | null;
+  readonly woundedTurn?: number;
+}
+
+export function hasSpecialist(stack: Stack, specialization: Specialization) {
+  return stack.units.some(
+    (unit) =>
+      unit.kind === "hero" &&
+      unit.hp > 0 &&
+      unit.specialization === specialization,
+  );
+}
+
+export function learnSpecialization(
+  stack: Stack,
+  command: Specialize,
+): Stack | null {
+  const hero = stack.units.find((unit) => unit.id === command.unitId);
+  if (
+    hero?.kind !== "hero" ||
+    hero.specialization !== "pending" ||
+    !specializations.includes(command.specialization)
+  )
+    return null;
+  const trained = { ...hero, specialization: command.specialization };
+  return {
+    ...stack,
+    units: stack.units.map((unit) => (unit === hero ? trained : unit)),
+  };
 }
 
 export function maximumHealth(unit: Unit) {
@@ -59,6 +95,14 @@ export function heal(unit: Unit, amount: number): Unit {
 }
 
 function validateMember(unit: Unit) {
+  if (
+    unit.specialization !== undefined &&
+    unit.specialization !== "pending" &&
+    !specializations.includes(unit.specialization)
+  )
+    throw new Error("Unknown specialization");
+  if (unit.specialization !== undefined && unit.kind !== "hero")
+    throw new Error("Only heroes can specialize");
   if (!unit.id.trim()) throw new Error("Missing unit ID");
   if (new Set(unit.capabilities).size !== unit.capabilities.length)
     throw new Error("Duplicate unit capability");
@@ -76,7 +120,12 @@ function validateMember(unit: Unit) {
     );
 }
 
-function validateJourney({ at, destination, points }: Stack) {
+function validateJourney({ at, destination, points, woundedTurn }: Stack) {
+  if (
+    woundedTurn !== undefined &&
+    (!Number.isSafeInteger(woundedTurn) || woundedTurn < 1)
+  )
+    throw new RangeError("Invalid wound turn");
   if (!valid(at)) throw new RangeError("Invalid stack position");
   if (destination !== null && (!valid(destination) || destination === at))
     throw new RangeError("Invalid stack destination");

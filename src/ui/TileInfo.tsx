@@ -1,6 +1,6 @@
-import { x, y, type Terrain } from "../core/valley";
+import { x, y, type View } from "../core/valley";
 import type { SiteReport } from "../core/discovery";
-import { costs, type Route, type RouteWarning } from "../core/movement";
+import { terrainCost, type Route, type RouteWarning } from "../core/movement";
 import type { Scene } from "../render/scene";
 
 export function formatCoordinates(tileId: number) {
@@ -10,15 +10,17 @@ export function formatCoordinates(tileId: number) {
 }
 
 function inspectionLabel({ hover, view, inspected }: Scene) {
+  if (view.encounter) return "Entrance";
   if (hover !== null || inspected != null) return "Inspect";
   if (view.stack.destination !== null) return "Destination";
   return "Position";
 }
 
-function describeEntry(terrain: Terrain | null) {
-  if (!terrain) return "Estimated as meadow";
-  if (!Number.isFinite(costs[terrain])) return "Impassable";
-  return costs[terrain] + " MP to enter";
+function describeEntry(view: View, target: number) {
+  if (!view.terrain[target]) return "Estimated as meadow";
+  const price = terrainCost(view, target);
+  if (!Number.isFinite(price)) return "Impassable";
+  return price + " MP to enter";
 }
 
 interface TileInfoProps {
@@ -55,6 +57,7 @@ function movementStatus({ scene, target, busy, error }: TileInfoProps) {
 
 const siteLabels = {
   occupied: "Occupied",
+  cleared: "Cleared",
   empty: "Empty",
   abandoned: "Abandoned",
   sealed: "Sealed",
@@ -133,7 +136,7 @@ export function TileInfo(props: TileInfoProps) {
       <h3>{report?.name ?? name}</h3>
       <div>
         {report && terrain + " · "}
-        {describeEntry(terrain)}
+        {describeEntry(view, target)}
         {scouted && !report ? " · Scouted" : ""}
       </div>
       {report && <SiteInspection report={report} scene={scene} />}

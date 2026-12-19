@@ -600,7 +600,7 @@ test.each([
   },
 );
 
-test("reported sites stay under Elin from arrival through the next walk", async () => {
+test("reported sites stay under Vaelith from arrival through the next walk", async () => {
   const { overview } = reviewViews();
   const scene = { view: overview, route: null, selected: false, hover: null };
   const app = new Application();
@@ -667,7 +667,7 @@ test("reported sites stay under Elin from arrival through the next walk", async 
         sitePixels().every((value, index) => value === halfway[index]),
         report.name + " halfway back",
       ).toBe(true);
-      // Elin has cleared the site, but the multi-step walk is still playing.
+      // Vaelith has cleared the site, but the multi-step walk is still playing.
       layers.drawWalkFrame(west, west - 1, 0.25);
       capture(3);
       expect(

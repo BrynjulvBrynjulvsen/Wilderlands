@@ -29,10 +29,15 @@ test("a den beside the trail leaves travel unchanged while one on the pass warns
       entryTurn: 1,
       estimated: false,
     });
-    expect(
-      resolve(guarded, { type: "move", stackId: guarded.stack.id, to: target })
-        .state.stack.at,
-    ).toBe(target);
+    const order = {
+      type: "move",
+      stackId: guarded.stack.id,
+      to: target,
+    } as const;
+    expect(resolve(optional, order).state.stack.at).toBe(target);
+    const stopped = resolve(guarded, order).state;
+    expect(stopped.stack.at).toBe(origin);
+    expect(stopped.encounter?.at).toBe(pass);
   }
 });
 

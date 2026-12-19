@@ -1,6 +1,12 @@
-import { useEffect, useRef, useState, useLayoutEffect } from "react";
-import { movementBudget } from "../core/units";
-import { previewRoute, type Command } from "../core/movement";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useLayoutEffect,
+} from "react";
+import { movementBudget, type Specialize } from "../core/units";
+import { entryCost, previewRoute, type Command } from "../core/movement";
 import { createSession } from "../session/session";
 import { moves } from "../presentation/playback";
 import { mount } from "../render/map";
@@ -8,6 +14,8 @@ import { bindEndTurn } from "./keyboard";
 import "./style.css";
 import { TileInfo, formatCoordinates } from "./TileInfo";
 import { Expedition } from "./Expedition";
+import { EncounterDialog } from "./EncounterDialog";
+import { movementAtTurnStart, type Victory } from "../core/encounter";
 import { Discoveries } from "./Discoveries";
 
 export function App() {
@@ -17,6 +25,7 @@ export function App() {
   const [hover, setHover] = useState<number | null>(null);
   const [inspected, setInspected] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [victory, setVictory] = useState<Victory | null>(null);
   const [scale, setScale] = useState(100);
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
@@ -24,7 +33,12 @@ export function App() {
   const endTurn = useRef<HTMLButtonElement>(null);
   useEffect(() => bindEndTurn(endTurn.current!), []);
   const map = useRef<Awaited<ReturnType<typeof mount>> | null>(null);
-  const target = hover ?? inspected ?? view.stack.destination ?? view.stack.at;
+  const target =
+    view.encounter?.at ??
+    hover ??
+    inspected ??
+    view.stack.destination ??
+    view.stack.at;
 
   const route = selected ? previewRoute(view, target) : null;
   const scene = { view, selected, hover, route, inspected };
@@ -42,28 +56,34 @@ export function App() {
     map.current?.center();
   }
 
-  function showResolvedTurn() {
-    setView(session.view());
-    setBusy(false);
-  }
-
   function dispatch(command: Command) {
     const renderer = map.current;
-    if (busy || !renderer) return;
+    if (busy || (victory && command.type !== "specialize") || !renderer) return;
     session.dispatch(command, (facts, message) => {
       setError(message ?? "");
       if (message) return;
-      if (command.type !== "end") setInspected(null);
+      if (command.type !== "end" && command.type !== "specialize")
+        setInspected(null);
       setHover(null);
+      function showOutcome() {
+        const result = facts.find((fact) => fact.type === "victory");
+        setVictory(result?.victory ?? null);
+        setView(session.view());
+        setBusy(false);
+      }
       const walk = moves(facts);
-      if (!walk.length) return showResolvedTurn();
+      if (!walk.length) return showOutcome();
       setBusy(true);
-      renderer.play(walk, showResolvedTurn);
+      renderer.play(walk, showOutcome);
     });
   }
 
   // The renderer lives across React renders. Its callbacks need the current selection and turn.
   const latest = useRef({ selected, dispatch, scene });
+  const specialize = useCallback(
+    (command: Specialize) => latest.current.dispatch(command),
+    [],
+  );
   useLayoutEffect(() => {
     latest.current = { selected, dispatch, scene };
     map.current?.update(scene);
@@ -156,9 +176,18 @@ export function App() {
           {view.stack.units.length === 1 ? view.stack.units[0].name : "Company"}{" "}
           <span>{selected ? "Selected" : "Idle"}</span>
         </h2>
-        <Expedition stack={view.stack} busy={busy} />
+        <Expedition
+          stack={view.stack}
+          trophies={view.trophies}
+          busy={busy}
+          specialize={specialize}
+        />
         <div className="line">
-          Movement{" "}
+          {view.stack.woundedTurn === view.turn + 1
+            ? "Next turn · " +
+              movementAtTurnStart(view.stack, view.turn + 1) +
+              " MP"
+            : "Movement"}
           <div className="bar">
             <div
               style={{
@@ -185,7 +214,7 @@ export function App() {
                 Meadow <b>10</b>
               </div>
               <div>
-                Forest <b>15</b>
+                Forest <b>{entryCost(view.stack, "Forest")}</b>
               </div>
               <div>
                 Ridge <b>20</b>
@@ -208,13 +237,33 @@ export function App() {
             ref={endTurn}
             aria-keyshortcuts="Enter"
             className="primary"
-            disabled={busy || !ready}
+            disabled={busy || !ready || !!view.encounter || !!victory}
             onClick={() => dispatch({ type: "end" })}
           >
             End Turn <kbd aria-hidden="true">Enter ↵</kbd>
           </button>
         </footer>
       </aside>
+      {!busy && view.encounter && (
+        <EncounterDialog
+          encounter={view.encounter}
+          actions={{ phase: "decision", decide: dispatch, error }}
+        />
+      )}
+      {victory && (
+        <EncounterDialog
+          encounter={victory}
+          actions={{
+            phase: "victory",
+            dismiss: () => setVictory(null),
+            trophy: victory.trophy,
+            hero: view.stack.units.find(
+              (unit) => unit.id === victory.advancingHeroId,
+            ),
+            specialize,
+          }}
+        />
+      )}
       <nav>
         <span>
           <b>Right-click</b> Move

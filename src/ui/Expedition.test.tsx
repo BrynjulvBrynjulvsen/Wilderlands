@@ -31,7 +31,7 @@ test("a full stack shows individual health and opens only the right-clicked form
     value: vi.fn(),
   });
   try {
-    act(() => root.render(<Expedition stack={stack} busy={false} />));
+    act(() => root.render(<Expedition stack={stack} busy={false} specialize={vi.fn()} />));
     const icons = host.querySelectorAll(".unit-slot");
     expect(icons).toHaveLength(9);
     expect(host.querySelector(".empty-slot")).toBeNull();

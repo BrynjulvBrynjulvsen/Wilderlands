@@ -41,7 +41,7 @@ test("pick, preview and finish the same journey with and without playback", asyn
     if (playback === "skip") {
       await expect(end).toBeDisabled();
       await expect(
-        page.getByRole("button", { name: /Inspect Elin/ }),
+        page.getByRole("button", { name: /Inspect Vaelith/ }),
       ).toBeDisabled();
       await page.getByText("Skip walk").click();
       await page.clock.resume();
@@ -210,11 +210,13 @@ test("inspecting the expedition preserves travel orders and keeps Enter inside t
   await expect(page.locator(".points")).toHaveText("0 / 40");
   const grid = page.getByRole("group", { name: "Expedition units" });
   await expect(grid.locator(".empty-slot")).toHaveCount(8);
-  const icon = grid.getByRole("button", { name: "Inspect Elin · 16 / 16 HP" });
+  const icon = grid.getByRole("button", {
+    name: "Inspect Vaelith · 16 / 16 HP",
+  });
   await icon.click({ button: "right" });
-  const roster = page.getByRole("dialog", { name: "Elin" });
+  const roster = page.getByRole("dialog", { name: "Vaelith" });
   await expect(roster).toBeVisible();
-  await expect(roster.getByRole("heading", { name: "Elin" })).toBeVisible();
+  await expect(roster.getByRole("heading", { name: "Vaelith" })).toBeVisible();
   await expect(roster.locator("dd")).toHaveText(["1 / 1", "16 / 16", "6"]);
   await expect(roster.getByRole("button", { name: /Close/ })).toBeFocused();
   await page.screenshot({
@@ -233,4 +235,134 @@ test("inspecting the expedition preserves travel orders and keeps Enter inside t
   await expect(
     page.getByRole("button", { name: "Continue to 22, 17" }),
   ).toBeDisabled();
+});
+
+test("Thornmaw waits for playback, offers a safe exit and grants the torc once", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  const endTurn = page.getByRole("button", { name: "End Turn" });
+  const resume = page.getByRole("button", { name: "Continue to 20, 21" });
+  const points = page.locator(".points");
+  const dialog = page.getByRole("dialog", { name: "Thornmaw Lair" });
+  await expect(endTurn).toBeEnabled();
+  const lair = { x: 500 + 6 * 48, y: 422 + 4 * 48 };
+  async function approachLair() {
+    await page.mouse.click(lair.x, lair.y, { button: "right" });
+  }
+  await approachLair();
+  await expect(points).toHaveText("12 / 40");
+  await endTurn.click();
+  await resume.click();
+  await expect(points).toHaveText("4 / 40");
+  await endTurn.click();
+
+  const start = new Date("2026-01-01T12:00:00Z");
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 1000));
+  await resume.click();
+  await expect(dialog).not.toBeVisible();
+  await page.getByText("Skip walk").click();
+  await page.clock.resume();
+  await expect(dialog).toContainText("Wolf pack");
+  await expect(dialog).toContainText("15 MP");
+  await expect(dialog).toContainText("30 / 40 MP");
+  await expect(dialog).not.toContainText(/Silver Torc|Treasure|Recovered/);
+  await expect(dialog.getByRole("button", { name: "Withdraw" })).toBeFocused();
+  await expect(endTurn).toBeDisabled();
+  await expect(points).toHaveText("19 / 40");
+  await page.screenshot({
+    path: info.outputPath("approach.png"),
+    scale: "css",
+  });
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(resume).toHaveCount(0);
+  await expect(points).toHaveText("19 / 40");
+  await expect(page.locator(".info")).toContainText("Position 19, 21");
+
+  await approachLair();
+  await dialog.getByRole("button", { name: "Withdraw" }).click();
+  await expect(dialog).not.toBeVisible();
+  await approachLair();
+  await dialog.getByRole("button", { name: "Engage" }).focus();
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await expect(dialog).toContainText("Defeated");
+  await expect(dialog).toContainText("Silver Torc");
+  await expect(dialog).toContainText("30 / 40 MP");
+  await expect(page.locator(".turn")).toHaveText("Turn 3");
+  await expect(points).toHaveText("4 / 40");
+  await page.screenshot({ path: info.outputPath("victory.png"), scale: "css" });
+  const confirm = dialog.getByRole("button", { name: "Confirm" });
+  await expect(confirm).toBeDisabled();
+  await dialog.getByRole("radio", { name: /Trailblazer/ }).check();
+  await confirm.click();
+  await expect(page.locator(".info")).toContainText("Forest · 10 MP to enter");
+  await expect(page.locator(".report")).toContainText("Cleared");
+  await page
+    .getByRole("button", { name: /Inspect Vaelith/ })
+    .click({ button: "right" });
+  await expect(page.getByRole("dialog", { name: "Vaelith" })).toContainText(
+    "Trailblazer",
+  );
+  await expect(page.getByRole("dialog", { name: "Vaelith" })).toContainText(
+    "Silver Torc",
+  );
+  await page.keyboard.press("Escape");
+  await endTurn.click();
+  await expect(points).toHaveText("30 / 40");
+  await endTurn.click();
+  await expect(points).toHaveText("40 / 40");
+});
+
+test("winning on a through-route waits for an explicit Continue", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const endTurn = page.getByRole("button", { name: "End Turn" });
+  await expect(endTurn).toBeEnabled();
+  const center = { x: 500, y: 422 };
+  const tileSize = 48;
+  await page.mouse.click(center.x + 6 * tileSize, center.y + 4 * tileSize, {
+    button: "right",
+  });
+  const resume = page.getByRole("button", { name: "Continue to 20, 21" });
+  await endTurn.click();
+  await resume.click();
+  await endTurn.click();
+  await resume.click();
+  const dialog = page.getByRole("dialog", { name: "Thornmaw Lair" });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await endTurn.click();
+  await page.mouse.click(center.x + 7 * tileSize, center.y + 4 * tileSize, {
+    button: "right",
+  });
+  await dialog.getByRole("button", { name: "Engage" }).click();
+  await page.setViewportSize({ width: 1284, height: 600 });
+  await expect(dialog.getByRole("button", { name: "Confirm" })).toBeInViewport({
+    ratio: 1,
+  });
+  await dialog.getByRole("button", { name: "Later" }).click();
+  await page
+    .getByRole("button", { name: /Inspect Vaelith/ })
+    .click({ button: "right" });
+  const details = page.getByRole("dialog", { name: "Vaelith" });
+  await details.getByRole("radio", { name: /Lookout/ }).check();
+  await details.getByRole("button", { name: "Confirm" }).click();
+  await expect(details).not.toBeVisible();
+  await page.setViewportSize({ width: 1284, height: 820 });
+  await expect(page.locator(".points")).toHaveText("25 / 40");
+  const onward = page.getByRole("button", { name: "Continue to 21, 21" });
+  await expect(onward).toBeEnabled();
+  await onward.click();
+  await expect(page.locator(".info")).toContainText("Position 21, 21");
+  await expect(dialog).not.toBeVisible();
+  await page.mouse.click(center.x + 6 * tileSize, center.y + 4 * tileSize, {
+    button: "right",
+  });
+  await expect(page.locator(".report")).toContainText("Cleared");
+  await expect(dialog).not.toBeVisible();
 });

@@ -5,13 +5,13 @@ Use Node 24 or 26 and pnpm 12. Run `pnpm install` and `pnpm dev`, then open the 
 ## Playtest
 
 1. Drag the map and zoom with the wheel. Click the red hero if deselected.
-2. Hover five tiles east of Elin at (19, 17). Check that the ridge shows arrival on turn 2. Gold marks this turn's steps.
+2. Hover five tiles east of Vaelith at (19, 17). Check that the ridge shows arrival on turn 2. Gold marks this turn's steps.
 3. Right-click there. Expect 0/40 after walking. Press Enter once, then click Continue. Expect 20/40 on the ridge.
 4. Reload and repeat with Skip walk and the End Turn button. Try a snowy peak and an uncharted destination. Check tile seams, selection borders and route alignment at different zoom levels.
 
 ## Expedition playtest
 
-Find Elin in the first slot of the 3 × 3 grid on the right. Hover for exact HP and right-click her portrait to inspect figures, health and attack. A regular click or Enter on the focused portrait also opens details. Press Esc, right-click Ironfall (22, 17) on the map and wait for the walk to finish. Inspect Elin again and check that the expedition has moved and spent its movement. Close the panel. The turn and the Continue order should be unchanged. Enter activates the focused control while the dialog is open.
+Find Vaelith in the first slot of the 3 × 3 grid on the right. Hover for exact HP and right-click her portrait to inspect figures, health and attack. A regular click or Enter on the focused portrait also opens details. Press Esc, right-click Ironfall (22, 17) on the map and wait for the walk to finish. Inspect Vaelith again and check that the expedition has moved and spent its movement. Close the panel. The turn and the Continue order should be unchanged. Enter activates the focused control while the dialog is open.
 
 ## Checks
 
@@ -36,7 +36,7 @@ On a machine with native browser support, an alternative is `pnpm exec playwrigh
 
 ## Discovery playtest
 
-Scout east from Highkeep. Hover a landmark, click to inspect it or choose its name in Discoveries to center the map. Right-click the site to travel. Elin investigates on arrival. Reports last until reload.
+Scout east from Highkeep. Hover a landmark, click to inspect it or choose its name in Discoveries to center the map. Right-click the site to travel. Vaelith investigates on arrival. Reports last until reload.
 
 For a repeatable check, right-click (22, 17) from the start. Inspect Thornmaw Lair from the list after the first walk. The Continue button should still target Ironfall Mine. End Turn and Continue twice. On turn 3, check the mine finding and the new observatory sighting. Return to Highkeep and inspect the mine again for a dated report.
 
@@ -44,9 +44,17 @@ For a repeatable check, right-click (22, 17) from the start. Inspect Thornmaw La
 
 From a fresh game, right-click Ironfall (22, 17). After the walk, select Thornmaw in Discoveries. Look for a red diamond at the crossing from (19, 21) and an entry forecast for turn 4. Select Ironfall to compare the unguarded ridge route.
 
-To preview a crossing, select Thornmaw again, end the turn and right-click the tile immediately west of the lair (19, 21). After Elin walks, hover one tile east of the lair (21, 21). The panel should show the danger and a conditional arrival. Hover (25, 20) to extend the route into unknown ground. Entry should still show turn 4 and the estimated arrival if clear should show turn 5. Continue should still point west of the lair. Warnings are advisory in this version. Elin can still walk through an occupied site.
+To preview a crossing, select Thornmaw again, end the turn and right-click the tile immediately west of the lair (19, 21). After Vaelith walks, hover one tile east of the lair (21, 21). The panel should show the danger and a conditional arrival. Hover (25, 20) to extend the route into unknown ground. Entry should still show turn 4 and the estimated arrival if clear should show turn 5. Continue should still point west of the lair. Vaelith stops before entering an occupied lair.
 
 At a window height of 720 or 600 pixels, scroll Discoveries and select Thornmaw twice. Check that the report heading, entry turn and End Turn stay visible.
+
+## Thornmaw playtest
+
+1. Reload and right-click (20, 21) directly from the starting position. Use End Turn and Continue twice. On turn 3 Vaelith should stop at (19, 21) with 19 MP. Try Skip walk on the last approach.
+2. Press Esc to withdraw. Verify the destination disappears and all 19 MP remain. Right-click the lair again and choose Engage. Compare the 15 MP entry forecast with the 4 MP left after victory. The Silver Torc should first appear with the victory result.
+3. Choose Trailblazer and confirm. Check the 10 MP forest cost and the Cleared report. Right-click Vaelith’s portrait to find her specialization and trophy. Order a return to Highkeep (11, 17). Expect 30 MP at the start of turn 4, then 40 on turn 5. Continue home for arrival on turn 6. Repeat with Lookout for arrival on turn 7.
+4. Alternatively, choose Later and travel from the lair to (22, 19). On turn 5, right-click the starred portrait and confirm Lookout. Vesper should appear immediately in Discoveries. Trailblazer leaves it unseen from here.
+5. To test a through-route, repeat step 1, withdraw, end the turn and right-click (21, 21). Engage and choose Later. Vaelith waits on the lair until you explicitly Continue. Returning to the cleared tile gives no second reward.
 
 See the [implementation sequence](docs/IMPLEMENTATION_PLAN.md) for the current milestone and playtest questions.
 
