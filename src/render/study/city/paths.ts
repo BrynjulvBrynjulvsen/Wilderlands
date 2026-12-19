@@ -1,23 +1,23 @@
 import type { Graphics } from "pixi.js";
-import type { DistrictKind } from "../../../core/city/placement";
 import { tile, x, y, type View } from "../../../core/valley";
 import { tilePixels } from "../../camera";
 import { knownGround, variation } from "../landscape";
 
 type Mode = "connected" | "study";
-type Destination = DistrictKind | "road" | "keep";
+type Destination = "farm" | "yard" | "road" | "keep";
 type Link = { from: number; to: number; destination: Destination };
 const half = tilePixels / 2;
 
-function marketLinks(view: View, markets: number[]) {
+function yardLinks(view: View, yards: number[]) {
   const terrain = knownGround(view);
   const destinations = new Map<number, Destination>();
-  for (const { at, kind } of view.city.districts) destinations.set(at, kind);
+  for (const { at, kind } of view.city.districts)
+    destinations.set(at, kind === "farm" ? "farm" : "yard");
   for (const road of view.roads) destinations.set(road, "road");
   destinations.set(view.fortress, "keep");
 
   const links: Link[] = [];
-  for (const from of markets) {
+  for (const from of yards) {
     for (const [dx, dy] of [
       [1, 0],
       [0, 1],
@@ -30,16 +30,16 @@ function marketLinks(view: View, markets: number[]) {
       const to = tile(column, row);
       const destination = destinations.get(to);
       // An existing road covers the link to a road or the keep. When only
-      // one market has a road, let the other draw the approach to it.
+      // one yard has a road, let the other draw the approach to it.
       if (
         view.roads.has(from) &&
         (destination === "road" ||
           destination === "keep" ||
-          destination === "market")
+          destination === "yard")
       )
         continue;
       // For two pedestrian yards the lower tile index owns the crossing.
-      if (!destination || (destination === "market" && from > to)) continue;
+      if (!destination || (destination === "yard" && from > to)) continue;
       links.push({ from, to, destination });
     }
   }
@@ -81,7 +81,7 @@ function scuffYard(layer: Graphics, at: number, paint: Paint) {
 
 const endDistance: Record<Destination, number> = {
   farm: half + 6, // only the feathered headland
-  market: tilePixels - 10,
+  yard: tilePixels - 10,
   road: tilePixels - 2,
   keep: tilePixels,
 };
@@ -135,13 +135,13 @@ export function drawCityPaths(
   mode: Mode = "connected",
 ) {
   layer.clear();
-  const markets = view.city.districts
-    .filter(({ at, kind }) => kind === "market" && view.terrain[at])
+  const yards = view.city.districts
+    .filter(({ at, kind }) => kind !== "farm" && view.terrain[at])
     .map(({ at }) => at)
     .sort((a, b) => a - b);
-  if (!markets.length) return;
-  for (const at of markets) scuffYard(layer, at, pigment(view, mode, at));
-  for (const link of marketLinks(view, markets)) {
+  if (!yards.length) return;
+  for (const at of yards) scuffYard(layer, at, pigment(view, mode, at));
+  for (const link of yardLinks(view, yards)) {
     drawLink(
       layer,
       link,

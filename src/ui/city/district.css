@@ -67,3 +67,7 @@
   color: var(--gold);
   border-color: var(--gold);
 }
+.district .project-kinds button {
+  padding: 6px 2px;
+  font-size: 13px;
+}

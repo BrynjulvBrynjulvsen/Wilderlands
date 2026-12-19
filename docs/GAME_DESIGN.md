@@ -225,9 +225,9 @@ The same history can create opportunities. For example, a city where smiths and 
 
 ### Playable district rules
 
-Highkeep begins with two unimproved farms. Each turn, place one permanent farm or market on known, controlled, unoccupied meadow or add one compatible building to a controlled district without a visiting expedition. Roads, districts and buildings share one free construction allowance. A wagon road occupies its own layer. Both building slots remain usable whether the district or the road comes first. Wagons spend one haul point entering road tiles instead of two. Expedition movement is unchanged.
+Highkeep begins with two unimproved farms. Each turn, place one permanent district on known, controlled, unoccupied meadow or add one compatible building to a controlled district without a visiting expedition. Roads, districts and buildings share one free construction allowance. A wagon road occupies its own layer. Both building slots remain usable whether the district or the road comes first. Wagons spend one haul point entering road tiles instead of two. Expedition movement is unchanged.
 
-Choose **Districts → Road** to extend the network one tile along a shared edge from Highkeep or an existing road. Use known, controlled meadow clear of sites, towers and the expedition. Farms and markets are eligible even when both slots are full. Built roads are permanent. Existing supply orders keep their paths and benefit immediately where the road follows them. Construction checks control at placement. Later loss of influence leaves production unchanged in this experiment.
+Choose **Districts → Road** to extend the network one tile along a shared edge from Highkeep or an existing road. Use known, controlled meadow clear of sites, towers and the expedition. All districts are eligible even when both slots are full. Built roads are permanent. Existing supply orders keep their paths and benefit immediately where the road follows them. Construction checks control at placement. Later loss of influence leaves production unchanged in this experiment.
 
 Each farm sends one food to Highkeep at turn end, plus one if any market shares an edge with it. Markets reduce spoilage. Each district starts with two empty slots. Buildings are permanent and unique within a district. Choose the district in **Districts**, then select an improvement to see its placement, affected tiles and net income before confirming. Different services combine. A second source of the same service gives a farm no extra benefit.
 
@@ -235,11 +235,13 @@ Each farm sends one food to Highkeep at turn end, plus one if any market shares 
 | --- | --- | --- |
 | Granary | Farm | +2 on its own farm if any market shares an edge |
 | Windmill | Farm | +1 on each bordering farm |
-| Well | Either | +1 on its own farm and each bordering farm |
+| Well | Any district | +1 on its own farm and each bordering farm |
 | Market hall | Market | +1 on each bordering farm |
-| Warehouse | Market | +2 on the market if a known wagon road crosses it or shares an edge, once per warehouse |
+| Warehouse | Any district except a farm | +2 in its district if a known wagon road crosses it or shares an edge, once per warehouse |
 
-A zero-gain investment can become useful later. Cottages and stalls are incidental scenery. Local paths link market paving to neighboring fields, markets, roads and the keep. Only wagon roads affect supply costs. Food accumulates without consumption for now. Docks are a future opportunity, so reserving a riverbank has no immediate reward.
+The [neighborhood study](../README.md#neighborhood-playtest) adds three residential densities (cottages, terraces, tenements), commercial shops, smithies and industry. Shops do not provide the open market’s farm service. These six districts start with no income. Wells and warehouses give them a provisional use until we test population, employment and production. Ordinary houses, stalls and workshops describe land use and consume no investment slots. Choose density at placement. Conversion remains open.
+
+A zero-gain investment can become useful later. Local paths link developed yards to neighboring fields, districts, roads and the keep. Only wagon roads affect supply costs. Food accumulates without consumption for now. Docks are a future opportunity, so reserving a riverbank has no immediate reward.
 
 ### Questions for a future playtest
 

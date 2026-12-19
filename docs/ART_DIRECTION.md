@@ -45,6 +45,8 @@ The developed city test measures each painted building at double density, counti
 
 Match the upper-left daylight, roof highlights, painted shadows and pixel detail of adjacent buildings. Let a few strong cues carry recognition at 100%. For markets, keep the striped awnings legible, vary vendor positions around the hall and break up the cobbles at the grass line. Keep an open lane to the steps. Footpaths fade at the field headland. Keep them quieter than wagon roads. Keep additions at stable slot anchors. A new road through an existing district can rearrange its buildings. Show this arrangement in the preview. Keep wheel tracks visible between corner plots, including at bends and intersections. Later road branches should leave roadside buildings in place.
 
+For the [neighborhood study](../art/README.md#developed-city) use gardens and visible turf at low density, more roof coverage in terraces and taller facades around paved courts at high density. Keep both wagon lanes readable at junctions. Ordinary structures should stay subordinate to the fortress even in groups. Cap visible width and height as a fraction of Highkeep at 40% for lumber, 45% for gardens and cottages, 50% for villas, townhouses and shops, 55% for rowhouses, merchant houses and workshops, and 60% for tenements, smithies and furnaces. Check the silhouettes again after any packing change.
+
 ### Independent city art review
 
 For new or revised city features affecting the map, follow the [city review workflow](DEVELOPMENT_WORKFLOW.md#city-art-review). Run `pnpm art:city` for the [developed city](../art/README.md#developed-city) and include the feature in the fixture. Inspect the normal scene first. Check the following at both densities.

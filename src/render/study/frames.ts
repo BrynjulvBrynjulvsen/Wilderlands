@@ -49,6 +49,19 @@ export const frames = [
   "windmill",
   "warehouse",
   "well",
+  "cottage",
+  "villa",
+  "garden",
+  "townhouse",
+  "rowhouse",
+  "tenement",
+  "smithy",
+  "furnace",
+  "workshop",
+  "merchant",
+  "shop",
+  "lumber",
+  "paving",
 ] as const;
 export const columns = 6;
 export const bank = { north: 1, east: 2, south: 4, west: 8 };

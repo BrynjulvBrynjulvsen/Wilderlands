@@ -10,6 +10,8 @@ import {
   previewRoad,
   previewConstruction,
 } from "../../core/city/placement";
+import { cityShowcase } from "../../core/city/showcase";
+import { planNeighborhoods } from "./city/neighborhoods";
 import { planMarkets, districtSizes } from "./city/structures";
 import type { Building } from "../../core/city/buildings";
 import { planFarms } from "./city/farms";
@@ -1070,6 +1072,11 @@ test.each([1, 2])(
           );
       });
       await saveProof(comparison, "road-market-" + resolution + "x");
+
+      const neighborhood = snapshot(cityShowcase());
+      layers.world.position.set(-7 * tilePixels, -12 * tilePixels);
+      layers.update({ ...scene, view: neighborhood }, false);
+      await saveProof(canvas, "neighborhoods-" + resolution + "x");
     } finally {
       app.destroy(false, { children: true });
       layers.destroyTextures();
@@ -1165,6 +1172,18 @@ test("developed city buildings stay subordinate to Highkeep", async () => {
     }
     const keep = silhouette("fortress", tilePixels);
     const limits = {
+      cottage: 0.45,
+      villa: 0.5,
+      garden: 0.45,
+      townhouse: 0.5,
+      rowhouse: 0.55,
+      tenement: 0.6,
+      merchant: 0.55,
+      shop: 0.5,
+      smithy: 0.6,
+      workshop: 0.55,
+      furnace: 0.6,
+      lumber: 0.4,
       marketHall: 0.6,
       farmhouse: 0.45,
       granary: 0.35,
@@ -1176,6 +1195,7 @@ test("developed city buildings stay subordinate to Highkeep", async () => {
     const buildings = [
       ...planFarms(view).buildings,
       ...planMarkets(view).buildings,
+      ...planNeighborhoods(snapshot(cityShowcase())).buildings,
     ];
     const measured = new Set<string>();
     for (const { frame, diameter } of buildings) {

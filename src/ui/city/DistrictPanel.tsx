@@ -15,7 +15,28 @@ import {
   type DistrictPreview,
 } from "../../core/city/placement";
 import { formatCoordinates } from "../TileInfo";
+import { districtName } from "./names";
 import "./district.css";
+
+const projects: readonly ProjectKind[] = [
+  "farm",
+  "market",
+  "road",
+  "cottages",
+  "terraces",
+  "tenements",
+  "shops",
+  "smithies",
+  "industry",
+];
+const character = {
+  cottages: "Low-density homes with kitchen gardens.",
+  terraces: "Medium-density rows of townhouses.",
+  tenements: "High-density housing around shared courts.",
+  shops: "A commercial street lined with merchants’ shops.",
+  smithies: "Open forges with timber and work yards.",
+  industry: "Furnaces and workshops around a service yard.",
+};
 
 interface Props {
   view: View;
@@ -36,8 +57,7 @@ function Effects({ plan }: Pick<Props, "plan">) {
       <>
         <strong>Wagon road · 1 haul point instead of 2</strong>
         <p>
-          Farms and markets keep both building slots. Expedition movement is
-          unchanged.
+          Districts keep both building slots. Expedition movement is unchanged.
         </p>
         {plan.gains.map((gain) => (
           <div className="district-farm" key={gain.at}>
@@ -66,10 +86,15 @@ function Effects({ plan }: Pick<Props, "plan">) {
             <div key={at}>Farm {formatCoordinates(at)} · Already served</div>
           ))}
         </>
-      ) : (
+      ) : plan.kind === "farm" ? (
         <div>
           1 base food, plus bonuses from nearby districts and buildings.
         </div>
+      ) : (
+        <p>
+          {character[plan.kind]} Visual study · Only wells and warehouses affect
+          food.
+        </p>
       )}
       {plan.rivers.length > 0 ? (
         <p className="district-river">
@@ -96,7 +121,7 @@ export function DistrictPanel({
   build,
   close,
 }: Props) {
-  const name = { market: "Market", farm: "Farm", road: "Road" }[plan.kind];
+  const name = districtName(plan.kind);
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => heading.current?.focus(), []);
   return (
@@ -112,26 +137,21 @@ export function DistrictPanel({
           ? "Extend from Highkeep or a road onto controlled meadow, including existing districts."
           : "Choose a meadow or click a district to add buildings."}
       </p>
-      <small>Construction</small>
+      <small>
+        {plan.existing && placementKind !== "road"
+          ? `On open land · ${districtName(placementKind)}`
+          : "Construction"}
+      </small>
       <div className="district-options project-kinds">
-        <button
-          aria-pressed={placementKind === "farm"}
-          onClick={() => kind("farm")}
-        >
-          Farm
-        </button>
-        <button
-          aria-pressed={placementKind === "market"}
-          onClick={() => kind("market")}
-        >
-          Market
-        </button>
-        <button
-          aria-pressed={placementKind === "road"}
-          onClick={() => kind("road")}
-        >
-          Road
-        </button>
+        {projects.map((project) => (
+          <button
+            key={project}
+            aria-pressed={placementKind === project}
+            onClick={() => kind(project)}
+          >
+            {districtName(project)}
+          </button>
+        ))}
       </div>
       <div className="district-options">
         <button

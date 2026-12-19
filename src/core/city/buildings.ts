@@ -27,6 +27,12 @@ export type Building = keyof typeof buildings;
 export const options: Record<DistrictKind, readonly Building[]> = {
   farm: ["granary", "windmill", "well"],
   market: ["marketHall", "warehouse", "well"],
+  cottages: ["well", "warehouse"],
+  terraces: ["well", "warehouse"],
+  tenements: ["well", "warehouse"],
+  shops: ["well", "warehouse"],
+  smithies: ["well", "warehouse"],
+  industry: ["well", "warehouse"],
 };
 export type Construct = { type: "construct"; at: number; building: Building };
 
@@ -48,7 +54,7 @@ export function foodByDistrict({ city, roads }: Economy) {
   for (const district of city.districts) {
     const edges = sharedEdges(district.at);
     const has = (building: Building) => district.buildings.includes(building);
-    if (district.kind === "market") {
+    if (district.kind !== "farm") {
       income.set(
         district.at,
         has("warehouse") &&

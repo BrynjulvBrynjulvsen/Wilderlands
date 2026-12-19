@@ -13,7 +13,17 @@ import type { View } from "../valley";
 
 export const farmMarket = tile(12, 15);
 export const riverMarket = tile(9, 15);
-export type DistrictKind = "farm" | "market";
+export const districtKinds = [
+  "farm",
+  "market",
+  "cottages",
+  "terraces",
+  "tenements",
+  "shops",
+  "smithies",
+  "industry",
+] as const;
+export type DistrictKind = (typeof districtKinds)[number];
 export type ProjectKind = DistrictKind | "road";
 export type District = {
   kind: DistrictKind;
@@ -193,7 +203,7 @@ export function buildDistrict(
   view: View,
   { at, kind }: BuildDistrict,
 ): City | string {
-  if (kind !== "farm" && kind !== "market") return "Unknown district.";
+  if (!districtKinds.includes(kind)) return "Unknown district.";
   const plan = previewDistrict(view, at, kind);
   if (plan.blocked) return plan.blocked;
   if (plan.unavailable) return plan.unavailable;

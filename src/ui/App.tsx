@@ -9,6 +9,7 @@ import {
 } from "react";
 import { movementBudget, type Specialize } from "../core/units";
 import { entryCost, previewRoute, type Command } from "../core/movement";
+import { cityShowcase } from "../core/city/showcase";
 import { createSession } from "../session/session";
 import { moves } from "../presentation/playback";
 import { mount } from "../render/map";
@@ -41,7 +42,11 @@ import {
 import { Discoveries } from "./Discoveries";
 
 export function App() {
-  const [session] = useState(() => createSession());
+  const [session] = useState(() => {
+    const showcase =
+      new URLSearchParams(window.location.search).get("city") === "developed";
+    return createSession(showcase ? cityShowcase() : undefined);
+  });
   const [view, setView] = useState(session.view);
   const [selected, select] = useState(true);
   const [hover, setHover] = useState<number | null>(null);

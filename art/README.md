@@ -6,7 +6,7 @@
 
 [Art direction and pixel budgets](../docs/ART_DIRECTION.md) · [Interactive comparison](http://127.0.0.1:5173/art/reference/). Rebuild the reference images with `pnpm art:reference` after packing the atlas.
 
-Keep PixiJS for the next art pass. See the [visual decisions](../docs/GAME_DESIGN.md#visual-direction) and [rendering architecture](../docs/ARCHITECTURE.md#optional-illustrated-map). The renderer already positions sprites on a square grid. The placeholder string patterns are a way to draw temporary textures. Replacing them with a PNG atlas requires no change to the simulation, camera math or input. The current trial uses a single 576 × 1248 texture with 77 frames, about 2.74 MiB of decoded RGBA pixels before renderer overhead. Actual GPU memory use remains unmeasured.
+Keep PixiJS for the next art pass. See the [visual decisions](../docs/GAME_DESIGN.md#visual-direction) and [rendering architecture](../docs/ARCHITECTURE.md#optional-illustrated-map). The renderer already positions sprites on a square grid. The placeholder string patterns are a way to draw temporary textures. Replacing them with a PNG atlas requires no change to the simulation, camera math or input. The current trial uses a single 576 × 1440 texture with 90 frames, about 3.16 MiB of decoded RGBA pixels before renderer overhead. Actual GPU memory use remains unmeasured.
 
 ## Review at gameplay scale
 
@@ -71,6 +71,8 @@ Compare the [terrain surrounding towers](proofs/foundations-1x.png) at normal an
 Inspect [Ironfall at double density](proofs/ironfall.png). A foreground oak overlaps the lower left stones while the rails and roof stay clear. The connected study estimates trunk depth from each cluster's painted base. Adjust the foundation and entrance measurements in `landscape.ts` if the sprite proportions change.
 
 ## Developed city
+
+Compare [neighborhoods at 1×](proofs/neighborhoods-1x.png) and [2×](proofs/neighborhoods-2x.png) with the [playable layout](http://127.0.0.1:5173/?city=developed). Look for gardens giving way to tall roofs, an open market beside shop fronts, and the difference between smithies and the eastern furnace yards. The offline painters in `scripts/housing-art.ts`, `scripts/workshop-art.ts` and `scripts/paving.ts` feed the shared atlas.
 
 Run `pnpm art:city` after packing artwork. This subset of `pnpm art:proof` renders Highkeep at [normal density](proofs/developed-city-1x.png) and [double density](proofs/developed-city-2x.png). It includes 16 farms, five markets with zero to two investments, all five building choices, shared footpaths, the keep, a tower, the expedition and the supply road between river and woodland. Inspect the crossroads market beside Highkeep, the windmill east of it and the bend through the southern fields. Compare the same central market [under Vaelith](proofs/occupied-city-1x.png) and [at double density](proofs/occupied-city-2x.png). This fully charted test layout leaves the campaign unchanged. Keep it stable for comparisons and add examples of new features. See the [independent review checklist](../docs/ART_DIRECTION.md#independent-city-art-review).
 

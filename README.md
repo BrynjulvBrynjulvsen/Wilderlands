@@ -31,6 +31,12 @@ From a fresh game open **Districts** and build a market at **Farmland** (13, 16)
 
 Alternatively build a **Well** instead of the warehouse. Preview a second well on the western farm and check how existing coverage changes its value. Compare the roads and footpaths with the [developed city proof](art/README.md#developed-city).
 
+## Neighborhood playtest
+
+Open [developed Highkeep](http://127.0.0.1:5173/?city=developed) for a playable city of 30 districts. Follow the western gardens through the taller houses near the keep to the eastern furnaces. Try identifying each trade before selecting it in **Districts**. Compare the crossroads at 100% and 200%.
+
+In a [fresh valley](http://127.0.0.1:5173/), choose **Districts** and switch between **Cottages**, **Terraces** and **Tenements** on the same meadow. Click the road east of Highkeep and build one. Next turn add a warehouse. The new districts test scale and density. Only their optional wells and warehouses affect food.
+
 ## Checks
 
 Run `pnpm typecheck`, `pnpm test` and `pnpm build`. These checks require no browser.

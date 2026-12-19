@@ -1,3 +1,4 @@
+import { districtName } from "./city/names";
 import { buildings } from "../core/city/buildings";
 import { x, y, type View } from "../core/valley";
 import { earthNode, type SiteReport } from "../core/discovery";
@@ -145,9 +146,7 @@ export function TileInfo(props: TileInfoProps) {
     (district) => district.at === target,
   );
   const name = district
-    ? district.kind === "farm"
-      ? "Farm"
-      : "Market"
+    ? districtName(district.kind)
     : target === view.fortress
       ? "Highkeep Fortress"
       : (terrain ?? "Uncharted");

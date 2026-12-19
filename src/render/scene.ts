@@ -1,10 +1,11 @@
+import { planNeighborhoods } from "./study/city/neighborhoods";
 import { Application, Container, Graphics, Sprite, Texture } from "pixi.js";
 import { x, y, type View, type Terrain } from "../core/valley";
 import type { DistrictPreview } from "../core/city/placement";
 import { drawRoads, sameRoads } from "./study/roads";
 import {
   planMarkets,
-  type MarketYard,
+  type CityYard,
   type DistrictBuilding,
 } from "./study/city/structures";
 import { planFarms } from "./study/city/farms";
@@ -355,8 +356,12 @@ export function createSceneLayers(
     )
       fields.children[index].visible = false;
     const markets = planMarkets(view);
-    drawDetails(yards, markets.yards, atlas);
-    const buildings = farms.buildings.concat(markets.buildings);
+    const urban = planNeighborhoods(view);
+    drawDetails(yards, markets.yards.concat(urban.yards), atlas);
+    const buildings = farms.buildings.concat(
+      markets.buildings,
+      urban.buildings,
+    );
     drawDetails(districtBuildings, buildings, atlas);
     if (!atlas.connected) return;
     const { background, foreground } = planForeground(view, details, buildings);
@@ -366,7 +371,7 @@ export function createSceneLayers(
 
   function drawDetails(
     layer: Container<Sprite>,
-    details: readonly (Detail | DistrictBuilding | MarketYard)[],
+    details: readonly (Detail | DistrictBuilding | CityYard)[],
     atlas: StudyAtlas,
   ) {
     details.forEach((detail, index) => {

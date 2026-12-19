@@ -211,3 +211,43 @@ test("roadside districts retain both slots and a road can extend through a stand
     scale: "css",
   });
 });
+
+test("compare housing densities, settle beside a road and tour developed Highkeep", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  const districts = page.getByRole("button", { name: "Districts" });
+  const panel = page.getByRole("complementary", { name: "District preview" });
+  const choose = (name: string) =>
+    panel.getByRole("button", { name, exact: true }).click();
+  await districts.click();
+  for (const kind of [
+    "Cottages",
+    "Terraces",
+    "Tenements",
+    "Shops",
+    "Smithies",
+    "Industry",
+  ]) {
+    await choose(kind);
+    await expect(panel.getByRole("heading")).toHaveText(kind);
+    await expect(panel).toContainText("+0 food per turn");
+  }
+  await choose("Tenements");
+  await page.mouse.click(548, 422);
+  await expect(panel).toContainText("Wagon road");
+  await choose("Build tenements");
+  await districts.click();
+  await page.mouse.click(548, 422);
+  await expect(panel.getByRole("heading")).toHaveText("Tenements");
+  await expect(panel.getByText("Empty slot")).toHaveCount(2);
+  await page.goto("/?city=developed");
+  await expect(districts).toBeEnabled();
+  await districts.click();
+  await page.mouse.click(548, 422);
+  await expect(panel.getByRole("heading")).toHaveText("Shops");
+  await page.screenshot({
+    path: info.outputPath("city-tour.png"),
+    scale: "css",
+  });
+});

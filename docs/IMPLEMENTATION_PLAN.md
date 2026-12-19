@@ -16,7 +16,7 @@ In roughly twenty turns, can a player discover a place, return home with a reaso
 | 5 · Changing wilderness | Let one roaming band occupy an abandoned site. Preserve the prior victory and loot history. Update the report on renewed contact. | A returning player can account for what changed and may reroute, intervene or leave the band alone. No recurring obligation to farm the camp. |
 | 6 · Remote sanctuary | Try one specialized outpost at the observatory. Give it a limited local benefit and a destination beyond the old frontier. | A new expedition becomes feasible while the intervening valley remains wild. No second city queue. |
 
-The [building slots experiment](../README.md#building-slots-playtest) separates land use from investment. Compare two permanent slots against three choices on farms and markets. Check whether shared services, road access and the yield preview change where the next district goes. The [road experiment](../README.md#road-playtest) allows wagon access through developed districts and construction in either order. Food spending, upgraded roads and construction costs remain open.
+The [building slots experiment](../README.md#building-slots-playtest) separates land use from investment. Compare two permanent slots against three choices on farms and markets. Check whether shared services, road access and the yield preview change where the next district goes. The [road experiment](../README.md#road-playtest) allows wagon access through developed districts and construction in either order. Use the [neighborhood study](../README.md#neighborhood-playtest) to judge housing density and trades at normal zoom before adding residents or jobs. Food spending, upgraded roads and construction costs remain open.
 
 ## Stage 2 · First expedition
 

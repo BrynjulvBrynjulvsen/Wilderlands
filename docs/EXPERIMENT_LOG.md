@@ -58,3 +58,9 @@ The playable question is whether two slots create an interesting choice when ser
 ## 06 · Streets through districts
 
 One author handled the road layer, placement rules and construction UI together. The developed-city fixture now covers a crossroads between stalls, a farm beside the road and a bend through the southern fields. The browser playtest places a market on a road and extends the network through an existing farm. The route test checks the saved path and haul cost independently. The independent reviewer found that adjacent markets with a wagon road through just one could draw duplicate footpaths. The off-road market now owns that approach. The art review prompted a comparison of the same improved market before, during and after construction. Compare how much room the centered lanes leave for future denser districts. Approval and follow-up observations are recorded in the local code and art review notes.
+
+## 07 · Highkeep neighborhoods
+
+Two authors supplied independent housing and trade painters against `03090b3`. urban_assets_review approved `55c06b2` and `479eb82` for integration and flagged the duplicate list of workshop frame names as a maintenance risk. The lead combined both sets with seeded plots, shared lanes, the construction panel and a playable 30-district fixture. The first proof showed strong horizontal stripes on the paving and too much stone around cottages. The second softened mortar and reduced the paved footprint around gardens.
+
+Compare the west bank, central junction and eastern workshops without labels. The question is whether the change in density and the two kinds of forge are legible at 1×. Commercial awnings and open market stalls share colors. Check the local code and art review notes for the exact verdicts and remaining concerns.

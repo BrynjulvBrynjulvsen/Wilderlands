@@ -10,13 +10,27 @@ export const districtSizes = {
   windmill: 24,
   warehouse: 19,
   well: 14,
+  cottage: 18,
+  villa: 20,
+  garden: 17,
+  townhouse: 20,
+  rowhouse: 21,
+  tenement: 23,
+  smithy: 23,
+  furnace: 24,
+  workshop: 21,
+  merchant: 22,
+  shop: 20,
+  lumber: 16,
   marketHall: 26,
   marketStall: 14,
 } as const;
 export type DistrictBuilding = Omit<Detail, "frame"> & {
   frame: keyof typeof districtSizes;
 };
-export type MarketYard = Omit<Detail, "frame"> & { frame: "marketYard" };
+export type CityYard = Omit<Detail, "frame"> & {
+  frame: "marketYard" | "paving";
+};
 
 // Reserve both central lanes so extending a road never moves established buildings.
 export function roadsidePlot(
@@ -30,7 +44,7 @@ export function roadsidePlot(
 }
 
 export function planMarkets(view: View) {
-  const yards: MarketYard[] = [];
+  const yards: CityYard[] = [];
   const buildings: DistrictBuilding[] = [];
   for (const { kind, at, buildings: improvements } of view.city.districts) {
     if (kind !== "market" || !view.terrain[at]) continue;
