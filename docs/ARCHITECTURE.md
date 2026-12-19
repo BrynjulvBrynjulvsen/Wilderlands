@@ -115,9 +115,11 @@ After reconstructing a route in travel order, annotate the first step with a rep
 
 ### Independent city and exploration trials
 
-The Vesper prompt reads the first visit and the current stack in the published player view. Until a permanent delivery rule exists, standing at Highkeep is the entire condition for the visiting stack to have the copy there. Movement playback and Skip walk publish the same result. Looking at a report cannot mutate it.
+Observation assigns an inscription to the first living hero at the observatory. The unit’s inventory holds the item and its provenance. The report’s copiedTurn prevents a second claim even if the roster changes. Keep both fields in any future save. Visiting without a hero leaves the copy available. Inventory and Journal derive the return objective from the carrier’s position in the published view, so walking and skipping publish the same result.
 
-The opt-in district trial keeps the candidate tile local to the UI. Two illustrative farms belong to the Northvale experiment and do not enter simulation state. Revisit this boundary when districts become real map features. The preview consumes known terrain, roads and reports, and never grants vision. Its graphics layer belongs to the scene and redraws only when the preview changes. Closing restores the camera, focus and journey. Neither trial requires a save migration.
+The city stores district locations, food and the last construction turn. The scenario supplies two farms and example camera targets. Site eligibility and yields use the same rules anywhere on the map. A preview stays local to the UI. The resolver rechecks a build against the player snapshot after the encounter guard, preserves the journey and emits districtBuilt. Ward placement checks for districts too. End Turn adds food from the completed layout once. Save city state with the turn when persistence arrives. Derive income from the layout.
+
+The renderer includes a valid physical prospect in a temporary city layout. The same placement pass draws a completed district. Road geometry changes with known roads and fortress location. Pooled sprites place seeded fields below trees and small farm buildings above background foliage with individual clearances. Map details, overlays and previews never grant vision.
 
 ### Thornmaw encounters
 

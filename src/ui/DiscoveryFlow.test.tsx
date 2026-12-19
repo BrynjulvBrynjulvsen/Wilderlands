@@ -60,10 +60,8 @@ test("inspection and recentering preserve the order until Vaelith investigates",
   }
 });
 
-test("the market trial cannot interrupt a walk or replace a pending order", async () => {
+test("district planning cannot interrupt a walk or replace a pending order", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  const previousUrl = location.href;
-  history.replaceState(null, "", "/?city=1");
   const host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);
@@ -106,7 +104,6 @@ test("the market trial cannot interrupt a walk or replace a pending order", asyn
   } finally {
     act(() => root.unmount());
     host.remove();
-    history.replaceState(null, "", previousUrl);
     vi.unstubAllGlobals();
   }
 });

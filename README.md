@@ -15,11 +15,11 @@ Find Vaelith in the first slot of the 3 × 3 grid on the right. Hover for exact 
 
 ## Vesper return playtest
 
-Start fresh at 50% zoom and right-click Vesper (25, 11). End Turn and Continue four times. A sighting alone reveals no copy. At the doors, check the finding and return prompt. Order a return to Highkeep (11, 17) and repeat End Turn and Continue five times. Inspect Vesper in Discoveries on turn 10. The copy should be at Highkeep while the party is there. Leave and check again. This trial grants no research or permanent delivery.
+Start fresh at 50% zoom and right-click Vesper (25, 11). End Turn and Continue four times. Open **Journal** before arriving to check the sighting. On turn 5 right-click Vaelith’s portrait to inspect her inscription copy. The Journal lists its origin, turn, bearer and return objective alongside your discoveries. Order a return to Highkeep (11, 17) and repeat End Turn and Continue five times. Check the Journal at home and again after leaving. The copy stays with Vaelith. Delivery and research are still pending.
 
 ## District placement playtest
 
-Open [the opt-in district trial](http://127.0.0.1:5173/?city=1). Right-click (19, 17) and wait for movement to stop. Choose **Districts**. Compare **Farmland** with **Riverbank**. Which site would you keep open for a future dock? Try the forest two tiles north of Highkeep. Pan or zoom, then press Esc. Check the original camera and Continue order. The two farms are illustrative. Nothing is built, spent or saved. Reload without the query to hide the trial.
+Choose **Districts** on the normal map. Click the road immediately east of Highkeep and check why the build button is disabled. Compare **Riverbank** and **Farmland**, then build a market at Farmland (13, 16). Open Districts again to check that production rose from 2 to 4. End Turn to store 4 food. Select **Farm**, click (14, 16) and build to reach 6 per turn. To see adjoining fields instead, try a farm at (11, 16). Esc cancels a preview and restores the camera and any planned journey. Reload resets the game.
 
 ## Checks
 

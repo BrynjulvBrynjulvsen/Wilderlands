@@ -6,7 +6,7 @@
 
 [Art direction and pixel budgets](../docs/ART_DIRECTION.md) · [Interactive comparison](http://127.0.0.1:5173/art/reference/). Rebuild the reference images with `pnpm art:reference` after packing the atlas.
 
-Keep PixiJS for the next art pass. See the [visual decisions](../docs/GAME_DESIGN.md#visual-direction) and [rendering architecture](../docs/ARCHITECTURE.md#optional-illustrated-map). The renderer already positions sprites on a square grid. The placeholder string patterns are a way to draw temporary textures. Replacing them with a PNG atlas requires no change to the simulation, camera math or input. The current trial uses a single 576 × 1056 texture with 63 frames, about 2.32 MiB of decoded RGBA pixels before renderer overhead. Actual GPU memory use remains unmeasured.
+Keep PixiJS for the next art pass. See the [visual decisions](../docs/GAME_DESIGN.md#visual-direction) and [rendering architecture](../docs/ARCHITECTURE.md#optional-illustrated-map). The renderer already positions sprites on a square grid. The placeholder string patterns are a way to draw temporary textures. Replacing them with a PNG atlas requires no change to the simulation, camera math or input. The current trial uses a single 576 × 1152 texture with 72 frames, about 2.53 MiB of decoded RGBA pixels before renderer overhead. Actual GPU memory use remains unmeasured.
 
 ## Review at gameplay scale
 
@@ -70,9 +70,9 @@ Compare the [terrain surrounding towers](proofs/foundations-1x.png) at normal an
 
 Inspect [Ironfall at double density](proofs/ironfall.png). A foreground oak overlaps the lower left stones while the rails and roof stay clear. The connected study estimates trunk depth from each cluster's painted base. Adjust the foundation and entrance measurements in `landscape.ts` if the sprite proportions change.
 
-## Market footprint trial
+## Districts and roads
 
-Compare the [farm and river locations](proofs/market-1x.png) with [double density](proofs/market-2x.png). These marks are a temporary planning overlay. The gold footprint follows the selected tile. Plus signs identify farm benefits and blue marks flag a river edge. Check that the wooded bank stays legible and cancelling restores the map and route pixel for pixel.
+Compare [districts at gameplay scale](proofs/market-1x.png) and [double density](proofs/market-2x.png). The first row compares a market by two farms and one on the wooded riverbank. The second compares a farm preview and its completed layout. The third shows fields joining across edges near trees and Highkeep. Inspect both wheel tracks on the road east of the fortress. Cancel must restore the original pixels and route.
 
 ## Dithered fog
 

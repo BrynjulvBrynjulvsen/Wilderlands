@@ -1,8 +1,8 @@
+import type { View } from "../../core/valley";
 import { useLayoutEffect, useRef } from "react";
 import {
   farmMarket,
   foodPerTurn,
-  type CityView,
   type DistrictKind,
   riverMarket,
   type DistrictPreview,
@@ -11,7 +11,7 @@ import { formatCoordinates } from "../TileInfo";
 import "./district.css";
 
 interface Props {
-  view: CityView;
+  view: View;
   kind: (kind: DistrictKind) => void;
   build: () => void;
   plan: DistrictPreview;

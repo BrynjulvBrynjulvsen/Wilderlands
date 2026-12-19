@@ -135,6 +135,9 @@ export function WardPanel(props: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => heading.current?.focus(), []);
   const here = view.stack.at;
+  const occupiedByDistrict = view.city.districts.some(
+    (district) => district.at === here,
+  );
   const existing = view.wardstones.find((stone) => stone.at === order.at);
   const sourceAt = order.moveFrom ?? existing?.at;
   const [selected, setSelected] = useState(sourceAt);
@@ -237,7 +240,7 @@ export function WardPanel(props: Props) {
               At stone
             </button>
             <button
-              disabled={!free || !!tooClose}
+              disabled={occupiedByDistrict || !free || !!tooClose}
               aria-pressed={!existing && order.moveFrom === undefined}
               onClick={() => draftPlacement("build")}
             >
@@ -245,7 +248,10 @@ export function WardPanel(props: Props) {
             </button>
             <button
               disabled={
-                !moveLimit || !!moveBlocked || current.status === "disabled"
+                occupiedByDistrict ||
+                !moveLimit ||
+                !!moveBlocked ||
+                current.status === "disabled"
               }
               aria-pressed={order.moveFrom !== undefined}
               onClick={() => draftPlacement("move")}
@@ -253,7 +259,9 @@ export function WardPanel(props: Props) {
               Move here
             </button>
           </div>
-          {tooClose ? (
+          {occupiedByDistrict ? (
+            <p>A district occupies this tile.</p>
+          ) : tooClose ? (
             <div className="ward-note">
               Build at least {minimumWardDistance} tiles from{" "}
               {formatCoordinates(tooClose.at)}.

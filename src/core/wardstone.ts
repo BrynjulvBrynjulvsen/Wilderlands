@@ -66,7 +66,7 @@ export function nearbyWard(
 }
 
 export function planWard(
-  view: Funding & Pick<View, "stack" | "wardRevision" | "encounter">,
+  view: Funding & Pick<View, "city" | "stack" | "wardRevision" | "encounter">,
   order: WardOrder,
 ) {
   const { at, power, moveFrom } = order;
@@ -94,6 +94,8 @@ export function planWard(
   const building = current?.at !== at;
   if (building && at !== view.stack.at)
     return { error: "The expedition must be on site." } as const;
+  if (building && view.city.districts.some((district) => district.at === at))
+    return { error: "A district occupies this tile." } as const;
   if (building && nearbyWard(view, order))
     return {
       error:

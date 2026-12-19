@@ -38,8 +38,12 @@ export const frames = [
   "node",
   "wardstone",
   "wardstoneDisabled",
-  "farm",
+  "farmhouse",
   "market",
+  "granary",
+  "barley",
+  "oats",
+  "vegetables",
 ] as const;
 export const columns = 6;
 export const bank = { north: 1, east: 2, south: 4, west: 8 };

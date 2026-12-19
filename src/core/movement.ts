@@ -1,4 +1,10 @@
 import {
+  buildDistrict,
+  foodPerTurn,
+  type BuildDistrict,
+  type DistrictKind,
+} from "./city/placement";
+import {
   sameAllocation,
   validAllocation,
   type Allocate,
@@ -212,6 +218,7 @@ export function previewRoute(view: View, target: number): Route | null {
   return null;
 }
 export type Command =
+  | BuildDistrict
   | IndustryCommand
   | Allocate
   | WardOrder
@@ -221,6 +228,7 @@ export type Command =
   | { type: "continue"; stackId: string }
   | { type: "end" };
 export type Fact =
+  | { type: "districtBuilt"; at: number; kind: DistrictKind }
   | {
       type: "supplyChanged";
       mineId: string;
@@ -257,6 +265,14 @@ export function resolve(game: Game, command: Command): Result {
   if (command.type === "engage" || command.type === "withdraw")
     return decideEncounter(game, command);
   if (game.encounter) return reject(game, "Resolve the encounter first");
+  if (command.type === "buildDistrict") {
+    const city = buildDistrict(snapshot(game), command);
+    if (typeof city === "string") return reject(game, city);
+    return {
+      state: { ...game, city },
+      facts: [{ type: "districtBuilt", at: command.at, kind: command.kind }],
+    };
+  }
   if (command.type === "supply") {
     const industry = changeSupply(snapshot(game), command);
     if (typeof industry === "string") return reject(game, industry);
@@ -324,6 +340,7 @@ export function resolve(game: Game, command: Command): Result {
     const observation = reveal({
       ...game,
       turn,
+      city: { ...game.city, food: game.city.food + foodPerTurn(game.city) },
       industry,
       power,
       wardstones,

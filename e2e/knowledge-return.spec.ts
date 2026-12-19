@@ -16,8 +16,12 @@ test("the inscription travels with the expedition during the Vesper round trip",
     await expect(journal).toContainText("Vesper Observatory · Turn 5");
     await expect(journal).toContainText("Carried by Vaelith");
     await expect(journal).toContainText(prompt);
-    await page.keyboard.press("Escape");
+    await journal.getByRole("button", { name: /Close/ }).focus();
+    await page.keyboard.down("Enter");
     await expect(openJournal).toBeFocused();
+    await page.keyboard.down("Enter");
+    await page.keyboard.up("Enter");
+    await expect(journal).toHaveCount(0);
   }
   await expect(end).toBeEnabled();
   await expect(observatory).toHaveCount(0);

@@ -26,7 +26,7 @@ function tools(brush: SKRSContext2D) {
   return { fill, ramp, random, dab };
 }
 
-function courtyard(brush: SKRSContext2D, surface: "earth" | "cobbles") {
+function courtyard(brush: SKRSContext2D) {
   const { fill, random, dab } = tools(brush);
   fill(
     "M11 34L34 24 67 21 82 35 87 66 76 78 54 81 50 84 41 83 37 82 17 78 7 62Z",
@@ -39,11 +39,10 @@ function courtyard(brush: SKRSContext2D, surface: "earth" | "cobbles") {
       if (distance > 0.65 + random() * 0.48) continue;
       const left = x + random() * 2;
       const top = y + random() * 2;
-      if (surface === "cobbles") {
-        dab(left, top, "#48343b99", 6, 4);
-        dab(left, top, random() < 0.5 ? "#af967b" : "#947c63", 6, 3);
-        dab(left, top, "#efce9e9c", 4, 1);
-      } else dab(left, top, random() < 0.5 ? "#ebc973a0" : "#74442c88", 4, 2);
+
+      dab(left, top, "#48343b99", 6, 4);
+      dab(left, top, random() < 0.5 ? "#af967b" : "#947c63", 6, 3);
+      dab(left, top, "#efce9e9c", 4, 1);
     }
   }
 }
@@ -73,26 +72,43 @@ function verge(brush: SKRSContext2D) {
   }
 }
 
-function wheat(brush: SKRSContext2D, rows: number) {
-  const { fill, dab, random } = tools(brush);
-  for (let row = 0; row < rows; row++) {
-    brush.save();
-    brush.translate(0, row * 8);
-    fill("M0 1L30 -9 32 0 2 9Z", "#633c26ce");
-    fill("M0 -2L31 -12 30 -4 1 5Z", "#bc702a");
-    fill("M0 -2L30 -12 31 -8 1 2Z", row % 2 ? "#ecab30" : "#f9c63e");
-    for (let grain = 0; grain < 45; grain++) {
-      const x = random() * 31;
-      const y = -x / 3 + random() * 5 - 5;
-      dab(
-        x,
-        y,
-        y + x / 3 < -3 ? "#ffe684" : "#e89c2d",
-        1 + Math.floor(random() * 2),
-        3,
-      );
+// Sloped strips of land, with daylight catching the north lip of each row.
+// Leave breaks in the last few stalks so grass shows through the headlands.
+const crops = {
+  barley: ["#604624", "#82602c", "#b38331", "#d3ac44", "#f4d774"],
+  oats: ["#554725", "#75602f", "#9b8434", "#b7ae44", "#e1d365"],
+  vegetables: ["#604b29", "#886030", "#67752a", "#91a637", "#bec959"],
+};
+export function paintField(brush: SKRSContext2D, crop: keyof typeof crops) {
+  const { random, dab, fill } = tools(brush);
+  const [shadow, earth, leaf, sun, tip] = crops[crop];
+  fill("M0 23L76 1L95 71L23 95Z", "#46442288");
+  fill("M4 27L78 6L93 67L23 90Z", shadow + "cc");
+  fill("M6 27L77 7L91 64L22 85Z", earth);
+  for (let row = 0; row < 6; row++) {
+    const left = 5 + row * 3;
+    const top = 24 + row * 11;
+    for (let step = 0; step < 74; step += 2) {
+      const x = left + step;
+      const y = top - step * 0.29 + random() * 3;
+      if (step < random() * 5 || step > 68 + random() * 6) continue;
+      dab(x, y + 4, shadow, 3, 4);
+      dab(x, y, leaf, 4, 6);
+      if (crop === "vegetables" && random() < 0.24) continue;
+      dab(x - 1, y - 3, random() < 0.22 ? leaf : sun, 4, 5);
+      if (random() < 0.6) dab(x, y - 5, tip, 2, 3);
     }
-    brush.restore();
+  }
+  for (let fleck = 0; fleck < 65; fleck++) {
+    const edge = random() < 0.5 ? 0 : 72;
+    const depth = random() * 60;
+    dab(
+      3 + depth * 0.3 + edge + random() * 6,
+      23 + depth - edge * 0.29,
+      random() < 0.5 ? sun : shadow,
+      2,
+      3,
+    );
   }
 }
 
@@ -105,7 +121,7 @@ function cottage(brush: SKRSContext2D) {
   fill("M16 40L34 11 60 7 76 32 49 41 38 22 25 41Z", "#4e2d26");
   fill(
     "M17 36L34 10 60 6 74 30 49 37 37 17 23 37Z",
-    ramp(8, 36, "#ffdb73", "#ca7427", "#884022"),
+    ramp(8, 36, "#e79d5d", "#a64928", "#702e26"),
   );
   for (let straw = 0; straw < 50; straw++) {
     const x = 35 + random() * 24;
@@ -132,19 +148,26 @@ function cottage(brush: SKRSContext2D) {
   fill("M33 52H44L47 55H30Z", "#d6ac75");
 }
 
-export function paintFarm(brush: SKRSContext2D) {
-  courtyard(brush, "earth");
+export function paintFarmhouse(brush: SKRSContext2D) {
   brush.save();
-  brush.translate(6, 32);
-  wheat(brush, 7);
-  brush.restore();
-  brush.save();
-  brush.translate(88, 34);
-  brush.scale(-0.85, 1);
-  wheat(brush, 5);
-  brush.restore();
+  brush.translate(0, 16);
   cottage(brush);
+  brush.restore();
+}
+
+export function paintGranary(brush: SKRSContext2D) {
   const { fill, dab, ramp } = tools(brush);
+  fill("M7 57L64 43 89 66 30 78Z", "#382322aa");
+  fill("M14 37H67V60L35 67 14 61Z", "#542e25");
+  fill("M17 40H34V63L17 59Z", "#cf9254");
+  fill("M38 44L66 38V57L38 62Z", "#975331");
+  fill("M5 42L22 15 57 10 78 36 35 45 23 25 13 43Z", "#422b29");
+  fill(
+    "M7 38L22 14 57 9 75 32 36 41 22 21 12 38Z",
+    ramp(10, 41, "#f5ac59", "#913a27"),
+  );
+  fill("M21 14L57 9 61 14 24 20Z", "#ffe099");
+  dab(22, 47, "#371f25", 9, 15);
   // Stacked sheaves beside the gate.
   fill("M59 72L75 63 91 73 87 79 65 81Z", "#37242991");
   for (const [x, y] of [
@@ -245,7 +268,7 @@ function stall(brush: SKRSContext2D) {
 }
 
 export function paintMarket(brush: SKRSContext2D) {
-  courtyard(brush, "cobbles");
+  courtyard(brush);
   merchantHall(brush);
   for (const [x, y] of [
     [6, 44],

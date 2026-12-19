@@ -140,8 +140,16 @@ export function TileInfo(props: TileInfoProps) {
   const { view } = scene;
   const terrain = view.terrain[target];
   const report = view.reports.find((site) => site.at === target);
-  const name =
-    target === view.fortress ? "Highkeep Fortress" : (terrain ?? "Uncharted");
+  const district = view.city.districts.find(
+    (district) => district.at === target,
+  );
+  const name = district
+    ? district.kind === "farm"
+      ? "Farm"
+      : "Market"
+    : target === view.fortress
+      ? "Highkeep Fortress"
+      : (terrain ?? "Uncharted");
   const scouted = terrain !== null && !view.visible.has(target);
   return (
     <div className="info">
@@ -150,9 +158,9 @@ export function TileInfo(props: TileInfoProps) {
       </small>
       <h3>{report?.name ?? name}</h3>
       <div>
-        {report && terrain + " · "}
+        {(report || district) && terrain + " · "}
         {describeEntry(view, target)}
-        {view.roads.has(target) && " · Supply road"}
+        {view.roads.has(target) && " · Supply road (cheaper ore transport)"}
         {scouted && !report ? " · Scouted" : ""}
       </div>
       {report && <SiteInspection report={report} scene={scene} />}

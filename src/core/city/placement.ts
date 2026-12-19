@@ -12,7 +12,6 @@ export interface City {
   food: number;
   builtTurn: number | null;
 }
-export type CityView = View & { city: City };
 
 export function starterCity(): City {
   return {
@@ -34,7 +33,7 @@ export interface DistrictPreview extends District {
   remembered: number[];
   unknownEdges: number;
 }
-function obstruction(view: CityView, at: number) {
+function obstruction(view: View, at: number) {
   if (!valid(at)) return "Outside Northvale.";
   const ground = view.terrain[at];
   if (!ground) return "Scout this tile before building.";
@@ -84,7 +83,7 @@ export function foodPerTurn(city: City): number {
 }
 
 export function previewDistrict(
-  view: CityView,
+  view: View,
   at: number,
   kind: DistrictKind = "market",
 ): DistrictPreview {
@@ -101,11 +100,11 @@ export function previewDistrict(
     unknownEdges: 0,
   };
   if (view.terrain[at] && !view.visible.has(at)) plan.remembered.push(at);
-  if (plan.blocked) return plan;
-  if (!inspectDomain(view, at)?.controlled)
-    plan.unavailable = "Outside your control. Extend your wards first.";
-  else if (view.city.builtTurn === view.turn)
+  if (view.city.builtTurn === view.turn)
     plan.unavailable = "Already built this turn. Build again next turn.";
+  if (plan.blocked) return plan;
+  if (!plan.unavailable && !inspectDomain(view, at)?.controlled)
+    plan.unavailable = "Outside your control. Extend your wards first.";
   const markets = marketLocations(view.city);
   for (const neighbor of sharedEdges(at)) {
     const ground = view.terrain[neighbor];
@@ -130,7 +129,7 @@ export function previewDistrict(
 }
 
 export function buildDistrict(
-  view: CityView,
+  view: View,
   { at, kind }: BuildDistrict,
 ): City | string {
   if (kind !== "farm" && kind !== "market") return "Unknown district.";

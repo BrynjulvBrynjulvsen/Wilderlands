@@ -1,3 +1,4 @@
+import { Journal } from "./Journal";
 import {
   useMemo,
   useCallback,
@@ -24,7 +25,11 @@ import { WardPanel } from "./WardPanel";
 import { DomainPanel } from "./DomainPanel";
 import { toggleWaypoint } from "../core/waypoints";
 import { DistrictPanel } from "./city/DistrictPanel";
-import { farmMarket, previewDistrict } from "../core/city/placement";
+import {
+  farmMarket,
+  previewDistrict,
+  type DistrictKind,
+} from "../core/city/placement";
 import { SupplyPanel } from "./SupplyPanel";
 import {
   previewSupply,
@@ -103,21 +108,24 @@ export function App() {
   const endTurn = useRef<HTMLButtonElement>(null);
   useEffect(() => bindEndTurn(endTurn.current!), []);
   const map = useRef<Awaited<ReturnType<typeof mount>> | null>(null);
-  const [cityTrial] = useState(
-    () => new URLSearchParams(window.location.search).get("city") === "1",
-  );
+  const [districtKind, setDistrictKind] = useState<DistrictKind>("market");
+  const [journalOpen, setJournalOpen] = useState(false);
   const districtButton = useRef<HTMLButtonElement>(null);
   const restoreCamera = useRef<(() => void) | null>(null);
   const [districtAt, chooseDistrict] = useState<number | null>(null);
   const district = useMemo(
-    () => (districtAt === null ? null : previewDistrict(view, districtAt)),
-    [view, districtAt],
+    () =>
+      districtAt === null
+        ? null
+        : previewDistrict(view, districtAt, districtKind),
+    [view, districtAt, districtKind],
   );
   function openDistrict() {
     if (!map.current) return;
     setError("");
     setHover(null);
     restoreCamera.current = map.current.previewLocation(view.fortress);
+    setDistrictKind("market");
     chooseDistrict(farmMarket);
   }
   function closeDistrict() {
@@ -138,6 +146,13 @@ export function App() {
     const current =
       view.wardstones.find((stone) => stone.at === view.stack.at) ??
       view.wardstones[0];
+    if (
+      !current &&
+      view.city.districts.some((district) => district.at === view.stack.at)
+    ) {
+      setError("A district occupies this tile.");
+      return;
+    }
     if (!current && view.power.allocation.influence === 0) {
       setPowerOpen(true);
       return;
@@ -213,7 +228,7 @@ export function App() {
   }
 
   function dispatch(command: Command) {
-    if (district) return;
+    if (journalOpen || (district && command.type !== "buildDistrict")) return;
     if (trail && command.type !== "supply" && command.type !== "reinforce")
       return;
     if (powerOpen && command.type !== "allocate") return;
@@ -227,7 +242,8 @@ export function App() {
         if (command.type === "ward") setOrder(null);
         return;
       }
-      if (command.type === "supply" || command.type === "reinforce") {
+      if (command.type === "buildDistrict") closeDistrict();
+      else if (command.type === "supply" || command.type === "reinforce") {
         closeSupply();
         if (command.type === "reinforce") {
           setShowDomain(true);
@@ -340,6 +356,25 @@ export function App() {
         <h1>Wilderlands</h1>
         <span className="place">Northvale</span>
         <button
+          className="journal-open"
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && event.repeat) event.preventDefault();
+          }}
+          aria-haspopup="dialog"
+          disabled={
+            !ready ||
+            busy ||
+            planning ||
+            !!preview ||
+            !!victory ||
+            !!view.encounter ||
+            powerOpen
+          }
+          onClick={() => setJournalOpen(true)}
+        >
+          Journal
+        </button>
+        <button
           className="power-open"
           aria-haspopup="dialog"
           disabled={
@@ -365,6 +400,7 @@ export function App() {
               !!preview ||
               !!victory ||
               !!view.encounter ||
+              journalOpen ||
               powerOpen
             }
             onClick={
@@ -378,6 +414,9 @@ export function App() {
         )}
         <span className="turn">Turn {view.turn}</span>
       </header>
+      {journalOpen && (
+        <Journal view={view} close={() => setJournalOpen(false)} />
+      )}
       {powerOpen && (
         <PowerDialog
           view={view}
@@ -428,29 +467,26 @@ export function App() {
           >
             Wardstone
           </button>
-          {cityTrial && (
-            <button
-              ref={districtButton}
-              onKeyDown={(event) => {
-                // Cancel returns focus here before the player releases Enter.
-                if (event.key === "Enter" && event.repeat)
-                  event.preventDefault();
-              }}
-              aria-pressed={!!district}
-              disabled={
-                !ready ||
-                busy ||
-                !!preview ||
-                !!supply ||
-                powerOpen ||
-                !!view.encounter ||
-                !!victory
-              }
-              onClick={district ? closeDistrict : openDistrict}
-            >
-              Districts
-            </button>
-          )}
+          <button
+            ref={districtButton}
+            onKeyDown={(event) => {
+              // Cancel returns focus here before the player releases Enter.
+              if (event.key === "Enter" && event.repeat) event.preventDefault();
+            }}
+            aria-pressed={!!district}
+            disabled={
+              !ready ||
+              busy ||
+              !!preview ||
+              !!supply ||
+              powerOpen ||
+              !!view.encounter ||
+              !!victory
+            }
+            onClick={district ? closeDistrict : openDistrict}
+          >
+            Districts
+          </button>
         </div>
       </section>
       {order && preview && (
@@ -466,6 +502,15 @@ export function App() {
       )}
       {district && (
         <DistrictPanel
+          view={view}
+          kind={setDistrictKind}
+          build={() =>
+            dispatch({
+              type: "buildDistrict",
+              at: district.at,
+              kind: district.kind,
+            })
+          }
           plan={district}
           choose={chooseDistrict}
           close={closeDistrict}
@@ -489,6 +534,7 @@ export function App() {
           <span>{selected ? "Selected" : "Idle"}</span>
         </h2>
         <Expedition
+          fortress={view.fortress}
           stack={view.stack}
           trophies={view.trophies}
           busy={busy}
@@ -556,6 +602,7 @@ export function App() {
               !!victory ||
               !!preview ||
               planning ||
+              journalOpen ||
               powerOpen
             }
             onClick={() => dispatch({ type: "end" })}

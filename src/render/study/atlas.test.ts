@@ -8,7 +8,8 @@ import {
   riverMarket,
   previewDistrict,
 } from "../../core/city/placement";
-import { previewRoute } from "../../core/movement";
+import { planFarms } from "./city/farms";
+import { previewRoute, resolve } from "../../core/movement";
 import { createSceneLayers } from "../scene";
 import { previewWard } from "../../core/wardstone";
 import {
@@ -967,7 +968,7 @@ test.each([1, 2])(
         context.getImageData(0, 0, canvas.width, canvas.height).data;
       layers.update(scene, false);
       const before = pixels();
-      const strip = createCanvas(canvas.width * 2, canvas.height);
+      const strip = createCanvas(canvas.width * 2, canvas.height * 3);
       for (const [index, at] of [farmMarket, riverMarket].entries()) {
         const district = previewDistrict(view, at);
         expect(district.blocked).toBeNull();
@@ -981,6 +982,69 @@ test.each([1, 2])(
           true,
         );
       }
+      const built = resolve(game, {
+        type: "buildDistrict",
+        at: farmMarket,
+        kind: "market",
+      });
+      const next = resolve(built.state, { type: "end" }).state;
+      const farm = previewDistrict(snapshot(next), tile(13, 15), "farm");
+      expect(farm.foodGain).toBe(2);
+      layers.update({ ...scene, view: snapshot(next), district: farm }, false);
+      strip.getContext("2d").drawImage(canvas, 0, canvas.height);
+      const centerPixels = () => {
+        const inset = 10;
+        const side = (tilePixels - 2 * inset) * resolution;
+        return context.getImageData(
+          (6 * tilePixels + inset) * resolution,
+          (3 * tilePixels + inset) * resolution,
+          side,
+          side,
+        ).data;
+      };
+      const previewPixels = centerPixels();
+      layers.update({ ...scene, view: snapshot(next) }, false);
+      expect(
+        centerPixels().some((pixel, index) => pixel !== previewPixels[index]),
+      ).toBe(true);
+      const completed = resolve(next, {
+        type: "buildDistrict",
+        kind: "farm",
+        at: farm.at,
+      });
+      expect(completed.error).toBeUndefined();
+      layers.update({ ...scene, view: snapshot(completed.state) }, false);
+      expect(
+        centerPixels().every((pixel, index) => pixel === previewPixels[index]),
+      ).toBe(true);
+      strip.getContext("2d").drawImage(canvas, canvas.width, canvas.height);
+      // Compare an east-west boundary and a holding against the northern treeline.
+      const adjacent = resolve(game, {
+        type: "buildDistrict",
+        kind: "farm",
+        at: tile(10, 15),
+      });
+      expect(adjacent.error).toBeUndefined();
+      const joined = snapshot(adjacent.state);
+      const original = planFarms(view);
+      const expanded = planFarms(joined);
+      expect(expanded.buildings.slice(0, original.buildings.length)).toEqual(
+        original.buildings,
+      );
+      expect(expanded.fields).toHaveLength(original.fields.length + 5);
+      layers.update({ ...scene, view: joined }, false);
+      strip.getContext("2d").drawImage(canvas, 0, canvas.height * 2);
+      const connected = resolve(
+        resolve(adjacent.state, { type: "end" }).state,
+        { type: "buildDistrict", kind: "farm", at: farmMarket },
+      );
+      expect(connected.error).toBeUndefined();
+      const valleyFarms = snapshot(connected.state);
+      expect(planFarms(valleyFarms).fields).toHaveLength(
+        expanded.fields.length + 6,
+      );
+      layers.update({ ...scene, view: valleyFarms }, false);
+      strip.getContext("2d").drawImage(canvas, canvas.width, canvas.height * 2);
       await saveProof(strip, "market-" + resolution + "x");
     } finally {
       app.destroy(false, { children: true });

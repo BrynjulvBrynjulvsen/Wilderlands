@@ -246,7 +246,7 @@ export const Expedition = memo(function Expedition({
         </small>
         {stack.units.some((unit) => unit.inventory?.length) ? (
           <span aria-live="polite">
-            <strong>Copy acquired · Journal</strong>
+            <strong>Copy acquired · Right-click hero</strong>
           </span>
         ) : (
           <span>Right-click for details</span>

@@ -252,11 +252,13 @@ i {
   font-size: 12px;
   color: #aac5ce;
 }
-.report .knowledge-return {
-  display: block;
-  margin: 6px 0;
-  font-size: 14px;
-  color: var(--gold);
+@media (max-width: 1050px) {
+  header {
+    gap: 8px;
+  }
+  .place {
+    display: none;
+  }
 }
 .discoveries {
   display: grid;
@@ -833,8 +835,11 @@ aside[hidden] {
     margin: 4px 0;
   }
 }
-.power-open {
+.journal-open {
   margin-left: auto;
+}
+.journal-open,
+.power-open {
   color: var(--gold);
   border-color: #807051;
   background: #253036;

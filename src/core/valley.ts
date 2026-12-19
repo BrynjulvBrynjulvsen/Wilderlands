@@ -1,3 +1,4 @@
+import { starterCity, type City } from "./city/placement";
 import { highkeepPower, type Power } from "./power";
 import type { Industry } from "./supply";
 import type { Wardstone } from "./wardstone";
@@ -26,6 +27,7 @@ export interface Game {
   encounter: Encounter | null;
   power: Power;
   wardstones: readonly Wardstone[];
+  city: City;
   wardRevision: number;
   industry: Industry;
   lastEncounterId: number;
@@ -216,6 +218,7 @@ export function valley(): Game {
     encounter: null,
     power: highkeepPower(),
     wardstones: [],
+    city: starterCity(),
     wardRevision: 0,
     industry: { ore: 0, reinforced: false, orders: [] },
     lastEncounterId: 0,

@@ -1,6 +1,8 @@
 import { Application, Container, Graphics, Sprite, Texture } from "pixi.js";
 import { x, y, type View, type Terrain } from "../core/valley";
 import type { DistrictPreview } from "../core/city/placement";
+import { drawRoads, sameRoads } from "./study/roads";
+import { planFarms, type FarmPlan } from "./study/city/farms";
 import { drawDistrict } from "./study/city/overlay";
 import type { SupplyPreview } from "../core/supply";
 import type { Route } from "../core/movement";
@@ -204,13 +206,17 @@ export function createSceneLayers(
   const cells = initial.view.terrain.map(() => world.addChild(new Sprite()));
   const soil = world.addChild(new Container<Sprite>());
   const banks = world.addChild(new Container<Sprite>());
+  const roads = world.addChild(new Graphics());
+  const fields = world.addChild(new Container<Sprite>());
   const relief = world.addChild(new Container<Sprite>());
+  const farmBuildings = world.addChild(new Container<Sprite>());
   const fog = world.addChild(new Container<Sprite>());
   const domain = createDomainLayer();
   world.addChild(domain.layer);
   const fortress = world.addChild(
     atlas?.sprite("fortress") ?? marker("fortress"),
   );
+  const districts = world.addChild(new Container<Sprite | Graphics>());
   const landmarks = world.addChild(new Container());
   const siteMarkers = new Map<string, Graphics | Sprite>();
   const districtLayer = world.addChild(new Graphics());
@@ -226,6 +232,28 @@ export function createSceneLayers(
   // Only the placeholder rune belongs above the hero.
   if (!atlas) world.setChildIndex(towers, world.getChildIndex(hero));
   const changes = world.addChild(new Graphics());
+
+  function updateDistricts(view: View) {
+    for (const graphic of districts.children) graphic.visible = false;
+    let used = 0;
+    view.city.districts.forEach(({ at, kind }) => {
+      if (atlas && kind === "farm") return;
+      const index = used++;
+      if (!view.terrain[at]) return;
+      const graphic =
+        districts.children[index] ??
+        districts.addChild(atlas?.sprite("market") ?? new Graphics());
+      if (graphic instanceof Graphics)
+        graphic
+          .clear()
+          .rect(8, 14, 32, 24)
+          .fill(kind === "farm" ? 0xbcc664 : 0xd98a60);
+      else if (atlas) graphic.texture = atlas.texture("market");
+      positionOnTile(graphic, at);
+      graphic.tint = view.visible.has(at) ? 0xffffff : 0xabb4ba;
+      graphic.visible = true;
+    });
+  }
 
   function updateWardstones(view: View) {
     const { wardstones } = view;
@@ -309,14 +337,22 @@ export function createSceneLayers(
   }
 
   function updateRelief(view: View, atlas: StudyAtlas) {
-    const { background, foreground } = planForeground(view, details);
+    const farms = planFarms(view);
+    drawDetails(fields, farms.fields, atlas);
+    drawDetails(farmBuildings, farms.buildings, atlas);
+    if (!atlas.connected) return;
+    const { background, foreground } = planForeground(
+      view,
+      details,
+      farms.buildings,
+    );
     drawDetails(relief, background, atlas);
     drawDetails(foregroundTerrain, foreground, atlas);
   }
 
   function drawDetails(
     layer: Container<Sprite>,
-    details: Detail[],
+    details: Detail[] | FarmPlan["fields"],
     atlas: StudyAtlas,
   ) {
     details.forEach((detail, index) => {
@@ -432,13 +468,31 @@ export function createSceneLayers(
   let lastPreview: WardPreview | null = null;
   function update(scene: Scene, walking: boolean) {
     if (lastView !== scene.view) {
+      if (!sameRoads(lastView, scene.view)) drawRoads(roads, scene.view);
       updateTerrain(scene.view);
       updateLandmarks(scene.view);
     }
     const preview = scene.preview ?? null;
-    const field = preview?.after ?? scene.view;
+    const districtChanged = lastDistrict !== scene.district;
+    const base = preview?.after ?? scene.view;
     const fieldChanged = lastView !== scene.view || preview !== lastPreview;
-    if (fieldChanged) {
+    if (fieldChanged || districtChanged) {
+      // A prospect needs the same foundation and tree clearance as the completed building.
+      const plan = scene.district;
+      const field =
+        plan && !plan.blocked
+          ? {
+              ...base,
+              city: {
+                ...base.city,
+                districts: [
+                  ...base.city.districts,
+                  { kind: plan.kind, at: plan.at },
+                ],
+              },
+            }
+          : base;
+      if (lastView !== scene.view || districtChanged) updateDistricts(field);
       const previous = lastPreview?.after ?? lastView;
       const placementChanged =
         !previous ||
@@ -446,16 +500,19 @@ export function createSceneLayers(
         field.wardstones.some(
           (stone, index) => stone.at !== previous.wardstones[index].at,
         );
-      if (atlas?.connected && (lastView !== scene.view || placementChanged))
+      if (
+        atlas &&
+        (lastView !== scene.view || districtChanged || placementChanged)
+      )
         updateRelief(field, atlas);
       updateWardstones(field);
       drawChanges(changes, preview);
     }
     lastPreview = preview;
     if (scene.showDomain && (!domain.layer.visible || fieldChanged))
-      domain.draw(field);
+      domain.draw(base);
     domain.layer.visible = !!scene.showDomain;
-    if (lastDistrict !== scene.district) {
+    if (districtChanged) {
       drawDistrict(districtLayer, scene.district ?? null);
       lastDistrict = scene.district;
     }

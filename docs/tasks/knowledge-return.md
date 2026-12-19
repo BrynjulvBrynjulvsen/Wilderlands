@@ -1,6 +1,6 @@
 # Stage 4 proposal · Bring the inscription home
 
-**Implemented as a temporary prompt.** See the [playtest](../../README.md#vesper-return-playtest). The following brief records the original scope.
+This original brief is historical. See the [hero inventory and Journal playtest](../../README.md#vesper-return-playtest) for current behavior.
 
 **Player outcome.** After visiting Vesper, the player can explain why they might return to Highkeep and tell when the expedition is in position to study the copy. Test this first step of [Knowledge and return](../IMPLEMENTATION_PLAN.md#first-milestone--two-journeys-through-northvale) before committing to a research economy.
 

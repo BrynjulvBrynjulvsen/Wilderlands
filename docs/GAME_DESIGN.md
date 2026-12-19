@@ -223,6 +223,12 @@ Test whether repeated breaches deepen mistrust and whether restitution or keepin
 
 The same history can create opportunities. For example, a city where smiths and enchanters have worked together for years might develop a shared craft. Try linking such discoveries to sustained cooperation and local conditions. Keep the wizard’s magical specialization independent of the founding species.
 
+### Playable district rules
+
+Highkeep begins with two farms. Once a turn, place a permanent farm or market for free on known, controlled, unoccupied meadow. Road tiles remain open to ore wagons, which spend one haul point there instead of two. Construction checks control at placement. Later loss of influence leaves production unchanged in this experiment.
+
+Each farm sends one food to Highkeep at turn end, plus one if any market shares an edge with it. Markets reduce spoilage. Bonuses never stack. Food accumulates without consumption for now. Docks are a future opportunity, so reserving a riverbank has no immediate reward.
+
 ### Questions for a future playtest
 
 - **Founders.** Play the same wooded river valley twice. Try one people who can grow food beneath a living canopy and another who can cultivate seasonally flooded ground. Which tiles does each preserve for food, where do they build homes, and which route do they scout first? These are trial abilities.
@@ -230,7 +236,7 @@ The same history can create opportunities. For example, a city where smiths and 
 - **Memory.** Give two downstream communities the same loss and different dispositions. Restore clean water. Both recover access immediately, while their memories of the breach fade at different rates. Compare an upstream community, a second breach and a run where the pollution continues. Can players explain whose trust is at risk and why?
 - **Land use.** Try a fertile riverbank with room for a farm or a future dock. Can the player see why they might reserve the bank before knowing everything upstream? Repeat with different geography and check that the preferred layout changes.
 - **Extraction and water.** Offer a rich deposit upstream of the town’s water intake and a smaller one across the ridge with a longer haul. Try dust that affects nearby homes and runoff that follows the river downstream. Move the intake upstream of both deposits and repeat. Does the preferred mine change? Can the player explain why moving homes away solves only part of the problem?
-- **Adjacency.** [Preview the market fixture](../README.md#district-placement-playtest). Try a market that reduces spoilage at farms sharing an edge with it. Compare placing it among farms with reserving a riverside site beside a future dock. Preview the effect on each existing neighbor and the net change for the city before construction. Test whether shared edges alone make the relationships easy to read.
+- **Adjacency.** [Build a market](../README.md#district-placement-playtest) between two farms. Can players predict which farm gains food and why a second market would give it no further bonus? Would they save the riverbank for a future dock?
 - **Shared infrastructure.** Let two worksites share a road into the city. Compare improving the road, guarding the crossing and extending influence. Faster transport, protection against existing enemies and suppression of new threats should each solve a distinct problem.
 - **Defence.** Try enclosing a compact core with a gate on the trade road. What happens to farms outside the walls during a raid? Can the player understand the consequences from the map?
 
@@ -305,7 +311,7 @@ Scroll the Discoveries list independently so selecting another site keeps the in
 
 ### Vesper return trial · Stage 4
 
-After the first visit, Vesper’s report asks the visiting expedition to bring the copy to Highkeep. When that stack ends a walk at the fortress the report confirms the copy is there, even if Vesper itself is out of sight. The copy travels with the expedition when it leaves. Passing through home creates no lasting delivery. Test whether the prompt gives players a reason to return before deciding on research costs or unlocks.
+The first living hero to reach Vesper copies the inscription once. The site records the investigation. Inspect the hero for the object or open **Journal** for finds, carriers and discovery history. A hero arriving after a hero-less expedition can still obtain it. At Highkeep the Journal confirms the copy is home. It travels with its bearer when they leave. Permanent delivery, research and unlocking the seals remain open.
 
 ## Sites in a changing region
 
