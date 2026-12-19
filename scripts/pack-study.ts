@@ -1,3 +1,4 @@
+import { paintFarm, paintMarket } from "./district-art.ts";
 import { paintNode, paintWardstone } from "./magic-sites.ts";
 import { thresholds } from "../src/render/dither.ts";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
@@ -231,6 +232,8 @@ function paintVeil(shape: VeilShape) {
 }
 
 function paintFrame(name: string) {
+  if (name === "farm") return paintFarm(brush);
+  if (name === "market") return paintMarket(brush);
   if (name === "wardstone") return paintWardstone(brush, "active");
   if (name === "wardstoneDisabled") return paintWardstone(brush, "disabled");
   if (name.startsWith("veil-")) return paintVeil(name.slice(5) as VeilShape);
