@@ -1,0 +1,30 @@
+{
+  "name": "wilderlands",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.15.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run src",
+    "smoke": "playwright test",
+    "smoke:docker": "sh scripts/smoke-docker.sh"
+  },
+  "dependencies": {
+    "pixi.js": "^8",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "jsdom": "^27.4.0",
+    "prettier": "^3",
+    "typescript": "^5.9",
+    "vite": "^7",
+    "vitest": "^4"
+  }
+}
