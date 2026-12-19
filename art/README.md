@@ -76,6 +76,8 @@ Run `pnpm art:city` after packing artwork. This subset of `pnpm art:proof` rende
 
 ## Districts and roads
 
+Inspect the [road through an improved market](proofs/road-market-1x.png) at playing size and [double density](proofs/road-market-2x.png). From left to right, compare the original hall and warehouse, road preview and completed junction. Both permanent buildings should remain visible.
+
 Compare [districts at gameplay scale](proofs/market-1x.png) and [double density](proofs/market-2x.png). The first row compares a market by two farms and one on the wooded riverbank. The second compares a farm preview and its completed layout. The third shows fields joining across edges near trees and Highkeep. Inspect both wheel tracks on the road east of the fortress. Cancel must restore the original pixels and route.
 
 ## Dithered fog

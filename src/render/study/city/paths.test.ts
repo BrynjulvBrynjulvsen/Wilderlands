@@ -64,6 +64,24 @@ test("one continuous path joins two yards in either construction order", () => {
   layer.destroy();
 });
 
+test.each([market, east])(
+  "only one path crosses between markets when tile %i has a road",
+  (road) => {
+    const view = neighborhood([
+      { kind: "market", at: market },
+      { kind: "market", at: east },
+    ]);
+    const layer = new Graphics();
+    const rectangles = vi.spyOn(layer, "rect");
+    drawCityPaths(layer, { ...view, roads: new Set([road]) });
+    const crossings = rectangles.mock.calls.filter(
+      ([left, , width, height]) => left === seam && width === 2 && height >= 10,
+    );
+    expect(crossings).toHaveLength(1);
+    layer.destroy();
+  },
+);
+
 test("paths reach known roads and the keep but ignore hidden roads and row wraps", () => {
   const view = neighborhood([{ kind: "market", at: market }]);
   const layer = new Graphics();

@@ -1036,6 +1036,40 @@ test.each([1, 2])(
       const occupied = { ...view, stack: { ...view.stack, at: farmMarket } };
       layers.update({ ...scene, view: occupied }, false);
       await saveProof(canvas, "occupied-city-" + resolution + "x");
+
+      // Compare the occupied building slots before, during and after routing
+      // a street through the central market without changing the fixture.
+      const at = tile(11, 16);
+      const roads = new Set(view.roads);
+      roads.delete(at);
+      const before = { ...view, roads };
+      const district = previewRoad(before, at);
+      expect(district.blocked).toBeNull();
+      expect(district.unavailable).toBeNull();
+      const unit = tilePixels * resolution;
+      const comparison = createCanvas(15 * unit, 4 * unit);
+      const panels = [
+        { ...scene, view: before },
+        { ...scene, view: before, district },
+        scene,
+      ];
+      panels.forEach((panel, index) => {
+        layers.update(panel, false);
+        comparison
+          .getContext("2d")
+          .drawImage(
+            canvas,
+            3 * unit,
+            2 * unit,
+            5 * unit,
+            4 * unit,
+            index * 5 * unit,
+            0,
+            5 * unit,
+            4 * unit,
+          );
+      });
+      await saveProof(comparison, "road-market-" + resolution + "x");
     } finally {
       app.destroy(false, { children: true });
       layers.destroyTextures();
