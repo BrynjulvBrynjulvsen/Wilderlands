@@ -158,7 +158,7 @@ export function drawCityPaths(
   const yards = view.city.districts
     .filter(
       ({ at, kind }) =>
-        kind !== "farm" && !isDenseDistrict(kind) && view.terrain[at],
+        (kind === "market" || kind === "cottages") && view.terrain[at],
     )
     .map(({ at }) => at)
     .sort((a, b) => a - b);

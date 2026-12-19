@@ -15,7 +15,8 @@ import { planNeighborhoods } from "./city/neighborhoods";
 import { planMarkets, districtSizes } from "./city/structures";
 import type { Building } from "../../core/city/buildings";
 import { planFarms } from "./city/farms";
-import { previewRoute, resolve } from "../../core/movement";
+import { planWoodlandBuildings } from "./city/woodland";
+import { previewRoute, resolve, type Command } from "../../core/movement";
 import { createSceneLayers } from "../scene";
 import { previewWard } from "../../core/wardstone";
 import {
@@ -1010,6 +1011,31 @@ function developedCity() {
   };
 }
 
+function woodlandCity() {
+  let game: ReturnType<typeof valley> = cityShowcase();
+  game.city = { ...game.city, traditions: ["canopy"] };
+  function build(command: Command) {
+    const result = resolve(game, command);
+    expect(result.error).toBeUndefined();
+    game = resolve(result.state, { type: "end" }).state;
+  }
+  const at = tile(10, 14);
+  build({ type: "buildRoad", at: tile(10, 15) });
+  build({ type: "buildDistrict", kind: "forestry", at });
+  build({ type: "construct", building: "lumberMill", at });
+  build({ type: "buildDistrict", kind: "canopy", at: tile(9, 14) });
+  build({ type: "buildRoad", at });
+  build({ type: "buildRoad", at: tile(10, 13) });
+  build({ type: "buildRoad", at: tile(11, 13) });
+  const preparing = resolve(game, {
+    type: "buildDistrict",
+    kind: "farm",
+    at: tile(9, 13),
+  });
+  expect(preparing.error).toBeUndefined();
+  return preparing.state;
+}
+
 test.each([1, 2])(
   "developed city beside Highkeep at density %i",
   async (resolution) => {
@@ -1094,6 +1120,31 @@ test.each([1, 2])(
         false,
       );
       await saveProof(canvas, "street-grid-" + resolution + "x");
+      const preparing = woodlandCity();
+      layers.world.position.set(-6 * tilePixels, -10 * tilePixels);
+      layers.update({ ...scene, view: snapshot(preparing) }, false);
+      await saveProof(canvas, "woodland-" + resolution + "x");
+      const completed = resolve(preparing, { type: "end" }).state;
+      layers.update({ ...scene, view: snapshot(completed) }, false);
+      await saveProof(canvas, "woodland-harvest-" + resolution + "x");
+
+      // Cancelling a plan reuses the same view. Ensure the renderer restores
+      // both shared canopy edges and terrain under the preview, pixel for pixel.
+      const forestScene = { ...scene, view: neighborhood };
+      layers.update(forestScene, false);
+      const patch = () =>
+        Buffer.from(
+          canvas
+            .getContext("2d")
+            .getImageData(3 * unit, 3 * unit, 3 * unit, 3 * unit).data,
+        );
+      const standing = patch();
+      const clearing = previewDistrict(neighborhood, tile(10, 14), "farm");
+      expect(clearing.clearsForest).toBe(true);
+      layers.update({ ...forestScene, district: clearing }, false);
+      expect(patch().equals(standing)).toBe(false);
+      layers.update(forestScene, false);
+      expect(patch().equals(standing)).toBe(true);
     } finally {
       app.destroy(false, { children: true });
       layers.destroyTextures();
@@ -1189,6 +1240,9 @@ test("developed city buildings stay subordinate to Highkeep", async () => {
     }
     const keep = silhouette("fortress", tilePixels);
     const limits = {
+      treehouse: 0.6,
+      lumberMill: 0.6,
+      clearing: 0.55,
       cottage: 0.45,
       villa: 0.5,
       garden: 0.45,
@@ -1213,6 +1267,7 @@ test("developed city buildings stay subordinate to Highkeep", async () => {
       ...planFarms(view).buildings,
       ...planMarkets(view).buildings,
       ...planNeighborhoods(snapshot(cityShowcase())).buildings,
+      ...planWoodlandBuildings(snapshot(woodlandCity())),
     ];
     const measured = new Set<string>();
     for (const { frame, diameter } of buildings) {

@@ -191,6 +191,10 @@ The castle marks the heart of the city. As it grows, the player places farms, ma
 
 Tie exploration and research back to construction. A discovery should sometimes change which land the player wants to develop. A breakthrough should sometimes make a site useful that the player had good reason to leave undeveloped. In turn, what the city builds should affect where the next expedition can go and how long it can stay away.
 
+### One decision per project
+
+Let the player decide the purpose, site and acceptable consequences. Automate routine preparation and completion. Show the entire project before confirmation, including any loss of resources, changes in access and timing. Keep deliberate clearing available as an action in its own right. Reserve interruptions for new information that warrants another decision. Apply the same principle to harvests, logistics, household choices and influence.
+
 ### Terrain, resources and pollution
 
 Let terrain, access to supplies and the location of fresh water shape the city. Leaving a tile undeveloped can be valuable. Paving over fertile soil may cost future food production. Clearing a rare grove may remove a source of reagents. Before construction, show which known resources would be lost, which would become inaccessible and whether the player could recover them later. Respect scouting limits when showing those consequences.
@@ -225,9 +229,15 @@ The same history can create opportunities. For example, a city where smiths and 
 
 ### Playable district rules
 
-Highkeep begins with two unimproved farms. Each turn, place one permanent district on known, controlled, unoccupied meadow or add one compatible building to a controlled district without a visiting expedition. Roads, districts and buildings share one free construction allowance. A wagon road occupies its own layer. Both building slots remain usable whether the district or the road comes first. Wagons spend one haul point entering road tiles instead of two. Expedition movement is unchanged.
+Highkeep begins with two unimproved farms. Each turn, place one permanent district on known, controlled, unoccupied meadow ground, including wooded meadow, or add one compatible building to a controlled district without a visiting expedition. Roads, districts and buildings share one free construction allowance. A wagon road occupies its own layer. Both building slots remain usable whether the district or the road comes first. Wagons spend one haul point entering road tiles instead of two. Expedition movement is unchanged.
 
-Choose **Districts → Road** to extend the network one tile along a shared edge from Highkeep or an existing road. Use known, controlled meadow clear of sites, towers and the expedition. All districts are eligible even when both slots are full. Built roads are permanent. Existing supply orders keep their paths and benefit immediately where the road follows them. Construction checks control at placement. Later loss of influence leaves production unchanged in this experiment.
+Choose **Districts → Road** to extend the network one tile along a shared edge from Highkeep or an existing road. Use known, controlled open or wooded meadow clear of sites, towers and the expedition. All districts are eligible even when both slots are full. Built roads are permanent. Existing supply orders keep their paths and benefit immediately where the road follows them. Construction checks control at placement. Later loss of influence leaves production unchanged in this experiment.
+
+**Woodland trial.** Check control while the forest is still standing. Clearing alone returns six timber once, reveals meadow and changes local Nature 2 to Life 1. Independent magical sources remain. Farm, market, urban and industrial orders can include this preparation. The cleared tile is reserved immediately. Finish automatically after the current turn’s food collection. A new district can supply food or a service starting next turn. Open ground remains immediately buildable. Clearing and combined orders each spend the shared construction allowance once.
+
+Keep forest movement and magic along roads, in forestry districts and under canopy homes. A managed stand produces two timber on its first End Turn, then spends two turns regrowing before repeating. A lumber mill raises subsequent harvests to four. The harvest clock belongs to the stand and survives road or mill construction. Forestry accepts a mill, well or warehouse. Canopy homes accept the latter two. Standing districts protect their forest from clearing. Timber spending, natural succession on vacant cleared land and ancient stands are future work.
+
+The [canopy scenario](../README.md#woodland-playtest) grants a construction tradition to the city. Later, particular communities could contribute such traditions, enabling a mixed city to preserve a grove that conventional housing would clear. Keep access, habitat preferences and local productivity separate.
 
 Each farm sends one food to Highkeep at turn end, plus one if any market shares an edge with it. Markets reduce spoilage. Each district starts with two empty slots. Buildings are permanent and unique within a district. Choose the district in **Districts**, then select an improvement to see its placement, affected tiles and net income before confirming. Different services combine. A second source of the same service gives a farm no extra benefit.
 

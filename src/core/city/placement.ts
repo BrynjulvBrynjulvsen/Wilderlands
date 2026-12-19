@@ -1,3 +1,4 @@
+import { keepsForest } from "./woodland";
 import { tile, valid } from "../grid";
 import {
   sharedEdges,
@@ -22,11 +23,14 @@ export const districtKinds = [
   "shops",
   "smithies",
   "industry",
+  "forestry",
+  "canopy",
 ] as const;
 export type DistrictKind = (typeof districtKinds)[number];
-export type ProjectKind = DistrictKind | "road";
+export type ProjectKind = DistrictKind | "road" | "clear";
 export type District = {
   kind: DistrictKind;
+  harvestTurn?: number;
   at: number;
   buildings: readonly Building[];
 };
@@ -36,6 +40,9 @@ export type BuildDistrict = Pick<District, "at" | "kind"> & {
 export interface City {
   districts: readonly District[];
   food: number;
+  timber: number;
+  project: District | null;
+  traditions: readonly "canopy"[];
   builtTurn: number | null;
 }
 
@@ -46,12 +53,16 @@ export function starterCity(): City {
       { kind: "farm", buildings: [], at: tile(12, 14) },
     ],
     food: 0,
+    timber: 0,
+    project: null,
+    traditions: [],
     builtTurn: null,
   };
 }
 export interface DistrictPreview {
   at: number;
   kind: ProjectKind;
+  clearsForest?: boolean;
   afterRoads?: ReadonlySet<number>;
   existing?: District;
   building?: Building;
@@ -75,12 +86,20 @@ function obstruction(view: View, at: number, kind: ProjectKind) {
     return "A wardstone stands here.";
   const report = view.reports.find((site) => site.at === at);
   if (report) return report.name + " occupies this tile.";
-  if (ground !== "Meadow")
+  if (view.city.project?.at === at) return "District under construction.";
+  const wooded = ground === "Forest";
+  if (kind === "clear" && !wooded) return "Select standing forest to clear.";
+  if (kind !== "road" && kind !== "clear" && keepsForest(kind)) {
+    if (!wooded) return "Requires standing forest.";
+    if (kind === "canopy" && !view.city.traditions.includes("canopy"))
+      return "Requires the canopy building tradition.";
+  }
+  if (ground !== "Meadow" && !(wooded && view.ground[at] === "Meadow"))
     return (
       ground +
       " terrain. " +
       (kind === "road" ? "Roads" : "Districts") +
-      " need open meadow."
+      " need meadow ground."
     );
   if (kind === "road") {
     if (view.roads.has(at)) return "A wagon road already runs here.";
@@ -114,10 +133,19 @@ function startPlan(view: View, at: number, kind: ProjectKind): DistrictPreview {
   };
   if (view.terrain[at] && !view.visible.has(at)) plan.remembered.push(at);
   plan.blocked = obstruction(view, at, kind);
-  if (!plan.blocked) plan.unavailable = constructionLimit(view, at);
+  if (!plan.blocked) {
+    plan.unavailable = constructionLimit(view, at);
+    plan.clearsForest =
+      view.terrain[at] === "Forest" &&
+      kind !== "road" &&
+      (kind === "clear" || !keepsForest(kind));
+  }
   return plan;
 }
 
+export function previewClearing(view: View, at: number) {
+  return startPlan(view, at, "clear");
+}
 export function previewRoad(view: View, at: number) {
   const plan = startPlan(view, at, "road");
   if (plan.blocked) return plan;
@@ -167,6 +195,7 @@ export function previewConstruction(
 ): DistrictPreview {
   const { at, kind, building } = selection;
   if (kind === "road") return previewRoad(view, at);
+  if (kind === "clear") return previewClearing(view, at);
   const existing = districtAt(view, at);
   if (!existing) return previewDistrict(view, at, kind);
   const plan: DistrictPreview = {
@@ -208,6 +237,12 @@ export function buildDistrict(
   if (plan.blocked) return plan.blocked;
   if (plan.unavailable) return plan.unavailable;
   if (!plan.after) return "Choose a valid district site.";
+  if (plan.clearsForest)
+    return {
+      ...view.city,
+      project: { kind, at, buildings: [] },
+      builtTurn: view.turn,
+    };
   return {
     ...plan.after,
     builtTurn: view.turn,

@@ -200,11 +200,11 @@ function foundations(
       halfWidth: 22,
       passage: 7,
     })),
-    ...districtBuildings.map(({ centerX, centerY, diameter }) => ({
+    ...districtBuildings.map(({ centerX, centerY, diameter, frame }) => ({
       centerX,
       baseY: centerY + Math.floor(diameter / 4),
       halfWidth: Math.floor(diameter / 3),
-      passage: 3,
+      passage: frame === "treehouse" || frame === "lumberMill" ? 8 : 3,
     })),
     ...view.wardstones.map(({ at }) => towerFoundation(view, at)),
   ];
@@ -326,11 +326,26 @@ export function planForeground(
   districtBuildings: readonly DistrictBuilding[] = [],
 ) {
   const structures = foundations(view, districtBuildings);
+  const treehouses = districtBuildings.filter(
+    (piece) => piece.frame === "treehouse",
+  );
   const foreground = foundationDetails(view);
   const background: Detail[] = [];
   for (const detail of details) {
     // An impassable summit and a node must retain their identifying silhouette.
     if (detail.frame === "summit" || detail.frame === "node") {
+      background.push(detail);
+      continue;
+    }
+    // Treehouses sit in the crown. Keep their supporting trees intact
+    // behind the roof, even when the trunk is south of the platform.
+    if (
+      treehouses.some(
+        (house) =>
+          Math.abs(house.centerX - detail.centerX) < detail.diameter / 2 + 6 &&
+          Math.abs(house.centerY - detail.centerY) < detail.diameter / 2 + 6,
+      )
+    ) {
       background.push(detail);
       continue;
     }

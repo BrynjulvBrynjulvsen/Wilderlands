@@ -10,7 +10,7 @@ interface Affinity {
   school: School;
   strength: number;
 }
-const groundMagic: Record<Terrain, Affinity> = {
+export const groundMagic: Record<Terrain, Affinity> = {
   Meadow: { school: "Life", strength: 1 },
   Forest: { school: "Nature", strength: 2 },
   Ridge: { school: "Earth", strength: 2 },

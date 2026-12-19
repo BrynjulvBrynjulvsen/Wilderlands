@@ -5,6 +5,10 @@ import type { City, District, DistrictKind } from "./placement";
 
 export const buildingSlots = 2;
 export const buildings = {
+  lumberMill: {
+    name: "Lumber mill",
+    effect: "Adds 2 timber to every local harvest.",
+  },
   granary: { name: "Granary", effect: "+2 here if a market shares an edge." },
   windmill: {
     name: "Windmill",
@@ -25,6 +29,8 @@ export const buildings = {
 };
 export type Building = keyof typeof buildings;
 export const options: Record<DistrictKind, readonly Building[]> = {
+  forestry: ["lumberMill", "well", "warehouse"],
+  canopy: ["well", "warehouse"],
   farm: ["granary", "windmill", "well"],
   market: ["marketHall", "warehouse", "well"],
   cottages: ["well", "warehouse"],

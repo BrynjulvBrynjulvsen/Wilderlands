@@ -128,6 +128,11 @@ export function planForest(
     const recovery = managed.get(at);
     const growth = recovery === undefined ? 1 : 0.86 - 0.15 * recovery;
     if (lanes.has(at)) {
+      // Fill the verge between corner groups. fitCrown trims only the
+      // shoulders crossed by an active arm, including its neighbor's tail.
+      for (const { dx, dy } of directions) {
+        plant(cx + dx * 15, cy + dy * 15, Math.round(18 * growth));
+      }
       // Keep four smaller groups on the shoulders, even at a crossroads.
       for (const sideX of [-1, 1]) {
         for (const sideY of [-1, 1]) {

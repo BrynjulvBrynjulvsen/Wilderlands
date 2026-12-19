@@ -70,7 +70,7 @@ test("harvest thins the same groups and regrowth restores them in place", () => 
           Math.max(Math.abs(centerX - center), Math.abs(centerY - center)) < 20,
       ),
     );
-    expect(stages[0]).toHaveLength(roads.length ? 4 : 1);
+    expect(stages[0]).toHaveLength(roads.length ? 7 : 1);
     stages.slice(1).forEach((stage, index) => {
       stage.forEach(({ diameter, ...position }, i) => {
         expect(stages[index][i]).toMatchObject(position);

@@ -1,3 +1,4 @@
+import { planWoodlandBuildings, managedStands } from "./study/city/woodland";
 import { planNeighborhoods } from "./study/city/neighborhoods";
 import { Application, Container, Graphics, Sprite, Texture } from "pixi.js";
 import { x, y, type View, type Terrain } from "../core/valley";
@@ -335,7 +336,7 @@ export function createSceneLayers(
 
   let details: Detail[] = [];
   function planRelief(view: View, atlas: StudyAtlas) {
-    const { crowns, glades } = planForest(view);
+    const { crowns, glades } = planForest(view, managedStands(view));
     for (const at of glades) cells[at].texture = atlas.texture("glade");
     details = crowns.concat(planHighlands(view));
   }
@@ -361,6 +362,7 @@ export function createSceneLayers(
     const buildings = farms.buildings.concat(
       markets.buildings,
       urban.buildings,
+      planWoodlandBuildings(view),
     );
     drawDetails(districtBuildings, buildings, atlas);
     if (!atlas.connected) return;
@@ -489,10 +491,7 @@ export function createSceneLayers(
   let lastView: View | undefined;
   let lastPreview: WardPreview | null = null;
   function update(scene: Scene, walking: boolean) {
-    if (lastView !== scene.view) {
-      updateTerrain(scene.view);
-      updateLandmarks(scene.view);
-    }
+    if (lastView !== scene.view) updateLandmarks(scene.view);
     const preview = scene.preview ?? null;
     const districtChanged = lastDistrict !== scene.district;
     const base = preview?.after ?? scene.view;
@@ -500,11 +499,25 @@ export function createSceneLayers(
     if (fieldChanged || districtChanged) {
       // A prospect needs the same foundation and tree clearance as the completed building.
       const plan = scene.district;
-      const field = plan?.afterRoads
+      let field = plan?.afterRoads
         ? { ...base, roads: plan.afterRoads }
         : plan?.after
           ? { ...base, city: plan.after }
           : base;
+      if (plan?.clearsForest) {
+        const terrain = field.terrain.slice();
+        terrain[plan.at] = field.ground[plan.at];
+        field = { ...field, terrain };
+      }
+      // Only proposals that affect the canopy need to rebuild terrain.
+      const forestPreview = (proposal: Scene["district"]) =>
+        proposal && scene.view.terrain[proposal.at] === "Forest";
+      if (
+        lastView !== scene.view ||
+        (districtChanged &&
+          (forestPreview(plan) || forestPreview(lastDistrict)))
+      )
+        updateTerrain(field);
       if (!sameRoads(lastRoadMap, field)) {
         drawRoads(roads, field);
         lastRoadMap = field;

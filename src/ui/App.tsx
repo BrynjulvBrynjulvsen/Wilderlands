@@ -9,6 +9,7 @@ import {
 } from "react";
 import { movementBudget, type Specialize } from "../core/units";
 import { entryCost, previewRoute, type Command } from "../core/movement";
+import { valley } from "../core/valley";
 import { cityShowcase } from "../core/city/showcase";
 import { createSession } from "../session/session";
 import { moves } from "../presentation/playback";
@@ -43,9 +44,13 @@ import { Discoveries } from "./Discoveries";
 
 export function App() {
   const [session] = useState(() => {
-    const showcase =
-      new URLSearchParams(window.location.search).get("city") === "developed";
-    return createSession(showcase ? cityShowcase() : undefined);
+    const params = new URLSearchParams(window.location.search);
+    const showcase = params.get("city") === "developed";
+    const start = showcase ? cityShowcase() : valley();
+    if (params.get("tradition") === "canopy") {
+      start.city = { ...start.city, traditions: ["canopy"] };
+    }
+    return createSession(start);
   });
   const [view, setView] = useState(session.view);
   const [selected, select] = useState(true);
@@ -244,6 +249,7 @@ export function App() {
 
   function dispatch(command: Command) {
     const construction =
+      command.type === "clearForest" ||
       command.type === "buildRoad" ||
       command.type === "construct" ||
       command.type === "buildDistrict";
@@ -530,7 +536,8 @@ export function App() {
           placementKind={districtKind}
           build={() => {
             const { at, kind, building } = district;
-            if (kind === "road") dispatch({ type: "buildRoad", at });
+            if (kind === "clear") dispatch({ type: "clearForest", at });
+            else if (kind === "road") dispatch({ type: "buildRoad", at });
             else if (building) dispatch({ type: "construct", at, building });
             else dispatch({ type: "buildDistrict", at, kind });
           }}

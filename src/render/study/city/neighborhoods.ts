@@ -8,7 +8,10 @@ import {
   type CityYard,
 } from "./structures";
 
-type Neighborhood = Exclude<DistrictKind, "farm" | "market">;
+type Neighborhood = Exclude<
+  DistrictKind,
+  "farm" | "market" | "forestry" | "canopy"
+>;
 type Frame = DistrictBuilding["frame"];
 
 // The first two corners always carry the district's identity. Ordinary scenery
@@ -57,7 +60,13 @@ function blockEdges(view: View) {
 }
 
 export function isDenseDistrict(kind: DistrictKind) {
-  return kind !== "farm" && kind !== "market" && kind !== "cottages";
+  return (
+    kind !== "farm" &&
+    kind !== "market" &&
+    kind !== "cottages" &&
+    kind !== "forestry" &&
+    kind !== "canopy"
+  );
 }
 
 type Place = (frame: Frame, offset: { across: number; down: number }) => void;
@@ -135,7 +144,14 @@ export function planNeighborhoods(view: View) {
   const buildings: DistrictBuilding[] = [];
   const edge = blockEdges(view);
   for (const { at, kind, buildings: improvements } of view.city.districts) {
-    if (kind === "farm" || kind === "market" || !view.terrain[at]) continue;
+    if (
+      kind === "farm" ||
+      kind === "market" ||
+      kind === "forestry" ||
+      kind === "canopy" ||
+      !view.terrain[at]
+    )
+      continue;
     const sample = variation(x(at), y(at));
     const remembered = !view.visible.has(at);
     const centerX = x(at) * tilePixels + half;

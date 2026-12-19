@@ -1,3 +1,4 @@
+import { paintWoodland } from "./woodland-art.ts";
 import { paintPaving } from "./paving.ts";
 import { paintHousing } from "./housing-art.ts";
 import { paintWorkshop } from "./workshop-art.ts";
@@ -245,6 +246,7 @@ function paintVeil(shape: VeilShape) {
 }
 
 function paintFrame(name: string) {
+  if (paintWoodland(brush, name)) return;
   if (name === "paving") return paintPaving(brush);
   if (paintHousing(brush, name) || paintWorkshop(brush, name)) return;
   if (name === "farmhouse") return paintFarmhouse(brush);

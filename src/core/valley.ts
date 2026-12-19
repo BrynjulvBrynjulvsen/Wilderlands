@@ -14,12 +14,12 @@ import { observeSites, type Site, type SiteReport } from "./discovery";
 
 import { size, x, y, tile } from "./grid";
 export { size, x, y, tile, valid } from "./grid";
-export type Terrain = "Meadow" | "Forest" | "Ridge" | "River" | "Peak";
-export interface Game {
+import { landscape, type Terrain, type Ground, type Land } from "./land";
+export { landscape, type Terrain, type Ground } from "./land";
+export interface Game extends Land {
   sites: readonly Site[];
   reports: readonly SiteReport[];
   roads: ReadonlySet<number>;
-  terrain: readonly Terrain[];
   explored: ReadonlySet<number>;
   fortress: number;
   stack: Stack;
@@ -33,7 +33,8 @@ export interface Game {
   lastEncounterId: number;
   trophies: readonly Trophy[];
 }
-export type View = Omit<Game, "terrain" | "explored" | "sites"> & {
+export type View = Omit<Game, "terrain" | "ground" | "explored" | "sites"> & {
+  ground: readonly (Ground | null)[];
   terrain: readonly (Terrain | null)[];
   visible: ReadonlySet<number>;
 };
@@ -71,6 +72,8 @@ export function reveal(game: Game) {
 }
 export function snapshot({
   terrain,
+  ground,
+  woods,
   explored,
   sites: _sites,
   roads,
@@ -78,6 +81,8 @@ export function snapshot({
 }: Game): View {
   return {
     ...rest,
+    ground: ground.map((base, at) => (explored.has(at) ? base : null)),
+    woods: new Set([...woods].filter((at) => explored.has(at))),
     roads: new Set([...roads].filter((at) => explored.has(at))),
     terrain: terrain.map((ground, tileId) =>
       explored.has(tileId) ? ground : null,
@@ -97,17 +102,22 @@ const forestPatches = [
   { center: tile(8, 26), radius: 3 },
 ];
 
-function plantForests(terrain: Terrain[]) {
+function plantForests(ground: readonly Ground[]) {
+  const woods = new Set<number>();
   for (const { center, radius } of forestPatches) {
-    for (let tileId = 0; tileId < terrain.length; tileId++) {
+    for (let tileId = 0; tileId < ground.length; tileId++) {
       const edgeVariation = (tileId * 7) % 3;
-      if (squaredDistance(center, tileId) <= radius ** 2 + edgeVariation)
-        terrain[tileId] = "Forest";
+      if (
+        ground[tileId] === "Meadow" &&
+        squaredDistance(center, tileId) <= radius ** 2 + edgeVariation
+      )
+        woods.add(tileId);
     }
   }
+  return woods;
 }
 
-function carveRiver(terrain: Terrain[]) {
+function carveRiver(terrain: Ground[]) {
   for (let row = 0; row < size; row++) {
     if (row === 13 || row === 23) continue; // Leave two crossings.
     const column = riverColumn(row);
@@ -129,7 +139,7 @@ function ridgeColumn(row: number) {
   return 19;
 }
 
-function raiseRidge(terrain: Terrain[]) {
+function raiseRidge(terrain: Ground[]) {
   const peakRows = [12, 13, 14, 17, 18, 19];
   for (let row = 6; row <= 24; row++) {
     if (row === 20) continue; // Southern pass.
@@ -195,15 +205,13 @@ export function valley(): Game {
     hp: 16,
     capabilities: [],
   };
-  const terrain = Array<Terrain>(size * size).fill("Meadow");
-  // River and ridge replace forest where the features overlap.
-  plantForests(terrain);
-  carveRiver(terrain);
-  raiseRidge(terrain);
+  const ground = Array<Ground>(size * size).fill("Meadow");
+  carveRiver(ground);
+  raiseRidge(ground);
   return reveal({
     sites: landmarks,
     reports: [],
-    terrain,
+    ...landscape(ground, plantForests(ground)),
     explored: new Set(),
     fortress: tile(10, 16),
     roads: new Set([tile(11, 16), tile(12, 16)]),

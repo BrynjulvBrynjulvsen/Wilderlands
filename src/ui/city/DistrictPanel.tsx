@@ -14,6 +14,13 @@ import {
   riverMarket,
   type DistrictPreview,
 } from "../../core/city/placement";
+import {
+  clearingTimber,
+  harvestSize,
+  recoveryTurns,
+} from "../../core/city/woodland";
+import { groundMagic } from "../../core/domain";
+import { entryCost } from "../../core/movement";
 import { formatCoordinates } from "../TileInfo";
 import { districtName } from "./names";
 import "./district.css";
@@ -28,6 +35,9 @@ const projects: readonly ProjectKind[] = [
   "shops",
   "smithies",
   "industry",
+  "forestry",
+  "clear",
+  "canopy",
 ];
 const character = {
   cottages: "Low-density homes with kitchen gardens.",
@@ -49,9 +59,40 @@ interface Props {
   close: () => void;
 }
 
+function ForestEffects({ view, plan }: Pick<Props, "view" | "plan">) {
+  const ground = view.ground[plan.at];
+  if (plan.blocked || view.terrain[plan.at] !== "Forest" || !ground)
+    return null;
+  const before = groundMagic.Forest;
+  const after = groundMagic[ground];
+  if (!plan.clearsForest)
+    return (
+      <p>
+        Forest terrain · Retain {before.school} {before.strength} and forest
+        travel cost.
+      </p>
+    );
+  return (
+    <div className="district-road">
+      Forest terrain · Clear for +{clearingTimber} timber now.
+      <p>
+        {ground} · {before.school} {before.strength} → {after.school}{" "}
+        {after.strength} · Entry {entryCost(view.stack, "Forest")} →{" "}
+        {entryCost(view.stack, ground)} MP
+      </p>
+      {plan.kind !== "clear" && (
+        <p>
+          Ready turn {view.turn + 1}.
+          {plan.foodGain > 0 && " First income at that turn’s end."}
+        </p>
+      )}
+    </div>
+  );
+}
 function Effects({ plan }: Pick<Props, "plan">) {
   if (plan.blocked)
     return <strong className="district-blocked">{plan.blocked}</strong>;
+  if (plan.kind === "clear") return <p>Leave open meadow for later use.</p>;
   if (plan.kind === "road")
     return (
       <>
@@ -86,6 +127,13 @@ function Effects({ plan }: Pick<Props, "plan">) {
             <div key={at}>Farm {formatCoordinates(at)} · Already served</div>
           ))}
         </>
+      ) : plan.kind === "forestry" ? (
+        <p>
+          Harvest 2 timber this turn and every third turn. A lumber mill doubles
+          the harvest.
+        </p>
+      ) : plan.kind === "canopy" ? (
+        <p>Build treetop homes among living trees.</p>
       ) : plan.kind === "farm" ? (
         <div>
           1 base food, plus bonuses from nearby districts and buildings.
@@ -129,13 +177,18 @@ export function DistrictPanel({
       <small>
         Highkeep · {view.city.food} food · +{foodPerTurn(view)}/turn
       </small>
+      <small>
+        {view.city.timber} timber
+        {view.city.project &&
+          ` · ${districtName(view.city.project.kind)} at ${formatCoordinates(view.city.project.at)} ready next turn`}
+      </small>
       <h2 ref={heading} tabIndex={-1}>
         {name}
       </h2>
       <p>
         {plan.kind === "road"
-          ? "Extend from Highkeep or a road onto controlled meadow, including existing districts."
-          : "Choose a meadow or click a district to add buildings."}
+          ? "Connect to Highkeep or a road. Forest roads leave the canopy standing."
+          : "Choose land to build on or select a district to improve it."}
       </p>
       <small>
         {plan.existing && placementKind !== "road"
@@ -143,15 +196,20 @@ export function DistrictPanel({
           : "Construction"}
       </small>
       <div className="district-options project-kinds">
-        {projects.map((project) => (
-          <button
-            key={project}
-            aria-pressed={placementKind === project}
-            onClick={() => kind(project)}
-          >
-            {districtName(project)}
-          </button>
-        ))}
+        {projects
+          .filter(
+            (project) =>
+              project !== "canopy" || view.city.traditions.includes("canopy"),
+          )
+          .map((project) => (
+            <button
+              key={project}
+              aria-pressed={placementKind === project}
+              onClick={() => kind(project)}
+            >
+              {districtName(project)}
+            </button>
+          ))}
       </div>
       <div className="district-options">
         <button
@@ -185,6 +243,7 @@ export function DistrictPanel({
             <small>
               {name} · {formatCoordinates(plan.at)}
             </small>
+            <ForestEffects view={view} plan={plan} />
             <Effects plan={plan} />
             {plan.remembered.length > 0 && (
               <p>
@@ -198,7 +257,11 @@ export function DistrictPanel({
             disabled={!!plan.blocked || !!plan.unavailable}
             onClick={build}
           >
-            Build {plan.kind}
+            {plan.kind === "clear"
+              ? "Clear forest"
+              : plan.clearsForest
+                ? "Clear & build " + plan.kind
+                : "Build " + plan.kind}
           </button>
         </>
       )}
@@ -224,6 +287,20 @@ function BuildingPanel({
           food here
         </small>
         {plan.remembered.length > 0 && <p>Using remembered terrain.</p>}
+        {district.kind === "forestry" && (
+          <p>
+            Next harvest ·{" "}
+            {harvestSize(
+              selected === "lumberMill" ? { buildings: [selected] } : district,
+            )}{" "}
+            timber at end of turn{" "}
+            {view.turn + recoveryTurns(district, view.turn)}.{" "}
+            {recoveryTurns(district, view.turn) > 0
+              ? "Regrowing"
+              : "Mature forest"}
+            .
+          </p>
+        )}
         <div className="building-slots" aria-label="Building slots">
           {Array.from({ length: buildingSlots }, (_, index) => {
             const built = district.buildings[index];
@@ -259,7 +336,9 @@ function BuildingPanel({
                   {formatCoordinates(at)} · +{amount} food
                 </div>
               ))}
-              {plan.foodGain === 0 && <p>No new benefit in this layout.</p>}
+              {plan.foodGain === 0 && selected !== "lumberMill" && (
+                <p>No new benefit in this layout.</p>
+              )}
             </>
           ) : (
             !full && (

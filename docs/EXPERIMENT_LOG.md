@@ -76,3 +76,9 @@ The first independent art review found that the southern tenements read as a mas
 The road used 10–12 logical pixels including the shoulders and 2 × 2 logical pixels for individual flecks. That made one fleck four native pixels wide beside a tenement. The new surface uses four logical pixels, five to six with shoulders, and half a logical pixel for loose grit. The first narrow pass looked like parallel rails, so the final pass varies wear and breaks up the ruts. Footpaths remain half the width of the wagon surface.
 
 Compare the road by Highkeep with the lane through the fields. The finer slices increase the number of graphics commands when rebuilding a road. The scene still reuses the layer between road changes. GPU cost remains unmeasured. See the local code and art review notes for the verdicts.
+
+## 10 · Woodland construction
+
+The lead wrote the [plan](WOODLAND_PLAN.md) before implementation. Two isolated authors supplied canopy clearance and recovery in `bee6437` and woodland frames in `189434f`, both approved by woodland_assets_review against `c7e7411`. The lead owns ground composition, project timing, city rules, interaction and the connected fixture. Check the code and art review notes for final observations.
+
+The first proof hid a treehouse behind a crown and left empty strips along a woodland road. Keep supporting trees behind elevated homes and fill unused shoulders with smaller groups. A connected test now checks that cancel restores the exact forest pixels at both densities. The first browser run passed both new woodland journeys but found that an extra ground label crowded landmark reports in short windows. Limit that label to forest tiles without a site report.

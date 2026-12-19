@@ -265,3 +265,72 @@ test("compare housing densities, settle beside a road and tour developed Highkee
   await expect(panel).toContainText("Wagon road");
   await expect(panel.locator(".occupied")).toHaveText("Well");
 });
+
+test("preview, cancel and complete a forest farm with one order", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  const districts = page.getByRole("button", { name: "Districts" });
+  const panel = page.getByRole("complementary", { name: "District preview" });
+  const click = (name: string) =>
+    panel.getByRole("button", { name, exact: true }).click();
+  const inspect = async () => {
+    await districts.click();
+    await page.mouse.click(500, 326);
+  };
+  await inspect();
+  await click("Farm");
+  await expect(panel).toContainText("Nature 2 → Life 1");
+  await expect(panel).toContainText("Ready turn 2");
+  await page.screenshot({
+    path: info.outputPath("woodland-plan.png"),
+    scale: "css",
+  });
+  await page.keyboard.press("Escape");
+  await inspect();
+  await expect(panel).toContainText("0 timber");
+  await click("Farm");
+  await click("Clear & build farm");
+  await inspect();
+  await expect(panel).toContainText("6 timber");
+  await expect(panel).toContainText("under construction");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "End Turn" }).click();
+  await inspect();
+  await expect(panel.getByRole("heading")).toHaveText("Farm");
+  await expect(panel).toContainText("2 food · +3/turn");
+});
+
+test("harvest a managed forest and compare canopy housing", async ({
+  page,
+}, info) => {
+  await page.goto("/?tradition=canopy");
+  const districts = page.getByRole("button", { name: "Districts" });
+  const panel = page.getByRole("complementary", { name: "District preview" });
+  const choose = (name: string) =>
+    panel.getByRole("button", { name, exact: true }).click();
+  const end = page.getByRole("button", { name: "End Turn" });
+  await districts.click();
+  await page.mouse.click(500, 326);
+  await choose("Forestry");
+  await choose("Build forestry");
+  await end.click();
+  await districts.click();
+  await page.mouse.click(500, 326);
+  await expect(panel).toContainText("2 timber");
+  await choose("Lumber mill");
+  await expect(panel).toContainText("4 timber at end of turn 4");
+  await choose("Build Lumber mill");
+  await end.click();
+  await districts.click();
+  await page.mouse.click(452, 326);
+  await choose("Canopy");
+  await choose("Build canopy");
+  await end.click();
+  await end.click();
+  await districts.click();
+  await page.mouse.click(452, 326);
+  await expect(panel.getByRole("heading")).toHaveText("Canopy");
+  await expect(panel).toContainText("6 timber");
+  await page.screenshot({ path: info.outputPath("canopy.png"), scale: "css" });
+});

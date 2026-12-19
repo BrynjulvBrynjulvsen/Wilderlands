@@ -33,7 +33,6 @@ test("obstructions suppress even nearby gains", () => {
   for (const [at, reason] of [
     [view.fortress, "Highkeep"],
     [view.stack.at, "expedition"],
-    [tile(10, 14), "Forest"],
     [tile(11, 15), "farm"],
     [tile(8, 15), "River"],
     [tile(0, 0), "Scout"],

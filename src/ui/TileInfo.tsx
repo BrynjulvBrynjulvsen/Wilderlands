@@ -163,6 +163,15 @@ export function TileInfo(props: TileInfoProps) {
         {view.roads.has(target) && " · Supply road (cheaper ore transport)"}
         {scouted && !report ? " · Scouted" : ""}
       </div>
+      {view.city.project?.at === target && (
+        <div>
+          {districtName(view.city.project.kind)} · Under construction until turn{" "}
+          {view.turn + 1}
+        </div>
+      )}
+      {!report && terrain === "Forest" && (
+        <div>Ground · {view.ground[target]}</div>
+      )}
       {district && (
         <div>
           {district.buildings.length

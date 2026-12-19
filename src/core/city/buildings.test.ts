@@ -96,7 +96,7 @@ test("multiple wells, mills and halls each serve a farm once across shared edges
     { at: tile(12, 14), kind: "farm", buildings: [] },
   ];
   const income = foodByDistrict({
-    city: { districts, food: 0, builtTurn: null },
+    city: { ...valley().city, districts },
     roads: new Set(),
   });
   expect(income.get(farm)).toBe(5);

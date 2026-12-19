@@ -6,6 +6,9 @@ import { variation, type Detail } from "../landscape";
 // limits in ART_DIRECTION and the connected Highkeep comparison.
 export const districtSizes = {
   farmhouse: 21,
+  clearing: 22,
+  treehouse: 23,
+  lumberMill: 23,
   granary: 15,
   windmill: 24,
   warehouse: 19,

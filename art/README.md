@@ -6,7 +6,7 @@
 
 [Art direction and pixel budgets](../docs/ART_DIRECTION.md) · [Interactive comparison](http://127.0.0.1:5173/art/reference/). Rebuild the reference images with `pnpm art:reference` after packing the atlas.
 
-Keep PixiJS for the next art pass. See the [visual decisions](../docs/GAME_DESIGN.md#visual-direction) and [rendering architecture](../docs/ARCHITECTURE.md#optional-illustrated-map). The renderer already positions sprites on a square grid. The placeholder string patterns are a way to draw temporary textures. Replacing them with a PNG atlas requires no change to the simulation, camera math or input. The current trial uses a single 576 × 1440 texture with 90 frames, about 3.16 MiB of decoded RGBA pixels before renderer overhead. Actual GPU memory use remains unmeasured.
+Keep PixiJS for the next art pass. See the [visual decisions](../docs/GAME_DESIGN.md#visual-direction) and [rendering architecture](../docs/ARCHITECTURE.md#optional-illustrated-map). The renderer already positions sprites on a square grid. The placeholder string patterns are a way to draw temporary textures. Replacing them with a PNG atlas requires no change to the simulation, camera math or input. The current trial uses a single 576 × 1536 texture with 93 frames, about 3.38 MiB of decoded RGBA pixels before renderer overhead. Actual GPU memory use remains unmeasured.
 
 ## Review at gameplay scale
 
@@ -71,6 +71,8 @@ Compare the [terrain surrounding towers](proofs/foundations-1x.png) at normal an
 Inspect [Ironfall at double density](proofs/ironfall.png). A foreground oak overlaps the lower left stones while the rails and roof stay clear. The connected study estimates trunk depth from each cluster's painted base. Adjust the foundation and entrance measurements in `landscape.ts` if the sprite proportions change.
 
 ## Developed city
+
+Compare the [woodland works](proofs/woodland-1x.png) and [double-density view](proofs/woodland-2x.png) with [the next turn](proofs/woodland-harvest-1x.png) and [its double-density view](proofs/woodland-harvest-2x.png). Check the saw shed, treehouses by the river, recovering trees and road bend. The stump clearing should become a farm. Repack with `pnpm art:pack` after changing `scripts/woodland-art.ts`.
 
 Compare [neighborhoods at 1×](proofs/neighborhoods-1x.png) and [2×](proofs/neighborhoods-2x.png) with the [playable layout](http://127.0.0.1:5173/?city=developed). Look for gardens giving way to tall roofs, an open market beside shop fronts, and the difference between smithies and the eastern furnace yards. The offline painters in `scripts/housing-art.ts`, `scripts/workshop-art.ts` and `scripts/paving.ts` feed the shared atlas.
 

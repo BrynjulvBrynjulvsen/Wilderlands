@@ -1,3 +1,4 @@
+import { clearWoodland, finishCityTurn, clearingTimber } from "./city/woodland";
 import {
   construct,
   foodPerTurn,
@@ -6,6 +7,7 @@ import {
 } from "./city/buildings";
 import {
   buildDistrict,
+  previewClearing,
   previewRoad,
   type BuildDistrict,
   type DistrictKind,
@@ -226,6 +228,7 @@ export function previewRoute(view: View, target: number): Route | null {
 export type Command =
   | Construct
   | { type: "buildRoad"; at: number }
+  | { type: "clearForest"; at: number }
   | BuildDistrict
   | IndustryCommand
   | Allocate
@@ -238,6 +241,8 @@ export type Command =
 export type Fact =
   | { type: "constructed"; at: number; building: Building }
   | { type: "roadBuilt"; at: number }
+  | { type: "forestCleared"; at: number; timber: number }
+  | { type: "constructionStarted"; at: number; kind: DistrictKind }
   | { type: "districtBuilt"; at: number; kind: DistrictKind }
   | {
       type: "supplyChanged";
@@ -285,6 +290,17 @@ export function resolve(game: Game, command: Command): Result {
       ],
     };
   }
+  if (command.type === "clearForest") {
+    const plan = previewClearing(snapshot(game), command.at);
+    const error = plan.blocked ?? plan.unavailable;
+    if (error) return reject(game, error);
+    return {
+      state: clearWoodland(game, command.at, null),
+      facts: [
+        { type: "forestCleared", at: command.at, timber: clearingTimber },
+      ],
+    };
+  }
   if (command.type === "buildRoad") {
     const { at } = command;
     const plan = previewRoad(snapshot(game), at);
@@ -301,6 +317,16 @@ export function resolve(game: Game, command: Command): Result {
   if (command.type === "buildDistrict") {
     const city = buildDistrict(snapshot(game), command);
     if (typeof city === "string") return reject(game, city);
+    if (city.project) {
+      const { at, kind } = city.project;
+      return {
+        state: clearWoodland(game, at, city.project),
+        facts: [
+          { type: "forestCleared", at, timber: clearingTimber },
+          { type: "constructionStarted", at, kind },
+        ],
+      };
+    }
     return {
       state: { ...game, city },
       facts: [{ type: "districtBuilt", at: command.at, kind: command.kind }],
@@ -369,14 +395,16 @@ export function resolve(game: Game, command: Command): Result {
   if (command.type === "end") {
     const turn = game.turn + 1;
     const { industry, shipments } = deliverOre(game);
+    const view = snapshot(game);
+    const project = game.city.project;
+    const completed: Fact[] = project
+      ? [{ type: "districtBuilt", kind: project.kind, at: project.at }]
+      : [];
     const { wardstones, power } = advanceFunding(game, game.sites);
     const observation = reveal({
       ...game,
       turn,
-      city: {
-        ...game.city,
-        food: game.city.food + foodPerTurn(snapshot(game)),
-      },
+      city: finishCityTurn(view, foodPerTurn(view)),
       industry,
       power,
       wardstones,
@@ -393,7 +421,12 @@ export function resolve(game: Game, command: Command): Result {
     });
     return {
       state: observation.state,
-      facts: [...shipments, { type: "turn", turn }, ...observation.facts],
+      facts: [
+        ...shipments,
+        { type: "turn", turn },
+        ...completed,
+        ...observation.facts,
+      ],
     };
   }
   if (command.stackId !== game.stack.id)

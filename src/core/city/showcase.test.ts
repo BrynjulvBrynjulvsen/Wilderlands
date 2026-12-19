@@ -19,13 +19,19 @@ test("developed Highkeep uses visible meadow without displacing sites or the exp
     reserved.add(at);
   }
   expect(new Set(view.city.districts.map((district) => district.kind))).toEqual(
-    new Set(districtKinds),
+    new Set(
+      districtKinds.filter((kind) => kind !== "forestry" && kind !== "canopy"),
+    ),
   );
   for (const road of view.roads) expect(view.terrain[road]).toBe("Meadow");
 });
 
 const neighborhoods = districtKinds.filter(
-  (kind) => kind !== "market" && kind !== "farm",
+  (kind) =>
+    kind !== "market" &&
+    kind !== "farm" &&
+    kind !== "forestry" &&
+    kind !== "canopy",
 );
 test.each(neighborhoods)(
   "%s preserves farm income until a well serves both neighbors",

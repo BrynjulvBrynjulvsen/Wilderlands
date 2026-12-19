@@ -31,6 +31,12 @@ From a fresh game open **Districts** and build a market at **Farmland** (13, 16)
 
 Alternatively build a **Well** instead of the warehouse. Preview a second well on the western farm and check how existing coverage changes its value. Compare the roads and footpaths with the [developed city proof](art/README.md#developed-city).
 
+## Woodland playtest
+
+Open the [normal valley](http://127.0.0.1:5173/). Choose **Districts** and click the forest two tiles north of Highkeep (11, 15). Compare **Clear**, **Farm** and **Forestry**. Esc leaves the forest untouched. **Clear & build farm** pays six timber immediately and begins work. Press **End Turn** once. The new farm is ready, with two food in store and three due at the next turn end.
+
+Reload and build **Forestry** there. End Turn for two timber. Add a **Lumber mill** to that district. Check the next harvest at the end of turn four. You can extend **Road** through (11, 16) and then into the managed forest. Compare the [canopy tradition scenario](http://127.0.0.1:5173/?tradition=canopy) to build treetop homes on the same site. Timber accumulates for now. See the [implementation plan](docs/WOODLAND_PLAN.md).
+
 ## Neighborhood playtest
 
 Open [developed Highkeep](http://127.0.0.1:5173/?city=developed) for a playable city of 30 districts. Follow the western gardens through the taller houses near the keep to the eastern furnaces. Try identifying each trade before selecting it in **Districts**. Compare the rooflines at 100% and 200%. Choose **Districts → Road** and click the tenements one tile southeast of Highkeep (12, 18). Check how the houses give way around the well. Cancel with Esc to restore the block or build to keep the street.

@@ -62,6 +62,9 @@ export const frames = [
   "shop",
   "lumber",
   "paving",
+  "clearing",
+  "treehouse",
+  "lumberMill",
 ] as const;
 export const columns = 6;
 export const bank = { north: 1, east: 2, south: 4, west: 8 };
