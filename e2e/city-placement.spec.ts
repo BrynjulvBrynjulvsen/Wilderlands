@@ -1,0 +1,60 @@
+import { expect, test } from "@playwright/test";
+
+test("compare market sites without changing a planned journey", async ({
+  page,
+}, info) => {
+  await page.goto("/?city=1");
+  const districts = page.getByRole("button", { name: "Districts" });
+  await expect(districts).toBeEnabled();
+  const center = { x: 500, y: 422 };
+  await page.mouse.click(center.x + 5 * 48, center.y, { button: "right" });
+  const journey = page.getByText("Continue to 19, 17");
+  await expect(journey).toBeVisible();
+  await districts.click();
+  const panel = page.getByRole("complementary", { name: "District preview" });
+  await expect(panel.getByRole("heading", { name: "Market" })).toBeFocused();
+  await expect(page.getByText("End Turn")).toBeDisabled();
+  const farm = panel.getByRole("button", { name: "Farmland" });
+  const bank = panel.getByRole("button", { name: "Riverbank" });
+  for (const zoom of [1, 2]) {
+    if (zoom === 2) {
+      const zoomIn = page.getByRole("button", { name: "Zoom in" });
+      for (let step = 0; step < 4; step++) await zoomIn.click();
+      await expect(page.locator(".camera")).toContainText("200%");
+    }
+    await farm.click();
+    await expect(panel).toContainText("2 known farms benefit");
+    await page.screenshot({
+      path: info.outputPath(`farmland-${zoom}x.png`),
+      scale: "css",
+    });
+    await bank.press("Enter");
+    await expect(panel).toContainText("possible dock");
+    await expect(panel).toContainText("0 known farms benefit");
+    await page.screenshot({
+      path: info.outputPath(`wooded-bank-${zoom}x.png`),
+      scale: "css",
+    });
+    await page.mouse.click(center.x, center.y - 2 * 48 * zoom);
+    await expect(panel).toContainText("Forest terrain");
+  }
+  await page.mouse.move(center.x, center.y);
+  await page.mouse.down();
+  await page.mouse.move(center.x + 96, center.y, { steps: 5 });
+  await page.mouse.up();
+  await expect(panel).toContainText("Forest terrain");
+  await page.mouse.click(center.x + 96, center.y);
+  await expect(panel).toContainText("Highkeep stands here");
+  await farm.click();
+  await expect(panel).toContainText("2 known farms benefit");
+  await page.keyboard.press("Escape");
+  await expect(districts).toBeFocused();
+  await expect(journey).toBeVisible();
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await expect(panel).toBeVisible();
+  await panel.getByRole("button", { name: /Cancel/ }).click();
+  await expect(journey).toBeVisible();
+  await expect(page.locator(".turn")).toHaveText("Turn 1");
+});

@@ -1,0 +1,34 @@
+.district p {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: 14px/1.45 system-ui;
+  color: #c4d1ce;
+}
+.district-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 6px 0;
+}
+.district-options [aria-pressed="true"] {
+  color: var(--gold);
+  border-color: var(--gold);
+  background: #403829;
+}
+.district-effects {
+  display: grid;
+  gap: 9px;
+  padding: 14px 0;
+  border-block: 1px solid #526166;
+  font-size: 14px;
+}
+.district-farm {
+  color: #a3f6bd;
+}
+.district p.district-river {
+  color: #a6e5ff;
+}
+.district-blocked {
+  color: #ffad93;
+}
