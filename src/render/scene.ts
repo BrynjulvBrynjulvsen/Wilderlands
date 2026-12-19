@@ -341,6 +341,7 @@ export function createSceneLayers(
     farms.fields.forEach((plot, index) => {
       const sprite = fields.children[index] ?? fields.addChild(new Sprite());
       sprite.texture = atlas.fieldTexture(plot);
+      sprite.tint = !atlas.connected && plot.remembered ? 0x849499 : 0xffffff;
       sprite.position.set(plot.left, plot.top);
       sprite.visible = true;
     });
@@ -378,7 +379,9 @@ export function createSceneLayers(
       sprite.scale.set(detail.diameter / sprite.texture.width);
       if (detail.mirrored) sprite.scale.x *= -1;
       sprite.tint =
-        layer === foregroundTerrain && detail.remembered ? 0x849499 : 0xffffff;
+        (layer === foregroundTerrain || !atlas.connected) && detail.remembered
+          ? 0x849499
+          : 0xffffff;
     });
     for (let index = details.length; index < layer.children.length; index++)
       layer.children[index].visible = false;

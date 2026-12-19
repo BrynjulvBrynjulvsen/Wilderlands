@@ -1025,6 +1025,53 @@ test.each([1, 2])(
   },
 );
 
+test("developed city in study mode dims remembered markets and restores them on sight", async () => {
+  const view = developedCity();
+  const scene = { view, selected: false, hover: null, route: null };
+  const app = new Application();
+  await app.init({
+    width: tilePixels,
+    height: tilePixels,
+    resolution: 1,
+    autoStart: false,
+    preference: "canvas",
+    manageImports: false,
+    eventMode: "none",
+  });
+  const layers = createSceneLayers(app, scene, await readAtlas("study"));
+  try {
+    layers.world.position.set(
+      -x(farmMarket) * tilePixels,
+      -y(farmMarket) * tilePixels,
+    );
+    const context = (app.canvas as unknown as Canvas).getContext("2d");
+    const hall = planMarkets(view).buildings.find(
+      (piece) =>
+        piece.frame === "marketHall" &&
+        Math.floor(piece.centerX / tilePixels) === x(farmMarket) &&
+        Math.floor(piece.centerY / tilePixels) === y(farmMarket),
+    )!;
+    const readFacade = () =>
+      context.getImageData(
+        (hall.centerX % tilePixels) - 3,
+        (hall.centerY % tilePixels) - 2,
+        6,
+        4,
+      ).data;
+    layers.update(scene, false);
+    const before = readFacade();
+    const visible = new Set(view.visible);
+    visible.delete(farmMarket);
+    layers.update({ ...scene, view: { ...view, visible } }, false);
+    expect(readFacade()).not.toEqual(before);
+    layers.update(scene, false);
+    expect(readFacade()).toEqual(before);
+  } finally {
+    app.destroy(false, { children: true });
+    layers.destroyTextures();
+  }
+});
+
 test("developed city buildings stay subordinate to Highkeep", async () => {
   const view = developedCity();
   const image = await loadImage("src/render/study/northvale-painted.png");

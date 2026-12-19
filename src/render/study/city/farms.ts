@@ -6,6 +6,7 @@ import { districtSizes, type DistrictBuilding } from "./structures";
 
 export interface FieldPlot {
   crop: Crop;
+  remembered: boolean;
   left: number;
   top: number;
   width: number;
@@ -82,6 +83,7 @@ export function planFarms(view: View) {
           : "start";
       fields.push({
         crop,
+        remembered,
         left: x(at) * tilePixels + (right ? westWidth : 0),
         top: y(at) * tilePixels + (lower ? northHeight : 0),
         width,
