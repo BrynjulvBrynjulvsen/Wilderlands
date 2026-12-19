@@ -309,3 +309,111 @@ export function paintMarketYard(brush: SKRSContext2D) {
   }
   verge(brush);
 }
+
+// The sails turn around a hub above the door. Keep their lower tips
+// either side of the entrance when sampled at map scale.
+function millSails(brush: SKRSContext2D) {
+  const { fill, dab } = tools(brush);
+  brush.save();
+  brush.translate(46, 36);
+  brush.rotate(Math.PI / 5);
+  for (let sail = 0; sail < 4; sail++) {
+    fill("M-2 0V-40H12L8 -12H2V0Z", "#45252a");
+    fill("M1 -38H10L6 -14H1Z", "#fff0be");
+    fill("M1 -38H10L8 -34H1Z M1 -27H8V-24H1Z M1 -19H6V-16H1Z", "#d49e62");
+    dab(-1, -39, "#a66538", 2, 38);
+    brush.rotate(Math.PI / 2);
+  }
+  dab(-5, -5, "#422332", 10, 10);
+  dab(-3, -3, "#d48840", 6, 6);
+  dab(-3, -3, "#ffe793", 4, 3);
+  brush.restore();
+}
+
+export function paintWindmill(brush: SKRSContext2D) {
+  const { fill, ramp, dab } = tools(brush);
+  fill("M23 68L57 54 88 68 72 77 37 79Z", "#291e29a8");
+  fill("M33 30H63L71 70Q51 81 25 71Z", "#49262b");
+  fill(
+    "M35 34H61L68 68Q49 77 28 69Z",
+    ramp(34, 72, "#753931", "#dda461", "#ffdfa0"),
+  );
+  fill("M54 36H62L68 68 56 72Z", "#995433");
+  fill("M28 55Q47 62 67 54V59Q49 67 28 60Z", "#663128");
+  fill("M39 74V65Q46 57 52 65V74Z", "#331d28");
+  dab(41, 65, "#af6131", 4, 8);
+  fill("M38 73H53L57 77H34Z", "#d7af7e");
+  fill("M25 37L48 10 71 36Q50 45 25 37Z", "#45242c");
+  fill(
+    "M26 34L48 9 69 34Q50 40 26 34Z",
+    ramp(10, 36, "#ffb758", "#c14727", "#762627"),
+  );
+  fill("M26 34L48 9 40 28Z", "#ffcc75");
+  millSails(brush);
+}
+
+function shippingCrate(brush: SKRSContext2D) {
+  const { fill, dab } = tools(brush);
+  dab(0, 0, "#452526", 15, 15);
+  dab(2, 2, "#ba7034", 11, 11);
+  fill("M0 0L5 -4H20L15 0Z M2 2H5L13 10V13H10L2 5Z", "#ffcb73");
+  fill("M15 0L20 -4V11L15 15Z", "#77402c");
+}
+
+export function paintWarehouse(brush: SKRSContext2D) {
+  const { fill, dab, ramp } = tools(brush);
+  fill("M10 66L65 49 91 69 72 80 28 78Z", "#291e29a8");
+  fill("M15 41L34 20 77 39V65L52 74 15 71Z", "#4a2726");
+  fill(
+    "M18 43L34 24 50 44V69L18 67Z",
+    ramp(28, 69, "#ffcf77", "#ba6738", "#da9049"),
+  );
+  fill("M55 44L74 39V64L55 69Z", "#90502e");
+  for (const x of [20, 44, 61, 69]) dab(x, 45, "#592b26", 4, 22);
+  dab(17, 42, "#542825", 34, 5);
+  dab(29, 33, "#41202a", 10, 8);
+  dab(26, 49, "#2f1d28", 16, 22);
+  dab(28, 50, "#89412a", 5, 19);
+  fill("M25 70L42 71 45 75 21 74Z", "#c58c58");
+  fill("M7 47L32 13 64 10 85 40 50 49 33 26 15 48Z", "#40242b");
+  fill(
+    "M9 43L32 13 64 10 83 36 51 44 33 20 13 43Z",
+    ramp(10, 44, "#d48148", "#a73c28", "#642633"),
+  );
+  for (let row = 0; row < 4; row++) {
+    const x = 35 + row * 4;
+    const y = 19 + row * 6;
+    fill(`M${x} ${y}l30 -5 2 3 -30 5Z`, "#ed995e80");
+  }
+  fill("M9 43L32 12 64 9 68 14 34 18 14 43Z", "#f8c479");
+  for (const [x, y] of [
+    [65, 53],
+    [52, 61],
+  ]) {
+    brush.save();
+    brush.translate(x, y);
+    shippingCrate(brush);
+    brush.restore();
+  }
+}
+
+export function paintWell(brush: SKRSContext2D) {
+  const { fill, dab, ramp } = tools(brush);
+  fill("M14 66L58 52 88 69 72 80 28 78Z", "#291e29a8");
+  fill("M19 54Q46 37 74 54V69Q48 86 19 69Z", "#422835");
+  fill("M22 56H71V67Q46 81 22 67Z", ramp(56, 74, "#67444a", "#cda87a"));
+  for (const x of [29, 45, 61]) dab(x, 60, "#684341", 3, 11);
+  fill("M18 52Q46 37 75 52V58Q48 74 18 58Z", "#695051");
+  fill("M18 52Q46 36 75 52Q48 70 18 52Z", "#f5d79f");
+  fill("M26 52Q46 42 67 52Q47 62 26 52Z", "#292339");
+  for (const x of [23, 62]) {
+    dab(x, 28, "#4b2625", 8, 27);
+    dab(x, 32, "#c37536", 3, 21);
+  }
+  dab(22, 37, "#53262a", 50, 6);
+  dab(44, 37, "#ce8642", 5, 16);
+  fill("M8 33L27 8 65 6 84 31 57 37 11 37Z", "#302236");
+  fill("M9 32L27 8 65 6 54 32Z", ramp(6, 32, "#92c9da", "#4a5f93", "#303552"));
+  fill("M9 32L27 7 65 5 63 11 29 13 16 32Z", "#aedce0");
+  fill("M59 32L66 13 79 29Z", "#ad6738");
+}
