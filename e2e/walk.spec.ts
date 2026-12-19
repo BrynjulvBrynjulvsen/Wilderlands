@@ -677,3 +677,39 @@ test("Power handles a fully locked budget, cancelled edits and a zero-influence 
   await page.keyboard.press("Escape");
   await expect(resume).toBeEnabled();
 });
+
+test("Amberheart supplies next turn's power only after the ward overtakes the ridge", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  const end = page.getByRole("button", { name: "End Turn" });
+  const power = page.getByRole("button", { name: /^Power ·/ });
+  await expect(end).toBeEnabled();
+  await page.mouse.click(500 + 5 * 48, 422 - 7 * 48, { button: "right" });
+  const resume = page.getByRole("button", { name: "Continue to 19, 10" });
+  await expect(resume).toBeVisible();
+  await page.screenshot({ path: info.outputPath("node.png"), scale: "css" });
+  for (const turn of [2, 3, 4]) {
+    await end.click();
+    await expect(page.locator(".turn")).toHaveText("Turn " + turn);
+    await resume.click();
+  }
+  const encounter = page.getByRole("dialog", { name: "Amberheart" });
+  await expect(encounter).toContainText("Stone sentinels");
+  await encounter.getByRole("button", { name: "Engage" }).click();
+  await encounter.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Wardstone", exact: true }).click();
+  await page.getByRole("button", { name: "6", exact: true }).click();
+  await expect(
+    page.locator(".ward-report").filter({ hasText: "Amberheart" }),
+  ).toContainText("+6 power");
+  await page.getByRole("button", { name: "Build stone" }).click();
+  for (const turn of [5, 6, 7]) {
+    await expect(power).toContainText("12 / turn");
+    await end.click();
+    await expect(page.locator(".turn")).toHaveText("Turn " + turn);
+  }
+  await expect(power).toContainText("18 / turn");
+  await power.click();
+  await expect(page.locator(".mana .balance")).toHaveText("12 → 20");
+});

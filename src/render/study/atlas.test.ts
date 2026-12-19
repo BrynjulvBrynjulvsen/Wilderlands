@@ -552,10 +552,12 @@ test.each([
       lair: tile(6, 5),
       observatory: tile(3, 1),
     };
-    const reports = reviewViews().overview.reports.map((report) => ({
-      ...report,
-      at: locations[report.kind],
-    }));
+    const reports = reviewViews()
+      .overview.reports.filter((report) => report.kind !== "node")
+      .map((report) => ({
+        ...report,
+        at: locations[report.kind],
+      }));
     const view = {
       ...ground,
       terrain,
@@ -681,3 +683,79 @@ test("reported sites stay under Vaelith from arrival through the next walk", asy
     layers.destroyTextures();
   }
 });
+
+test.each([1, 2])(
+  "Amberheart and wardstone share a tile at density %i",
+  async (resolution) => {
+    const { overview } = reviewViews();
+    const node = overview.reports.find((report) => report.kind === "node")!;
+    const app = new Application();
+    await app.init({
+      width: 3 * tilePixels,
+      height: 3 * tilePixels,
+      resolution,
+      autoStart: false,
+      preference: "canvas",
+      manageImports: false,
+      eventMode: "none",
+    });
+    const scene = { view: overview, route: null, selected: false, hover: null };
+    const layers = createSceneLayers(app, scene, await readAtlas("painted"));
+    try {
+      layers.world.position.set(
+        (1 - x(node.at)) * tilePixels,
+        (1 - y(node.at)) * tilePixels,
+      );
+      const canvas = app.canvas as unknown as Canvas;
+      const strip = createCanvas(canvas.width * 4, canvas.height);
+      const side = tilePixels * resolution;
+      function render(column: number, view: typeof overview) {
+        layers.update({ ...scene, view }, false);
+        strip.getContext("2d").drawImage(canvas, column * canvas.width, 0);
+        return canvas.getContext("2d").getImageData(side, side, side, side)
+          .data;
+      }
+      const bare = render(0, overview);
+      const wardstone = {
+        at: node.at,
+        status: "active" as const,
+        power: 6,
+        influence: 6,
+      };
+      const held = { ...overview, wardstone };
+      const active = render(1, held);
+      const occupied = render(2, {
+        ...held,
+        stack: { ...held.stack, at: node.at },
+      });
+      const disabled = render(3, {
+        ...held,
+        wardstone: { ...wardstone, status: "disabled" },
+      });
+      expect(active.some((value, index) => value !== bare[index])).toBe(true);
+      expect(active.some((value, index) => value !== disabled[index])).toBe(
+        true,
+      );
+      expect(active.some((value, index) => value !== occupied[index])).toBe(
+        true,
+      );
+      // The ward may only cover the upper-left quarter of the site.
+      const bytesPerRow = side * 4;
+      for (let row = 0; row < side; row++) {
+        const firstClearColumn = row < side / 2 ? side / 2 : 0;
+        const start = row * bytesPerRow + firstClearColumn * 4;
+        const end = (row + 1) * bytesPerRow;
+        expect(
+          active
+            .subarray(start, end)
+            .every((value, index) => value === bare[start + index]),
+        ).toBe(true);
+      }
+      expect(render(0, overview)).toEqual(bare);
+      await saveProof(strip, "amberheart-" + resolution + "x");
+    } finally {
+      app.destroy(false, { children: true });
+      layers.destroyTextures();
+    }
+  },
+);

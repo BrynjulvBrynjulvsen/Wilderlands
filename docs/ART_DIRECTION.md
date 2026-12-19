@@ -21,6 +21,7 @@ The limits below describe the painted subject at its intended size, excluding th
 | Ground or mountain | 96 × 96 | 48 × 48 | Traversable ridge versus blocked snowcap |
 | Travelling hero | 80 × 88 | 40 × 44 | Cloak, facing and weapon silhouette |
 | Fortress or ordinary site | 88 × 88 | 44 × 44 | Roof or arch and a distinct approach |
+| Wardstone | 36 × 44 | 18 × 22 | Pale standing stone, lit rune and brass foot in the upper left |
 | Main forest cluster | 80 × 80 | 40 × 40 | Joined mass with a lit upper edge |
 | Small cluster | 48 × 48 | 24 × 24 | Recognizable canopy at a boundary |
 | Single tree | 24 × 32 | 12 × 16 | Crown and contact with ground |
@@ -47,6 +48,8 @@ Start from these material ramps in the [reference generator](../scripts/palette.
 - Keep the 4 × 4 ordered fog pattern anchored to logical map pixels. Dither into the known side. Preserve solid unexplored ground and a lighter veil over remembered terrain.
 - Draw a site as a feature on existing ground. Supply a ground anchor and an entrance clearance with each new design. The current depth estimate places the foundation 40 logical pixels below the tile top and reserves seven pixels on either side of centre. A foreground crown can cover the lower masonry while leaving the door open.
 - Keep the hero above the scene and the route identifiable on both bright grass and dark forest. Check geometry as well as colour when introducing ward or encounter overlays.
+
+Amberheart uses the ordinary site budget. Its brightest facet sits near the top of the crystal cluster, leaving the broken basalt ring visible around an occupying hero. The wardstone shares the same tile frame with transparent padding. Keep its rune bright jade when active and cold grey when disabled. Compare [normal density](../art/proofs/amberheart-1x.png) and [double density](../art/proofs/amberheart-2x.png) after running `pnpm art:proof`.
 
 ## Map overlays
 

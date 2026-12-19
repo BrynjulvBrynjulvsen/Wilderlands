@@ -68,16 +68,22 @@ test("a round trip preserves each first investigation and its turn", () => {
   for (const target of [mine, lair, observatory, game.fortress])
     travelTo(target);
   const home = snapshot(game);
-  expect(home.reports.map((report) => report.visit?.turn)).toEqual([3, 5, 8]);
+  expect(home.reports.map((report) => [report.id, report.visit?.turn])).toEqual(
+    [
+      ["ironfall", 3],
+      ["thornmaw", 5],
+      ["amberheart", undefined],
+      ["vesper", 8],
+    ],
+  );
   expect(home.visible.has(observatory)).toBe(false);
   const vesper = home.reports.find((report) => report.at === observatory)!;
   expect(vesper.visit?.finding).toContain("star seals");
   expect(vesper.lastSeenTurn).toBeLessThan(home.turn);
   travelTo(mine);
   expect(snapshot(game).reports[0].visit).toEqual(home.reports[0].visit);
-  for (const type of ["discovered", "investigated"]) {
-    expect(facts.filter((fact) => fact.type === type)).toHaveLength(3);
-  }
+  expect(facts.filter((fact) => fact.type === "discovered")).toHaveLength(4);
+  expect(facts.filter((fact) => fact.type === "investigated")).toHaveLength(3);
 });
 
 test("a changed lair refreshes only when seen again", () => {

@@ -1,7 +1,7 @@
 import { roundInfluence } from "./influence";
 import { x, y } from "./grid";
 import type { Game, Terrain, View } from "./valley";
-import type { Site, SiteReport } from "./discovery";
+import { earthNode, type Site, type SiteReport } from "./discovery";
 
 type School = "Nature" | "Fire" | "Earth" | "Death" | "Life" | "Sorcery";
 interface Affinity {
@@ -16,6 +16,7 @@ const groundMagic: Record<Terrain, Affinity> = {
   River: { school: "Sorcery", strength: 2 },
 };
 const siteMagic: Record<SiteReport["kind"], Affinity> = {
+  node: { school: "Earth", strength: earthNode.strength },
   mine: { school: "Earth", strength: 2 },
   lair: { school: "Earth", strength: 1 },
   observatory: { school: "Sorcery", strength: 2 },
@@ -64,14 +65,31 @@ export function hasControl({
 function readField(
   view: Pick<View, "terrain" | "fortress" | "wardstone">,
   target: number,
-  site?: SiteReport | Site,
+  sites: readonly (SiteReport | Site)[],
 ) {
   const terrain = view.terrain[target];
   if (!terrain) return null;
   const contributions: (Affinity & { source: string })[] = [
     { source: terrain, ...groundMagic[terrain] },
   ];
-  if (site) contributions.push({ source: site.name, ...siteMagic[site.kind] });
+  for (const site of sites) {
+    const affinity = siteMagic[site.kind];
+    if (site.at === target)
+      contributions.push({ source: site.name, ...affinity });
+    else if (site.kind === "node") {
+      const strength = projectedStrength({
+        origin: site.at,
+        strength: affinity.strength,
+        target,
+      });
+      if (strength > 0)
+        contributions.push({
+          source: site.name,
+          school: affinity.school,
+          strength,
+        });
+    }
+  }
   const power = landPower(contributions);
   const highkeep = projectedStrength({
     origin: view.fortress,
@@ -99,17 +117,23 @@ function readField(
 }
 
 export function inspectDomain(view: View, target: number) {
-  const reading = readField(
-    view,
-    target,
-    view.reports.find((report) => report.at === target),
-  );
+  const reading = readField(view, target, view.reports);
   return reading && { ...reading, remembered: !view.visible.has(target) };
+}
+
+export function nodeSupply(game: Game) {
+  let supply = 0;
+  for (const site of game.sites) {
+    if (site.kind !== "node" || site.condition !== "cleared") continue;
+    if (readField(game, site.at, game.sites)?.controlled)
+      supply += earthNode.output;
+  }
+  return supply;
 }
 
 // Recurrence uses the real site, including changes outside the player’s sight.
 export function canReoccupy(game: Game, at: number) {
   const site = game.sites.find((candidate) => candidate.at === at);
   if (site?.kind !== "lair" || site.occupation === "occupied") return false;
-  return readField(game, at, site)?.controlled === false;
+  return readField(game, at, game.sites)?.controlled === false;
 }

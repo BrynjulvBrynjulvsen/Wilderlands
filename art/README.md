@@ -16,11 +16,17 @@ Keep PixiJS for the next art pass. See the [visual decisions](../docs/GAME_DESIG
 
 The strongest remaining visual issue is repeated clusters of identical trees and rocks. The connected study below tests how far we can take the existing silhouettes. Review the more frontal buildings against the overhead terrain. Keep selection and movement readable through every change. For a first motion test, swap a few painted water or pennant frames independently of the movement clock, stop updating while hidden and respect reduced motion. This study is static apart from existing movement.
 
+## Required checks for new icons
+
+Every new icon and state variant must match the painted pixel art reference. Use the [subject budget, material ramps and lighting](../docs/ART_DIRECTION.md). Keep coarse placeholder graphics confined to placeholder mode.
+
+For map icons, pack the artwork in a transparent 96 × 96 frame and apply the shared palette during packing. Include a scene proof at 100% zoom at both display densities. Review it beside existing painted sites and with an occupying unit. Check remembered, disabled and preview states where applicable. Verify that the silhouette and essential details survive at 48 logical pixels before merging.
+
 ## Source and build
 
 The built-in OpenAI image generator produced [the original transparent sheet](source/northvale.png) from the [recorded prompt](source/prompt.txt). No third-party game images were supplied. Treat it as visual development material. The source spacing is uneven. The import script records the crop boxes explicitly.
 
-- Run `pnpm art:pack` on Node 24 or 26 to rebuild [the original atlas](../src/render/study/northvale.png). It packs the nine illustrations, seeded ground textures, fog, transparent terrain details, 16 whole-tile river masks and 20 channel frames for quarter selection. The same command builds the [painted atlas](../src/render/study/northvale-painted.png) using the shared palette. Both ship in the build and each session loads at most one. The Node canvas dependency is for tooling and tests.
+- Run `pnpm art:pack` on Node 24 or 26 to rebuild [the original atlas](../src/render/study/northvale.png). It packs the nine illustrations, [Amberheart and both wardstone states](../scripts/magic-sites.ts), seeded ground textures, fog, transparent terrain details, 16 whole-tile river masks and 20 channel frames for quarter selection. The same command builds the [painted atlas](../src/render/study/northvale-painted.png) using the shared palette. Both ship in the build and each session loads at most one. The Node canvas dependency is for tooling and tests.
 - Run `pnpm art:proof` to generate local PNGs under `art/proofs/`. These use the real Pixi scene and Canvas renderer in Node. The overview fixture deliberately shows all sites for comparison. The fog and memory fixtures exercise different levels of player knowledge. The browser study keeps normal visibility.
 - For browser verification, run `pnpm smoke:docker` with a local Docker engine. Compare the study on actual displays before choosing final resolution, filtering and zoom steps. Offscreen tests do not measure browser frame time, device-specific sampling or GPU memory.
 

@@ -124,7 +124,16 @@ export function createSceneLayers(
   const foregroundTrees = world.addChild(new Container<Sprite>());
   const warning = world.addChild(new Graphics());
   const hero = world.addChild(atlas?.sprite("hero") ?? marker("hero"));
-  const stone = world.addChild(new Graphics());
+  const stone = world.addChild(atlas?.sprite("wardstone") ?? new Graphics());
+  function updateWardstone({ wardstone }: View) {
+    if (stone instanceof Graphics) return drawStone(stone, wardstone);
+    stone.visible = !!wardstone;
+    if (!wardstone || !atlas) return;
+    positionOnTile(stone, wardstone.at);
+    stone.texture = atlas.texture(
+      wardstone.status === "active" ? "wardstone" : "wardstoneDisabled",
+    );
+  }
   const changes = world.addChild(new Graphics());
 
   function terrainTexture(terrain: Terrain | null, tileId: number) {
@@ -320,7 +329,7 @@ export function createSceneLayers(
     const field = preview?.after ?? scene.view;
     const fieldChanged = lastView !== scene.view || preview !== lastPreview;
     if (fieldChanged) {
-      drawStone(stone, field.wardstone);
+      updateWardstone(field);
       drawChanges(changes, preview);
     }
     lastPreview = preview;

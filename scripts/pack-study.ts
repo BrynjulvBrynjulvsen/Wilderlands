@@ -1,3 +1,4 @@
+import { paintNode, paintWardstone } from "./magic-sites.ts";
 import { thresholds } from "../src/render/dither.ts";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { writeFile } from "node:fs/promises";
@@ -230,6 +231,9 @@ function paintVeil(shape: VeilShape) {
 }
 
 function paintFrame(name: string) {
+  if (name === "node") return paintNode(brush);
+  if (name === "wardstone") return paintWardstone(brush, "active");
+  if (name === "wardstoneDisabled") return paintWardstone(brush, "disabled");
   if (name.startsWith("veil-")) return paintVeil(name.slice(5) as VeilShape);
   if (
     name === "fortress" ||

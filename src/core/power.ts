@@ -13,9 +13,29 @@ export interface Allocate {
   allocation: Allocation;
 }
 
+export const highkeepGeneration = 12;
+
+// Keep existing ward commitments funded as long as possible on a loss.
+export function withNodeSupply(power: Power, supply: number): Power {
+  const generation = highkeepGeneration + supply;
+  const change = generation - power.generation;
+  if (!change) return power;
+  const allocation = { ...power.allocation };
+  if (change > 0) allocation.mana += change;
+  else {
+    let shortfall = -change;
+    for (const key of ["mana", "skill", "research", "influence"] as const) {
+      const reduction = Math.min(shortfall, allocation[key]);
+      allocation[key] -= reduction;
+      shortfall -= reduction;
+    }
+  }
+  return { ...power, generation, allocation };
+}
+
 export function highkeepPower(): Power {
   return {
-    generation: 12,
+    generation: highkeepGeneration,
     allocation: { influence: 6, mana: 2, research: 2, skill: 2 },
     mana: 0,
     research: 0,

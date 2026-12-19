@@ -135,12 +135,18 @@ function drawPixels(
   pattern: string[],
   palette: Record<string, number>,
   inset: number,
+  pixelSize = 4,
 ) {
   pattern.forEach((row, rowIndex) => {
     for (const [column, pixel] of [...row].entries()) {
       if (pixel !== ".")
         graphics
-          .rect(inset + column * 4, inset + rowIndex * 4, 4, 4)
+          .rect(
+            inset + column * pixelSize,
+            inset + rowIndex * pixelSize,
+            pixelSize,
+            pixelSize,
+          )
           .fill(palette[pixel]);
     }
   });
@@ -148,6 +154,30 @@ function drawPixels(
 
 // Each landmark has a distinct roofline so remembered sites stay legible when dimmed.
 const landmarkPatterns = {
+  node: [
+    "..........kk..........",
+    ".........kwgk.........",
+    "........kwwggk........",
+    ".......kwwgggrk.......",
+    ".......kwggrrtk.......",
+    ".......kwggrrtk.......",
+    "...kk..kwggrrtk..kk...",
+    "...kwgkkwggrrtkkggk...",
+    "...kwggkwggrrtkggrk...",
+    "...kgggkwggrrtkgrrk...",
+    "....kgrkgggrrtkgrk....",
+    "....kgrrkgggtkgrtk....",
+    "....kgrrtkgrkgrrtk....",
+    "...kskrrttkkgrrtksk...",
+    "..kswskttggggttkswsk..",
+    "..kttsskkwwwwkkssttk..",
+    "...kkttssssssssttkk...",
+    "..ksskktttggtttkkssk..",
+    ".kttssskkkkkkkksssttk.",
+    "..kktttsssssssstttkk..",
+    "....kkkttttttttkkk....",
+    ".......kkkkkkkk.......",
+  ],
   mine: [
     ".....kk.....",
     "...kksskk...",
@@ -205,6 +235,9 @@ export function landmarkMarker(kind: keyof typeof landmarkPatterns) {
     l: 0x41427a,
   };
   const graphic = new Graphics();
-  drawPixels(graphic, landmarkPatterns[kind], palette, 0);
+  const pattern = landmarkPatterns[kind];
+  const pixelSize = Math.floor(48 / pattern.length);
+  const inset = (48 - pattern.length * pixelSize) / 2;
+  drawPixels(graphic, pattern, palette, inset, pixelSize);
   return graphic;
 }

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
+import { earthNode } from "../core/discovery";
 import type { Decision, Encounter, Trophy } from "../core/encounter";
 import { movementBudget, type Specialize, type Unit } from "../core/units";
 import { SpecializationChoice } from "./SpecializationChoice";
@@ -22,6 +23,7 @@ export function EncounterDialog({
   actions: Actions;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const node = encounter.siteKind === "node";
   const won = actions.phase === "victory";
   useLayoutEffect(() => {
     dialog.current?.showModal();
@@ -51,7 +53,8 @@ export function EncounterDialog({
       }}
     >
       <small>
-        {won ? "Victory" : "Guarded pass"} · {formatCoordinates(encounter.at)}
+        {won ? "Victory" : node ? "Guarded Earth node" : "Guarded pass"} ·{" "}
+        {formatCoordinates(encounter.at)}
       </small>
       <h2 id="encounter-title">{encounter.siteName}</h2>
       <div className="opponent">
@@ -77,8 +80,15 @@ export function EncounterDialog({
         )}
       </dl>
       <div className="encounter-note">
+        {node && (
+          <div>
+            Control the cleared node for +{earthNode.output} power next turn.
+          </div>
+        )}
         {won
-          ? "The pass is clear. Full movement returns after the next turn."
+          ? node
+            ? "Earth magic still radiates from the crystals."
+            : "The pass is clear. Full movement returns after the next turn."
           : "Withdraw to stay at " +
             formatCoordinates(encounter.approach) +
             " and cancel the journey at no further cost."}

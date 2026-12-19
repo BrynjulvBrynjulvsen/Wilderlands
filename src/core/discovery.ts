@@ -1,6 +1,9 @@
 import type { Stack } from "./units";
 
+export const earthNode = { strength: 3, output: 6 } as const;
+
 type SiteState =
+  | { kind: "node"; condition: "guarded" | "cleared" }
   | { kind: "mine"; condition: "abandoned" }
   | { kind: "lair"; occupation: "occupied" | "empty" | "cleared" }
   | { kind: "observatory"; condition: "sealed" };
@@ -13,6 +16,7 @@ type VisibleSite = SiteState & {
 
 export type Site = VisibleSite & { finding: string } & (
     | { kind: "mine" | "observatory" }
+    | { kind: "node"; defenders: string }
     | {
         kind: "lair";
         defenders: string;
@@ -28,6 +32,7 @@ export type SiteReport = VisibleSite & {
 };
 
 export function isGuardedSite(site: SiteState) {
+  if (site.kind === "node") return site.condition === "guarded";
   return site.kind === "lair" && site.occupation === "occupied";
 }
 
@@ -36,6 +41,8 @@ function observedState(site: Site): SiteState {
   switch (site.kind) {
     case "lair":
       return { kind: "lair", occupation: site.occupation };
+    case "node":
+      return { kind: "node", condition: site.condition };
     case "mine":
       return { kind: "mine", condition: site.condition };
     case "observatory":

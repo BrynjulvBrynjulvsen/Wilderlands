@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import {
+  highkeepGeneration,
   investments,
   redistribute,
   sameAllocation,
@@ -124,7 +125,13 @@ export function PowerDialog({
       }}
     >
       <small>
-        Highkeep · Turn {view.turn} <b>{power.generation} power per turn</b>
+        Highkeep
+        {power.generation > highkeepGeneration &&
+          " " +
+            highkeepGeneration +
+            " + nodes " +
+            (power.generation - highkeepGeneration)}{" "}
+        · Turn {view.turn} <b>{power.generation} power per turn</b>
       </small>
       <h2 id="power-title">Power allocation</h2>
       <div className="power-instructions">{instructions()}</div>

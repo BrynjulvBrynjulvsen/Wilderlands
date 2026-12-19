@@ -35,6 +35,9 @@ export const frames = [
   "woodedSlope",
   ...Array.from({ length: 4 * shoreCount }, (_, index) => "channel" + index),
   ...veilShapes.map((shape) => "veil-" + shape),
+  "node",
+  "wardstone",
+  "wardstoneDisabled",
 ] as const;
 export const columns = 6;
 export const bank = { north: 1, east: 2, south: 4, west: 8 };

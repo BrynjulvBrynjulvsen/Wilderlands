@@ -1,5 +1,5 @@
 import { x, y, type View } from "../core/valley";
-import type { SiteReport } from "../core/discovery";
+import { earthNode, type SiteReport } from "../core/discovery";
 import { terrainCost, type Route, type RouteWarning } from "../core/movement";
 import type { Scene } from "../render/scene";
 
@@ -56,6 +56,7 @@ function movementStatus({ scene, target, busy, error }: TileInfoProps) {
 }
 
 const siteLabels = {
+  guarded: "Guarded",
   occupied: "Occupied",
   cleared: "Cleared",
   empty: "Empty",
@@ -80,7 +81,15 @@ function SiteInspection({
       <span>
         {inSight ? "In sight" : "Last seen · Turn " + report.lastSeenTurn}
       </span>
-      {showHint && <div>Right-click the site to investigate.</div>}
+      {report.kind === "node" && (
+        <div>
+          Earth node · +{earthNode.output} power next turn if cleared and
+          controlled.
+        </div>
+      )}
+      {showHint && report.kind !== "node" && (
+        <div>Right-click the site to investigate.</div>
+      )}
       {report.visit && (
         <>
           <div>{report.visit.finding}</div>
@@ -102,6 +111,7 @@ function DangerNotice({
 }) {
   const { report, approach } = warning;
   const visible = scene.view.visible.has(report.at);
+  const condition = report.kind === "node" ? "guarded" : "occupied";
   const danger = visible ? "Guarded approach" : "Reported danger";
   return (
     <div className="danger">
@@ -109,8 +119,8 @@ function DangerNotice({
       {target !== report.at && (
         <div>
           {visible
-            ? siteLabels.occupied
-            : "Last seen occupied · Turn " + report.lastSeenTurn}
+            ? siteLabels[condition]
+            : "Last seen " + condition + " · Turn " + report.lastSeenTurn}
           <br />
           {entryForecast(warning)}
         </div>

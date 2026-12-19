@@ -15,6 +15,7 @@ export interface Encounter {
   turn: number;
   siteId: string;
   siteName: string;
+  siteKind: "node" | "lair";
   defenders: string;
   stackId: string;
   approach: number;
@@ -44,7 +45,7 @@ export function movementAtTurnStart(stack: Stack, turn: number) {
 
 // Keep reward selection out of scouting, forecasting and repeated approaches.
 function claimTreasure(game: Game, encounter: Encounter): Trophy | null {
-  if (!encounter.firstClear) return null;
+  if (encounter.siteKind !== "lair" || !encounter.firstClear) return null;
   const site = game.sites.find(
     (candidate) => candidate.id === encounter.siteId,
   );
@@ -63,20 +64,22 @@ export function forecastEncounter(
   step: { at: number; entryCost: number },
 ): Encounter | null {
   const site = game.sites.find((candidate) => candidate.at === step.at);
-  if (site?.kind !== "lair" || !isGuardedSite(site)) return null;
+  if ((site?.kind !== "lair" && site?.kind !== "node") || !isGuardedSite(site))
+    return null;
   const heroes = game.stack.units.filter((unit) => unit.kind === "hero");
   return {
     id: game.encounter?.id ?? game.lastEncounterId + 1,
     turn: game.turn,
     siteId: site.id,
     siteName: site.name,
+    siteKind: site.kind,
     defenders: site.defenders,
     stackId: game.stack.id,
     approach: game.stack.at,
     at: site.at,
     entryCost: step.entryCost,
     nextTurnPoints: woundedMovement,
-    firstClear: site.firstClearedTurn === undefined,
+    firstClear: site.kind === "node" || site.firstClearedTurn === undefined,
     soleHeroId: heroes.length === 1 ? heroes[0].id : null,
   };
 }
@@ -85,6 +88,7 @@ export function matchesForecast(pending: Encounter, current: Encounter) {
   return (
     pending.turn === current.turn &&
     pending.siteId === current.siteId &&
+    pending.siteKind === current.siteKind &&
     pending.stackId === current.stackId &&
     pending.approach === current.approach &&
     pending.entryCost === current.entryCost &&
@@ -104,9 +108,16 @@ export function recordVictory(
     (unit) => unit.id === encounter.soleHeroId,
   );
   const advancingHeroId =
-    encounter.firstClear && hero && !hero.specialization ? hero.id : null;
+    encounter.siteKind === "lair" &&
+    encounter.firstClear &&
+    hero &&
+    !hero.specialization
+      ? hero.id
+      : null;
   const sites = game.sites.map((site): Site => {
-    if (site.kind !== "lair" || site.id !== encounter.siteId) return site;
+    if (site.id !== encounter.siteId) return site;
+    if (site.kind === "node") return { ...site, condition: "cleared" };
+    if (site.kind !== "lair") return site;
     return {
       ...site,
       occupation: "cleared",

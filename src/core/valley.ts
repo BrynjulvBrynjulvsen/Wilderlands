@@ -133,6 +133,16 @@ function raiseRidge(terrain: Terrain[]) {
 
 const landmarks: readonly Site[] = [
   {
+    id: "amberheart",
+    at: tile(18, 9),
+    kind: "node",
+    name: "Amberheart",
+    condition: "guarded",
+    defenders: "Stone sentinels",
+    finding:
+      "The crystals still radiate Earth magic. Raise a wardstone here to draw power.",
+  },
+  {
     id: "ironfall",
     at: tile(21, 16),
     kind: "mine",

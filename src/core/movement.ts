@@ -1,10 +1,12 @@
 import {
   collectPower,
+  withNodeSupply,
   sameAllocation,
   validAllocation,
   type Allocate,
   type Allocation,
 } from "./power";
+import { nodeSupply } from "./domain";
 import {
   advanceWard,
   planWard,
@@ -269,11 +271,19 @@ export function resolve(game: Game, command: Command): Result {
   }
   if (command.type === "end") {
     const turn = game.turn + 1;
+    // Settle the old budget before checking which nodes fund the next one.
+    const wardstone = advanceWard(game);
+    const supply = nodeSupply({ ...game, wardstone });
+    const power = withNodeSupply(collectPower(game.power), supply);
     const observation = reveal({
       ...game,
       turn,
-      power: collectPower(game.power),
-      wardstone: advanceWard(game),
+      power,
+      wardstone,
+      wardRevision:
+        power.generation === game.power.generation
+          ? game.wardRevision
+          : game.wardRevision + 1,
       stack: {
         ...game.stack,
         points: movementAtTurnStart(game.stack, turn),
@@ -402,7 +412,7 @@ function decideEncounter(game: Game, command: Decision): Result {
       "The encounter has changed. Withdraw and approach again.",
     );
 
-  // Clear the lair before observing the first visit. Stop here even on a through-route.
+  // Clear the site before observing the first visit. Stop here even on a through-route.
   const { state, victory } = recordVictory(game, current);
   const entry = enterTile(state, current);
   return finishMovement(entry.state, [

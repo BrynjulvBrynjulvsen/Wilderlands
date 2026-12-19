@@ -108,7 +108,9 @@ For the first trial, control also prevents new local hostile spawns. Losing cont
 
 A node radiates its school into surrounding tiles and offers substantial power to a wizard who can hold it. Its location should create a decision even before capture. A nearby Earth node might make the shortest route to a mine expensive to sustain while offering a reason to mount a separate expedition.
 
-**First prototype proposal.** Keep the node's radiation after capture. Require control of its tile and resolution of any guardians before drawing power. Test the benefit as power available for allocation on the following turn. Check that a wizard can claim the node without counting its own prospective yield. Preview what would lose support if the node were cut off. Whether nodes also project influence directly remains open.
+**Amberheart · Playable in 3C.4.** The ridge at (19, 10) has Earth 2. Its node adds Earth 3, falling by one per tile of distance rounded up, even after capture. Bypassing the sentinels saves a wound and leaves the single wardstone available for Ironfall. To draw power, defeat the sentinels and project more than five influence here. This encounter grants neither treasure nor a hero specialization. The node supplies raw power only.
+
+At End Turn, collect the existing allocation and advance influence, then check the cleared node for control. Holding it adds six to the next budget. For this trial, gains go to Mana until redirected. Losses reduce Mana, Skill, Research and finally Influence in that order. Gauge locks apply only to manual edits. Stage 3C.5 will preview these adjustments and their impact on coverage.
 
 ### Fortress and anchors
 
@@ -130,7 +132,7 @@ Mana, research and skill accumulate once per End Turn. Spell costs, research pro
 
 ### Power and influence over time
 
-The wizard distributes renewable raw power from Highkeep and eventually controlled nodes among influence, mana, research, casting skill and later investments. Within the influence allocation, concentrate power at chosen anchors. The current trial starts with six points assigned to influence and keeps the home field fixed. Test permanent structures with higher construction costs once physical production exists.
+The wizard distributes renewable raw power from Highkeep and controlled nodes among influence, mana, research, casting skill and later investments. Within the influence allocation, concentrate power at chosen anchors. The current trial starts with six points assigned to influence and keeps the home field fixed. Test permanent structures with higher construction costs once physical production exists.
 
 **Playable rule.** Investment sets a target. Each End Turn closes a fraction of the distance to it, using the final allocation for that turn. Growth and decline each start at 50%. The [balance settings](../src/core/influence.ts) also set the cap per point of invested power, initially one. For current influence I, power P, cap C and rate r, the unrounded curve is
 

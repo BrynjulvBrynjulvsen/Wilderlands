@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import type { SiteReport } from "../core/discovery";
+import { earthNode, type SiteReport } from "../core/discovery";
 import { inspectDomain } from "../core/domain";
 import {
   availablePower,
@@ -31,6 +31,12 @@ function siteNote(
   outcome: ReturnType<typeof siteOutcome>,
   remembered: boolean,
 ) {
+  if (site.kind === "node") {
+    if (site.condition === "guarded") return "Guardians remain";
+    return outcome === "Held" || outcome === "Gained"
+      ? "+" + earthNode.output + " power per turn"
+      : "No power";
+  }
   if (site.kind !== "lair") return null;
   if (site.occupation === "occupied")
     return remembered ? "Pack last reported" : "Pack still present";

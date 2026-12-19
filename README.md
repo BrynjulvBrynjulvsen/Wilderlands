@@ -60,6 +60,12 @@ At a window height of 720 or 600 pixels, scroll Discoveries and select Thornmaw 
 3. Walk one tile west. Open Wardstone. Try **Move here** with five, then six points. Compare the first turn and the settled field. Preview removal to see the ground Highkeep keeps. Esc cancels without spending movement or power.
 4. Reload and order a walk to (19, 21), immediately west of Thornmaw. End Turn and Continue twice. Build with five points. End Turn three times. The den comes under control and the wolves remain. Engage one tile east. After victory, open Wardstone and preview removal. Check that the cleared den becomes vulnerable without immediately gaining a new pack.
 
+## Amberheart playtest
+
+1. Reload and right-click (19, 10), five tiles east and seven north of Vaelith. Use End Turn and Continue until the sentinels stop you on turn 4. Inspect the ridge in Domain along the way. Amberheart adds three Earth at its center and two one step south.
+2. Engage and close the victory report. Build a six-power wardstone on the crystals. At five the ward can only tie the ridge and node. Check that the preview shows Amberheart gaining control at 5.3 influence on turn 7.
+3. End three turns. Open **Power** on turn 7. The budget should be 18, with Mana showing 12 → 20. Remove the wardstone and end once more. The budget returns to 12 and the crystals still radiate Earth.
+
 ## Power allocation playtest
 
 1. [Build a five-point wardstone](#wardstone-playtest) at Ironfall and reach turn 6 with 4.4 influence. Open **Power** in the header. Lock Mana and Skill and lower Influence from six to three. Research should rise from two to five. Check the warning about losing Ironfall on turn 7.
