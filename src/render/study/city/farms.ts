@@ -1,9 +1,27 @@
 import { size, x, y, type View } from "../../../core/valley";
 import { tilePixels } from "../../camera";
 import { variation, type Detail } from "../landscape";
-import { fieldFrame, type Crop } from "../frames";
+import type { Crop } from "../frames";
 
-type FarmPiece = Omit<Detail, "frame"> & { frame: string };
+type FarmBuilding = Omit<Detail, "frame"> & { frame: "farmhouse" | "granary" };
+export interface FieldPlot {
+  crop: Crop;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  sourceX: number;
+  sourceY: number;
+}
+
+const furrowPixels = 6;
+// Interior windows skip both six-pixel verges. Sample whole furrows so the
+// rows line up across crops even when the adjoining plots differ in size.
+function cropOffset(span: number, edge: "start" | "end" | "interior") {
+  if (edge === "start") return 0;
+  if (edge === "end") return tilePixels - span;
+  return Math.floor((tilePixels - span) / (2 * furrowPixels)) * furrowPixels;
+}
 
 // Grow one broad strip beside two smaller plots. Coordinate-based selection
 // keeps existing crops and buildings fixed when the cultivated area expands.
@@ -22,8 +40,8 @@ function cropsForHolding(sample: (range: number) => number): Crop[] {
   }
 }
 export function planFarms(view: View) {
-  const fields: FarmPiece[] = [];
-  const buildings: FarmPiece[] = [];
+  const fields: FieldPlot[] = [];
+  const buildings: FarmBuilding[] = [];
   const farms = new Set(
     view.city.districts
       .filter(({ at, kind }) => kind === "farm" && view.terrain[at])
@@ -38,18 +56,38 @@ export function planFarms(view: View) {
     const east = x(at) < size - 1 && farms.has(at + 1);
     const north = farms.has(at - size);
     const south = farms.has(at + size);
-    const quarter = tilePixels / 4;
+    const layout = variation(centerX, centerY);
+    // Split at three, four or five furrows. Keep a separate seed for
+    // geometry so changing plot sizes never moves the farmhouse.
+    const split = () => furrowPixels * (3 + layout(3));
+    const northHeight = split();
+    const westWidths = [split(), split()];
     cropsForHolding(sample).forEach((crop, index) => {
       const right = index % 2 === 1;
       const lower = index >= 2;
-      const horizontal = right ? (east ? 0 : 1) : west ? 0 : -1;
-      const vertical = lower ? (south ? 0 : 1) : north ? 0 : -1;
+      const westWidth = westWidths[lower ? 1 : 0];
+      const width = right ? tilePixels - westWidth : westWidth;
+      const height = lower ? tilePixels - northHeight : northHeight;
+      const joinsHorizontalNeighbor = right ? east : west;
+      const joinsVerticalNeighbor = lower ? south : north;
+      const horizontal = joinsHorizontalNeighbor
+        ? "interior"
+        : right
+          ? "end"
+          : "start";
+      const vertical = joinsVerticalNeighbor
+        ? "interior"
+        : lower
+          ? "end"
+          : "start";
       fields.push({
-        frame: fieldFrame(crop, { horizontal, vertical }),
-        centerX: centerX + (right ? quarter : -quarter),
-        centerY: centerY + (lower ? quarter : -quarter),
-        diameter: tilePixels / 2,
-        remembered,
+        crop,
+        left: x(at) * tilePixels + (right ? westWidth : 0),
+        top: y(at) * tilePixels + (lower ? northHeight : 0),
+        width,
+        height,
+        sourceX: cropOffset(width, horizontal),
+        sourceY: cropOffset(height, vertical),
       });
     });
     const side = sample(2) ? 1 : -1;

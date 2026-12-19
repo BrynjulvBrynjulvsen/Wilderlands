@@ -953,20 +953,21 @@ test("adjoining fields cover the full interior once with no grass seams", async 
   try {
     const span = tilePixels * 2;
     const context = createCanvas(span, span).getContext("2d");
-    const origins = new Set<string>();
+    const coverage = new Uint8Array(span * span);
+    const shapes = new Set<string>();
     for (const field of fields) {
       const {
         x: sourceX,
         y: sourceY,
         width,
         height,
-      } = atlas.texture(field.frame).frame;
-      const left = field.centerX - 10 * tilePixels - field.diameter / 2;
-      const top = field.centerY - 15 * tilePixels - field.diameter / 2;
-      expect(field.diameter).toBe(tilePixels / 2);
-      expect(left % field.diameter).toBe(0);
-      expect(top % field.diameter).toBe(0);
-      origins.add([left, top].join(","));
+      } = atlas.fieldTexture(field).frame;
+      const left = field.left - 10 * tilePixels;
+      const top = field.top - 15 * tilePixels;
+      shapes.add([width, height].join("x"));
+      for (let row = top; row < top + height; row++)
+        for (let column = left; column < left + width; column++)
+          coverage[row * span + column]++;
       context.drawImage(
         image,
         2 * sourceX,
@@ -975,12 +976,19 @@ test("adjoining fields cover the full interior once with no grass seams", async 
         2 * height,
         left,
         top,
-        field.diameter,
-        field.diameter,
+        width,
+        height,
       );
     }
     expect(fields).toHaveLength(16);
-    expect(origins.size).toBe(fields.length);
+    expect(shapes.size).toBeGreaterThan(2);
+    const edge = context.getImageData(0, 12, 6, span - 24);
+    expect(
+      edge.data.some(
+        (alpha, index) => index % 4 === 3 && alpha > 0 && alpha < 255,
+      ),
+    ).toBe(true);
+    expect(coverage.every((count) => count === 1)).toBe(true);
     // Only the outer headland is allowed to show meadow through the crops.
     const inset = 8;
     const interior = context.getImageData(

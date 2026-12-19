@@ -338,7 +338,18 @@ export function createSceneLayers(
 
   function updateRelief(view: View, atlas: StudyAtlas) {
     const farms = planFarms(view);
-    drawDetails(fields, farms.fields, atlas);
+    farms.fields.forEach((plot, index) => {
+      const sprite = fields.children[index] ?? fields.addChild(new Sprite());
+      sprite.texture = atlas.fieldTexture(plot);
+      sprite.position.set(plot.left, plot.top);
+      sprite.visible = true;
+    });
+    for (
+      let index = farms.fields.length;
+      index < fields.children.length;
+      index++
+    )
+      fields.children[index].visible = false;
     drawDetails(farmBuildings, farms.buildings, atlas);
     if (!atlas.connected) return;
     const { background, foreground } = planForeground(
@@ -352,7 +363,7 @@ export function createSceneLayers(
 
   function drawDetails(
     layer: Container<Sprite>,
-    details: Detail[] | FarmPlan["fields"],
+    details: Detail[] | FarmPlan["buildings"],
     atlas: StudyAtlas,
   ) {
     details.forEach((detail, index) => {

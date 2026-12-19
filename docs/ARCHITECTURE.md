@@ -119,7 +119,7 @@ Observation assigns an inscription to the first living hero at the observatory. 
 
 The city stores district locations, food and the last construction turn. The scenario supplies two farms and example camera targets. Site eligibility and yields use the same rules anywhere on the map. A preview stays local to the UI. The resolver rechecks a build against the player snapshot after the encounter guard, preserves the journey and emits districtBuilt. Ward placement checks for districts too. End Turn adds food from the completed layout once. Save city state with the turn when persistence arrives. Derive income from the layout.
 
-The renderer includes a valid physical prospect in a temporary city layout. The same placement pass draws a completed district. Road geometry changes with known roads and fortress location. Half-tile atlas windows select an outer verge or an uninterrupted interior on each axis. Every field occupies a unique quarter tile. Pooled sprites place seeded fields below trees and small farm buildings above background foliage with individual clearances. Map details, overlays and previews never grant vision.
+The renderer includes a valid physical prospect in a temporary city layout. The same placement pass draws a completed district. Road geometry changes with known roads and fortress location. Each holding has four rectangular plots with seeded widths and heights in whole furrows. Cache atlas windows by crop, size and source offset. Sample the feathered verge on exposed edges and the opaque interior where farms meet. Pooled sprites place seeded fields below trees and small farm buildings above background foliage with individual clearances. Map details, overlays and previews never grant vision.
 
 ### Thornmaw encounters
 

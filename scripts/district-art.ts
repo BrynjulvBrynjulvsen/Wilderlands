@@ -83,16 +83,29 @@ export function paintField(brush: SKRSContext2D, crop: keyof typeof crops) {
   const { random, dab } = tools(brush);
   const [shadow, earth, leaf, sun, tip] = crops[crop];
   for (let left = 0; left < 96; left += 2) {
-    const edge = Math.min(left, 94 - left);
-    // Round exposed corners without varying the line of the rows.
-    const corner = Math.max(0, 16 - edge);
-    const inset = 4 + Math.floor(random() * 3) + Math.floor(corner * 0.8);
     for (let top = 0; top < 96; top += 2) {
-      const margin = Math.min(edge, top, 94 - top);
-      if (top < inset || top >= 96 - inset || edge < 4 + random() * 3) {
-        if (margin >= 3 && random() < 0.35)
-          dab(left, top, random() < 0.5 ? leaf : shadow);
-        continue;
+      const horizontal = Math.min(left, 94 - left);
+      const vertical = Math.min(top, 94 - top);
+      const margin = Math.min(horizontal, vertical);
+      if (margin < 12) {
+        // Keep irregularity inside the verge so adjoining farms remain seamless.
+        const along = horizontal < vertical ? top : left;
+        const wave =
+          2 * Math.sin(along * 0.14 + crop.length) + Math.cos(along * 0.32);
+        const corner = Math.max(0, 19 - Math.max(horizontal, vertical)) * 0.6;
+        const depth = margin - 5 - wave - corner + random() * 3;
+        if (depth < 0) {
+          if (depth > -4 && random() < 0.35)
+            dab(left, top, random() < 0.5 ? leaf + "a0" : shadow + "85");
+          continue;
+        }
+        if (depth < 5) {
+          if (random() < 0.7)
+            dab(left, top, random() < 0.6 ? "#84743999" : shadow + "99");
+          if (random() < depth / 6)
+            dab(left, top, random() < 0.5 ? sun + "c0" : leaf + "dd");
+          continue;
+        }
       }
       const phase = top % 12;
       let color = earth;
