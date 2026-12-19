@@ -22,3 +22,7 @@ Apply these rules to new and changed code, including tests. During review, check
 - Split distinct decisions, transformations and side effects into explicitly named functions when that helps a reader follow the caller or reuse a rule. Keep short, obvious expressions inline.
 - Prefer direct control flow and early returns over nested conditionals. Keep related operations together. Explain why order or a constraint matters when the code alone cannot show it.
 - For behavior-preserving changes, verify the affected rules and edge cases. Avoid unrelated gameplay changes.
+
+## Parallel work and review
+
+Follow [the development workflow](docs/DEVELOPMENT_WORKFLOW.md) for parallel assignments and integration. Verify the assigned worktree, branch and base before editing. Stay within the task's write scope. Report shared changes to the lead. Only the lead integrates. Obtain independent agent review of the exact candidate before promotion to main. An author cannot approve their own work. Keep design choices and architectural changes with the owner and lead.
