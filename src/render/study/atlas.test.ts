@@ -1125,12 +1125,12 @@ test.each([1, 2])(
       layers.update({ ...scene, view: snapshot(preparing) }, false);
       await saveProof(canvas, "woodland-" + resolution + "x");
       const completed = resolve(preparing, { type: "end" }).state;
-      layers.update({ ...scene, view: snapshot(completed) }, false);
+      const managed = snapshot(completed);
+      layers.update({ ...scene, view: managed }, false);
       await saveProof(canvas, "woodland-harvest-" + resolution + "x");
 
       // An approach on meadow also opens the neighboring forest. Compare
       // the crowns just beyond the selection border with the built road.
-      const managed = snapshot(completed);
       const meadow = tile(11, 14);
       expect(managed.terrain[meadow]).toBe("Meadow");
       const connection = previewRoad(managed, meadow);
