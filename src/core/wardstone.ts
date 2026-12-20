@@ -4,7 +4,7 @@ import type { Site, SiteReport } from "./discovery";
 import { nextInfluence } from "./influence";
 import { inspectDomain, nodeSupply } from "./domain";
 import type { View } from "./valley";
-import { x, y } from "./grid";
+import { hexDistance } from "./hex";
 
 export const minimumWardDistance = 4;
 const constructionCost = 10;
@@ -59,9 +59,7 @@ export function nearbyWard(
 ) {
   return view.wardstones.find(
     (stone) =>
-      stone.at !== moveFrom &&
-      Math.hypot(x(stone.at) - x(at), y(stone.at) - y(at)) <
-        minimumWardDistance,
+      stone.at !== moveFrom && hexDistance(stone.at, at) < minimumWardDistance,
   );
 }
 

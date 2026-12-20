@@ -4,40 +4,47 @@ import { cost, previewRoute, resolve } from "./movement";
 import { createSession } from "../session/session";
 const start = valley(),
   hero = start.stack.at;
-const east = tile(14, 16),
-  south = tile(13, 17),
-  southeast = tile(14, 17);
-
-test("entry price and diagonal multiplier", () => {
-  for (const [ground, straight, diagonal] of [
-    ["Meadow", 10, 14],
-    ["Forest", 15, 21],
-    ["Ridge", 20, 28],
-    ["Peak", Infinity, Infinity],
-    ["River", Infinity, Infinity],
-  ] as const) {
-    const terrain = [...start.terrain];
-    terrain[east] = terrain[southeast] = ground;
-    const view = snapshot({ ...start, terrain });
-    expect(cost(view, { from: hero, to: east })).toBe(straight);
-    terrain[east] = "Meadow";
-    expect(
-      cost(snapshot({ ...start, terrain }), { from: hero, to: southeast }),
-    ).toBe(diagonal);
+test("every shared edge charges only terrain entry on both row parities", () => {
+  for (const from of [hero, tile(13, 17)]) {
+    const destinations =
+      from === hero
+        ? [
+            tile(12, 15),
+            tile(13, 15),
+            tile(12, 16),
+            tile(14, 16),
+            tile(12, 17),
+            tile(13, 17),
+          ]
+        : [
+            tile(13, 16),
+            tile(14, 16),
+            tile(12, 17),
+            tile(14, 17),
+            tile(13, 18),
+            tile(14, 18),
+          ];
+    for (const [ground, price] of [
+      ["Meadow", 10],
+      ["Forest", 15],
+      ["Ridge", 20],
+      ["Peak", Infinity],
+      ["River", Infinity],
+    ] as const) {
+      for (const to of destinations) {
+        const terrain = Array<Terrain>(start.terrain.length).fill("Peak");
+        terrain[from] = "Meadow";
+        terrain[to] = ground;
+        expect(cost(snapshot({ ...start, terrain }), { from, to })).toBe(price);
+      }
+    }
   }
 });
 
-test("one or two blocked flanks prevent diagonal steps and edges never wrap", () => {
-  const terrain = [...start.terrain];
-  terrain[east] = "Peak";
-  expect(
-    cost(snapshot({ ...start, terrain }), { from: hero, to: southeast }),
-  ).toBe(Infinity);
-  terrain[south] = "River";
-  expect(
-    cost(snapshot({ ...start, terrain }), { from: hero, to: southeast }),
-  ).toBe(Infinity);
-  expect(cost(snapshot(start), { from: 31, to: 32 })).toBe(Infinity);
+test("non-neighbors and wrapped edges are never valid steps", () => {
+  const view = snapshot(start);
+  expect(cost(view, { from: hero, to: tile(14, 17) })).toBe(Infinity);
+  expect(cost(view, { from: 31, to: 32 })).toBe(Infinity);
 });
 
 test("invalid commands preserve state and emit no facts", () => {
@@ -109,7 +116,7 @@ test("a new turn discards spare points when a step is unaffordable", () => {
   const planned = resolve(game, {
     type: "move",
     stackId: start.stack.id,
-    to: east,
+    to: tile(14, 16),
   }).state;
   expect(planned.stack.at).toBe(hero);
   const nextTurn = resolve(planned, { type: "end" }).state;
@@ -140,7 +147,6 @@ test("equally good detours around a peak prefer north over south", () => {
   expect(route?.steps.map((step) => step.at)).toEqual([
     tile(13, 15),
     tile(14, 15),
-    tile(15, 15),
     tile(15, 16),
   ]);
 });

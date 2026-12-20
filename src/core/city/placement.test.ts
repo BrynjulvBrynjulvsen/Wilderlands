@@ -9,12 +9,12 @@ import {
   riverMarket,
 } from "./placement";
 
-test("shared edges, not diagonals, determine the benefit and dock trade-off", () => {
+test("shared hex edges determine the benefit and dock trade-off", () => {
   const view = { ...snapshot(valley()), city: starterCity() };
   expect(previewDistrict(view, farmMarket)).toMatchObject({
     at: farmMarket,
     blocked: null,
-    farms: [tile(12, 14), tile(11, 15)],
+    farms: [tile(11, 15), tile(12, 14)],
     rivers: [],
     remembered: [],
     unknownEdges: 0,
@@ -96,7 +96,7 @@ test("the east edge never wraps across the valley", () => {
   terrain[at + 1] = "River";
   expect(previewDistrict({ ...view, terrain }, at)).toMatchObject({
     rivers: [],
-    unknownEdges: 3,
+    unknownEdges: 5,
   });
 });
 

@@ -229,16 +229,16 @@ function stationed(game: Game, at: number) {
   return reveal({ ...game, stack: { ...game.stack, at } }).state;
 }
 
-test("four tiles between towers is inclusive and uses straight-line distance", () => {
+test("four tiles between towers is inclusive and uses hex distance", () => {
   const start = atSite(mine);
   const built = apply(start, order(start, 3));
-  for (const at of [tile(18, 16), tile(18, 18), tile(19, 18)]) {
+  for (const at of [tile(18, 16), tile(19, 18), tile(20, 18)]) {
     const near = stationed(built, at);
     const command = order(near, 2);
     expectRejected(near, command);
     expect(previewWard(snapshot(near), command)).toBeNull();
   }
-  for (const at of [tile(17, 16), tile(18, 19), den]) {
+  for (const at of [tile(17, 16), tile(18, 18), tile(18, 19), den]) {
     const far = stationed(built, at);
     const second = apply(far, order(far, 3));
     expect(second.wardstones.map((stone) => stone.at)).toEqual([mine, at]);

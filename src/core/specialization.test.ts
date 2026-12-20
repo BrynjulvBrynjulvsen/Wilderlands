@@ -43,9 +43,9 @@ test("Trailblazer saves a turn on the walk back to Highkeep, including the wound
   const won = winAtThornmaw();
   const trailblazer = execute(won, choose("Trailblazer"));
   const lookout = execute(won, choose("Lookout"));
-  const diagonal = { from: tile(18, 21), to: lair };
-  expect(cost(snapshot(trailblazer), diagonal)).toBe(14);
-  expect(cost(snapshot(lookout), diagonal)).toBe(21);
+  const slantedEdge = { from: tile(18, 21), to: lair };
+  expect(cost(snapshot(trailblazer), slantedEdge)).toBe(10);
+  expect(cost(snapshot(lookout), slantedEdge)).toBe(15);
   expect(travel(trailblazer, won.fortress).turn).toBe(6);
   expect(travel(lookout, won.fortress).turn).toBe(7);
 });
@@ -55,8 +55,8 @@ test("only Lookout spots Vesper from the overlook, even if chosen on arrival", (
   const scouting = travel(execute(won, choose("Lookout")), overlook);
   const hiking = travel(execute(won, choose("Trailblazer")), overlook);
   const deferred = travel(won, overlook);
-  expect(scouting.turn).toBe(5);
-  expect(hiking.turn).toBe(5);
+  expect(scouting.turn).toBe(4);
+  expect(hiking.turn).toBe(4);
   function vesper(game: Game) {
     return game.reports.find((report) => report.id === "vesper");
   }
@@ -65,7 +65,7 @@ test("only Lookout spots Vesper from the overlook, even if chosen on arrival", (
   const trained = execute(deferred, choose("Lookout"));
   expect(trained.stack.points).toBe(deferred.stack.points);
   expect(trained.turn).toBe(deferred.turn);
-  expect(vesper(trained)?.discoveredTurn).toBe(5);
+  expect(vesper(trained)?.discoveredTurn).toBe(4);
   expect(vesper(trained)?.visit).toBeUndefined();
   expect(vesper(trained)).toEqual(vesper(scouting));
 });

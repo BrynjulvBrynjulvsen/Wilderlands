@@ -1,5 +1,6 @@
 import { inspectDomain } from "../domain";
-import { size, x, y, valid } from "../grid";
+import { hexNeighbors } from "../hex";
+import { valid } from "../grid";
 import type { View } from "../valley";
 import type { City, District, DistrictKind } from "./placement";
 
@@ -42,14 +43,7 @@ export const options: Record<DistrictKind, readonly Building[]> = {
 };
 export type Construct = { type: "construct"; at: number; building: Building };
 
-export function sharedEdges(at: number) {
-  const edges: number[] = [];
-  if (y(at) > 0) edges.push(at - size);
-  if (y(at) < size - 1) edges.push(at + size);
-  if (x(at) > 0) edges.push(at - 1);
-  if (x(at) < size - 1) edges.push(at + 1);
-  return edges;
-}
+export const sharedEdges = hexNeighbors;
 
 type Economy = Pick<View, "city" | "roads">;
 export function foodByDistrict({ city, roads }: Economy) {

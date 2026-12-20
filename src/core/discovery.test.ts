@@ -36,7 +36,7 @@ test("movement records sightings after the revealing step, without visit finding
     { type: "discovered", siteId: "thornmaw" },
   ]);
   const reports = snapshot(state).reports;
-  expect(reports.map((report) => report.at)).toEqual([mine, lair]);
+  expect(reports.map((report) => report.at)).toEqual([mine, lair, tile(18, 9)]);
   for (const report of reports) {
     expect(report.visit).toBeUndefined();
     expect(report).not.toHaveProperty("finding");
