@@ -104,3 +104,5 @@ Choosing density at placement allowed immediate access to three slots. The playa
 Independent working-preview review approved the starting, developed, woodland and tier comparisons at both display densities. The well among the stalls is easy to miss at 1× and the paved space south of the northern market may feel empty. Keep these locations in future reviews. Local Git notes record exact candidate verdicts.
 
 Repeated browser builds exhausted the dedicated Colima disk. Removing unused test images while retaining a working image restored normal smoke runs. No change to the active Docker context or VM size was required.
+
+Review of `2585d4b` found no blockers. The art reviewer traced the main road through the square into the eastern loop and distinguished all three market investments at 2×. Harvest thinning near the mill remains subtle. The code reviewer flagged that changing district insertion order can change decorative paths. Preserve district order in future saves to reproduce the current layout. Decide whether the same land uses built in a different sequence should converge on identical lanes before changing that ordering. Shipment routes are unaffected.
