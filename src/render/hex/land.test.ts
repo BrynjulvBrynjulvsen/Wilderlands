@@ -10,7 +10,7 @@ import {
   type Game,
 } from "../../core/valley";
 import { resolve, type Command } from "../../core/movement";
-import { hexCenter } from "../../core/hex";
+import { hexCenter, hexWidth } from "../../core/hex";
 import { paintLand, paintDomain } from "./land";
 
 function forestry() {
@@ -79,3 +79,31 @@ test("developed city on live hex terrain at both densities", async () => {
     vi.unstubAllGlobals();
   }
 }, 20000);
+
+test("the frontier ends at unknown edges and marks known wild land", () => {
+  vi.stubGlobal("OffscreenCanvas", createCanvas(1, 1).constructor);
+  try {
+    const view = snapshot(valley());
+    const east = tile(17, 16);
+    const p = hexCenter(east);
+    function boundaryAlpha(scene: View) {
+      const canvas = createCanvas(48, 48);
+      const brush = canvas.getContext("2d");
+      brush.translate(24 - p.x - hexWidth / 2, 24 - p.y);
+      paintDomain(brush as unknown as CanvasRenderingContext2D, scene);
+      const pixels = brush.getImageData(0, 0, 48, 48).data;
+      return Math.max(...pixels.filter((_, i) => i % 4 === 3));
+    }
+    const terrain = view.terrain.map((kind, at) => (at === east ? kind : null));
+    const city = {
+      ...view,
+      industry: { ...view.industry, reinforced: true },
+      terrain,
+    };
+    expect(boundaryAlpha(city)).toBeLessThan(80);
+    terrain[tile(18, 16)] = "Ridge";
+    expect(boundaryAlpha(city)).toBeGreaterThan(230);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

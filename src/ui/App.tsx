@@ -208,6 +208,7 @@ export function App() {
     function mapShortcut(event: KeyboardEvent) {
       if (
         event.target !== document.body ||
+        !ready ||
         busy ||
         event.repeat ||
         event.defaultPrevented ||
@@ -223,7 +224,7 @@ export function App() {
     }
     window.addEventListener("keydown", mapShortcut);
     return () => window.removeEventListener("keydown", mapShortcut);
-  }, [busy, domainLocked]);
+  }, [busy, ready, domainLocked]);
   const target =
     view.encounter?.at ??
     hover ??
@@ -504,7 +505,7 @@ export function App() {
             aria-pressed={grid}
             aria-keyshortcuts="G"
             title="Grid (G)"
-            disabled={busy}
+            disabled={busy || !ready}
             onClick={() => setGrid(!grid)}
           >
             Grid

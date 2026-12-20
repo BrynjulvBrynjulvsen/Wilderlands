@@ -10,7 +10,7 @@ import type { View } from "../../core/valley";
 import { variation } from "../study/landscape";
 import { columns, frames } from "../study/frames";
 import { managedStands } from "../study/city/woodland";
-import { traceRegion, stipple } from "./regions";
+import { traceRegion, traceFrontier, stipple } from "./regions";
 import { drawRiver } from "./water";
 import { drawTown } from "./town";
 
@@ -250,11 +250,18 @@ export function paintLand(brush: Brush, atlas: CanvasImageSource, view: View) {
 }
 export function paintDomain(brush: Brush, view: View) {
   const held = new Set<number>();
-  for (const at of view.terrain.keys())
-    if (inspectDomain(view, at)?.controlled) held.add(at);
+  const wild = new Set<number>();
+  for (const at of view.terrain.keys()) {
+    const field = inspectDomain(view, at);
+    if (!field) continue;
+    if (field.controlled) held.add(at);
+    else wild.add(at);
+  }
   traceRegion(brush, held);
   brush.fillStyle = "#21afb921";
   brush.fill();
+  traceFrontier(brush, held, wild);
+  brush.lineCap = "round";
   brush.strokeStyle = stipple(brush, "#73fff2", 6);
   brush.lineWidth = 17;
   brush.stroke();

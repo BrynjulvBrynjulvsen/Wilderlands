@@ -14,7 +14,7 @@ Use a steep overhead view with north up. Show enough of the south face to read a
 
 The live direction is the softer [Northvale valley and city study](../art/README.md#offline-city-scale-and-hex-study). Judge the mass of roofs at normal zoom against the canopy and Highkeep. Let warm tiles and cool slate form broad planes under upper-left light. Small facades need a contact shadow and a readable entrance. Avoid outlining every timber and window at full contrast. Keep streets and the largest landmarks legible through continuous neighborhoods. The live renderer paints small roofs at final size and retains the atlas for landmarks, trees and investments.
 
-One point-up hex has the area of **96 × 96 native art pixels** and **48 × 48 logical map pixels**. At 100% zoom a hex is about 51.58 CSS pixels wide, with rows spaced 44.67 pixels apart. At display density 1 the renderer samples 48 physical pixels, at density 2 it samples 96. A 2 × 2 native mark aligned to the logical grid gives a reliable single logical pixel. Use that scale or larger for essential features. Spend single native pixels on secondary highlights that can disappear at normal zoom.
+One point-up hex has the area of **96 × 96 native art pixels** and **48 × 48 logical map pixels**. At 100% zoom a hex is about 51.58 CSS pixels wide, with rows spaced 44.67 pixels apart. At display density 1 the native art is sampled at half resolution. Density 2 displays it at full resolution. A 2 × 2 native mark aligned to the logical grid gives a reliable single logical pixel. Use that scale or larger for essential features. Spend single native pixels on secondary highlights that can disappear at normal zoom.
 
 The limits below describe the painted subject at its intended size, excluding the transparent margin and ground shadow. Smaller subjects retain their own proportions. Pack small subjects with transparent padding in the current square frame. Keep anchors and lighting stable between variants and animation frames.
 
@@ -99,7 +99,7 @@ Give area overlays the same pixel scale and rounded contours as the terrain. Rou
 
 Use the [shared 4 × 4 dither pattern](../src/render/dither.ts) for subtle tints and feathered edges. Anchor it to the world so it stays aligned as the camera moves. Keep terrain, routes, sites and units legible through the overlay. Where knowledge ends, fade on the known side. A solid border there would imply certainty about unseen land.
 
-The [Domain playtest](../README.md#domain-playtest) is the reference for area overlays. Its bends have an 18-logical-pixel radius and its two-pixel rim uses jade and mint over a dark outline. At 75%, 100% and 125% zoom, check the eastern meadow tip, the forest inlets, the route to Ironfall and the fading ends of the line at the fog.
+The [Domain playtest](../README.md#domain-playtest) is the reference for area overlays. Its bends join neighboring edge midpoints. The rim uses jade and mint over a dark outline. At 75%, 100% and 125% zoom, check the eastern meadow tip, the forest inlets, the route to Ironfall and the fading ends of the line at the fog.
 
 In the [wardstone preview](../README.md#wardstone-playtest), the contour shows the proposed field. Use mint plus signs for gains and coral minus signs for losses. Keep these temporary marks in the upper right of each tile. Preview the tower at its final position and depth. Leave the centre clear for units and site entrances.
 

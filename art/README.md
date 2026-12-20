@@ -72,6 +72,8 @@ Inspect [Ironfall at double density](proofs/ironfall.png). A foreground oak over
 
 ## Developed city
 
+The ordinary game and `?city=developed` use the live hex renderer. The legacy `?art=forest`, `?art=study` and `?art=placeholder` URLs now share the unpainted hex atlas. Historical square proofs remain available offline. Run `pnpm art:city` for the current `live-` proof pairs and historical comparisons.
+
 ### Playable hex expedition
 
 Generate the valley proof below before opening [Hex expedition](http://127.0.0.1:5173/art/hex-walk/) on a fresh checkout. The experiment reads the local hex PNG. Run `HEX_STUDY=1 pnpm smoke:docker` for the two expedition scenarios. The ordinary build and smoke command exercise the live hex game.

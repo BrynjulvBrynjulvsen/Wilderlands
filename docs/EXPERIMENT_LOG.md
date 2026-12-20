@@ -88,3 +88,7 @@ The integration review caught a pending construction site that could leave the w
 ## Hex Northvale · 20 December 2026
 
 Three independent branches started from the shared hex geometry contract. The rules, browser journeys and settlement renderer passed task review before integration. The browser harness copies the coordinate helper with the scenarios. The combined run exposed no failures across the 27 existing journeys. Added an odd-row movement and grid check. Review flagged potential growth in street clearance work on larger cities and the need to draw Highkeep after its approaches. The live terrain pass paints streets before landmarks. Larger-city cost remains unmeasured.
+
+The independent integration review found no blockers. The city art reviewer examined the five live pairs, including the working forest and recovered crowns at both densities. Highkeep remained distinct, both treetop homes were visible and the eastern farm stayed readable under Domain. The junction east of the market was angular and harvest differences were subtle at 1×. Legacy art URLs share the unpainted atlas. Profile canvas upload cost before increasing map size.
+
+Follow-up checks found two edge cases. End the visible frontier where knowledge runs out and keep the control tint. The grid button and shortcut now wait for camera initialization so a new game cannot accept an overlay action before the map is ready.

@@ -61,3 +61,35 @@ export function stipple(
       if (thresholds[y][x] < limit) ctx.fillRect(x * 2, y * 2, 2, 2);
   return brush.createPattern(tile, "repeat")!;
 }
+
+// The domain tint covers all known holdings, but the rim needs evidence
+// on both sides. Stop a quarter-edge early where the next cell is uncharted.
+export function traceFrontier(
+  brush: CanvasRenderingContext2D,
+  held: ReadonlySet<number>,
+  wild: ReadonlySet<number>,
+) {
+  const edges = new Map<number, { from: Point; to: Point }>();
+  for (const at of held) {
+    hexEdges(at).forEach((neighbor, index) => {
+      if (neighbor === null || !wild.has(neighbor)) return;
+      const from = corner(at, index);
+      edges.set(key(from), { from, to: corner(at, index + 1) });
+    });
+  }
+  brush.beginPath();
+  for (const { from, to } of edges.values()) {
+    const next = edges.get(key(to));
+    if (!next) {
+      const middle = midpoint(from, to);
+      const end = midpoint(middle, to);
+      brush.moveTo(middle.x, middle.y);
+      brush.lineTo(end.x, end.y);
+      continue;
+    }
+    const start = midpoint(from, to);
+    const end = midpoint(to, next.to);
+    brush.moveTo(start.x, start.y);
+    brush.quadraticCurveTo(to.x, to.y, end.x, end.y);
+  }
+}
