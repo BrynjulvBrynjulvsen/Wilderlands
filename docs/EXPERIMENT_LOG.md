@@ -92,3 +92,15 @@ Three independent branches started from the shared hex geometry contract. The ru
 The independent integration review found no blockers. The city art reviewer examined the five live pairs, including the working forest and recovered crowns at both densities. Highkeep remained distinct, both treetop homes were visible and the eastern farm stayed readable under Domain. The junction east of the market was angular and harvest differences were subtle at 1×. Legacy art URLs share the unpainted atlas. Profile canvas upload cost before increasing map size.
 
 Follow-up checks found two edge cases. End the visible frontier where knowledge runs out and keep the control tint. The grid button and shortcut now wait for camera initialization so a new game cannot accept an overlay action before the map is ready.
+
+## Highkeep and district growth · 20 December 2026
+
+The hex study had continuous hand-planned streets. The first live version curved each link independently and left sharp corners. Sharing the direction through a bend restored the riverside lane and eastern loop. Keep every wagon connection and let footpaths join longer runs. The market fork still hints at the hex grid. The cost of testing roofs against a larger network remains unmeasured.
+
+The old castle stood for the settlement as a whole. A single spire with a low court made room for the surrounding city. The first tower looked isolated on grass. Borrowing nearby ground and roof styles lets the same tower stand alone at the start and belong to the developed city later. The original castle remains packed. See the [live comparisons](../art/README.md#highkeep-on-the-live-hex-map).
+
+Choosing density at placement allowed immediate access to three slots. The playable rule now starts every district low. Each step costs one construction action, even if the district is already full. The [market playtest](../README.md#building-slots-playtest) separates the upgrade from the warehouse purchase. Base yields are unchanged. The [next experiment](GAME_DESIGN.md#district-density) asks whether service needs or other costs would give players a reason to retain lower density.
+
+Independent working-preview review approved the starting, developed, woodland and tier comparisons at both display densities. The well among the stalls is easy to miss at 1× and the paved space south of the northern market may feel empty. Keep these locations in future reviews. Local Git notes record exact candidate verdicts.
+
+Repeated browser builds exhausted the dedicated Colima disk. Removing unused test images while retaining a working image restored normal smoke runs. No change to the active Docker context or VM size was required.

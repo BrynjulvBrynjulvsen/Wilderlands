@@ -81,7 +81,7 @@ test("keep wagon access and collect the market bonus", async ({ page }) => {
   await expect(panel).toContainText("0 food · +2/turn");
   await page.mouse.click(...hexOffset({ east: 1 }));
   await expect(panel).toContainText(
-    "Keeps both building slots and the ore transport discount.",
+    "Keeps all building slots and the ore transport discount.",
   );
   const build = panel.getByRole("button", { name: "Build market" });
   await expect(build).toBeEnabled();
@@ -124,30 +124,40 @@ test("two market slots share the construction turn and preview without committin
   await districts.click();
   await button("Market hall").click();
   await expect(panel).toContainText("+2 food per turn");
-  await expect(panel.getByText("Empty slot")).toHaveCount(2);
+  await expect(panel.getByText("Empty slot")).toHaveCount(1);
   await page.screenshot({
     path: info.outputPath("building-preview.png"),
     scale: "css",
   });
   await page.keyboard.press("Escape");
   await districts.click();
-  await expect(panel.getByText("Empty slot")).toHaveCount(2);
+  await expect(panel.getByText("Empty slot")).toHaveCount(1);
   await button("Market hall").click();
   await button("Build Market hall").click();
   await expect(districts).toBeFocused();
   await end.click();
   await districts.click();
   await expect(panel).toContainText("10 food · +6/turn");
+  await button("Preview upgrade to Medium").click();
+  await page.screenshot({ path: info.outputPath("upgrade.png"), scale: "css" });
+  await expect(panel).toContainText("2 building slots");
+  await button("Upgrade to Medium").click();
+  await districts.click();
+  await button("Warehouse").click();
+  await expect(button("Build Warehouse")).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await end.click();
+  await districts.click();
   await button("Warehouse").click();
   await expect(panel).toContainText("+2 food per turn");
   await button("Build Warehouse").click();
   await districts.click();
   await expect(panel).toContainText("Both building slots are full");
-  await expect(panel).toContainText("10 food · +8/turn");
+  await expect(panel).toContainText("16 food · +8/turn");
   await expect(button("Well")).toHaveCount(0);
   await page.mouse.click(...hexOffset({ east: 1, south: -1 }));
   await expect(button("Windmill")).toBeVisible();
-  await expect(panel.getByText("Empty slot")).toHaveCount(2);
+  await expect(panel.getByText("Empty slot")).toHaveCount(1);
   await page.keyboard.press("Escape");
   await end.click();
   await districts.click();
@@ -155,10 +165,10 @@ test("two market slots share the construction turn and preview without committin
   await button("Granary").click();
   await button("Build Granary").click();
   await districts.click();
-  await expect(panel).toContainText("18 food · +10/turn");
+  await expect(panel).toContainText("24 food · +10/turn");
 });
 
-test("roadside districts retain both slots and a road can extend through a standing farm", async ({
+test("roadside districts retain their slot and a road can extend through a standing farm", async ({
   page,
 }, info) => {
   await page.goto("/");
@@ -174,7 +184,7 @@ test("roadside districts retain both slots and a road can extend through a stand
   await end.click();
   await districts.click();
   await page.mouse.click(...hexOffset({ east: 1 }));
-  await expect(panel.getByText("Empty slot")).toHaveCount(2);
+  await expect(panel.getByText("Empty slot")).toHaveCount(1);
   await button("Warehouse").click();
   await expect(panel).toContainText("+2 food per turn");
   await button("Build Warehouse").click();
@@ -202,12 +212,12 @@ test("roadside districts retain both slots and a road can extend through a stand
   await districts.click();
   await page.mouse.click(...hexOffset({ east: 1, south: -1 }));
   await expect(panel).toContainText("Wagon road");
-  await expect(panel.getByText("Empty slot")).toHaveCount(2);
+  await expect(panel.getByText("Empty slot")).toHaveCount(1);
   await button("Windmill").click();
   await button("Build Windmill").click();
   await districts.click();
   await page.mouse.click(...hexOffset({ east: 1, south: -1 }));
-  await expect(panel.getByText("Empty slot")).toHaveCount(1);
+  await expect(panel.getByText("Empty slot")).toHaveCount(0);
   await page.screenshot({
     path: info.outputPath("roadside.png"),
     scale: "css",
@@ -223,26 +233,35 @@ test("compare housing densities, settle beside a road and tour developed Highkee
   const choose = (name: string) =>
     panel.getByRole("button", { name, exact: true }).click();
   await districts.click();
-  for (const kind of [
-    "Cottages",
-    "Terraces",
-    "Tenements",
-    "Shops",
-    "Smithies",
-    "Industry",
-  ]) {
+  await choose("Housing");
+  await expect(panel.getByRole("heading")).toHaveText("Cottages");
+  await expect(panel).toContainText("Low density · 1 building slot");
+  for (const kind of ["Shops", "Smithies", "Industry"]) {
     await choose(kind);
     await expect(panel.getByRole("heading")).toHaveText(kind);
     await expect(panel).toContainText("+0 food per turn");
   }
-  await choose("Tenements");
+  await choose("Housing");
   await page.mouse.click(...hexOffset({ east: 1 }));
   await expect(panel).toContainText("Wagon road");
-  await choose("Build tenements");
+  await choose("Build cottages");
+  const end = page.getByRole("button", { name: "End Turn" });
+  for (const target of ["Terraces", "Tenements"]) {
+    await end.click();
+    await districts.click();
+    await page.mouse.click(...hexOffset({ east: 1 }));
+    await choose("Preview upgrade to " + target);
+    await page.keyboard.press("Escape");
+    await districts.click();
+    await page.mouse.click(...hexOffset({ east: 1 }));
+    await choose("Preview upgrade to " + target);
+    await choose("Upgrade to " + target);
+  }
   await districts.click();
   await page.mouse.click(...hexOffset({ east: 1 }));
   await expect(panel.getByRole("heading")).toHaveText("Tenements");
-  await expect(panel.getByText("Empty slot")).toHaveCount(2);
+  await expect(panel.getByText("Empty slot")).toHaveCount(3);
+  await expect(panel.getByText(/Preview upgrade/)).toHaveCount(0);
   await page.goto("/?city=developed");
   await expect(districts).toBeEnabled();
   await districts.click();

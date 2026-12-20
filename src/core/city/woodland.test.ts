@@ -146,3 +146,17 @@ test("canopy construction requires a local tradition and leaves the forest alive
     /standing forest/,
   );
 });
+
+test("a forest project opens at low density and cannot upgrade before completion", () => {
+  const started = issue(valley(), farm);
+  expect(resolve(started, { type: "upgradeDistrict", at: wood }).error).toMatch(
+    /known/,
+  );
+  expect(started.city.project?.density).toBe("low");
+  const completed = issue(started, end);
+  expect(completed.city.districts.at(-1)).toMatchObject({
+    at: wood,
+    kind: "farm",
+    density: "low",
+  });
+});

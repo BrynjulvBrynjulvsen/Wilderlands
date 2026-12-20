@@ -28,6 +28,8 @@ test("developed Highkeep uses visible meadow without displacing sites or the exp
 
 const neighborhoods = districtKinds.filter(
   (kind) =>
+    kind !== "terraces" &&
+    kind !== "tenements" &&
     kind !== "market" &&
     kind !== "farm" &&
     kind !== "forestry" &&
@@ -62,7 +64,16 @@ test.each(neighborhoods)(
     const stocked = resolve(following, {
       ...well,
       building: "warehouse",
-    }).state;
-    expect(resolve(stocked, { type: "end" }).state.city.food).toBe(12);
+    });
+    expect(stocked.error).toMatch(/slot is full/);
+    const upgraded = resolve(following, {
+      type: "upgradeDistrict",
+      at: farmMarket,
+    });
+    expect(upgraded.error).toBeUndefined();
+    const nextTurn = resolve(upgraded.state, { type: "end" }).state;
+    const warehouse = resolve(nextTurn, { ...well, building: "warehouse" });
+    expect(warehouse.error).toBeUndefined();
+    expect(resolve(warehouse.state, { type: "end" }).state.city.food).toBe(16);
   },
 );

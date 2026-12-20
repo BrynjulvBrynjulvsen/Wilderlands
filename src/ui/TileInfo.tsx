@@ -1,4 +1,5 @@
-import { districtName } from "./city/names";
+import { buildingSlots, densityOf } from "../core/city/density";
+import { districtName, densityName } from "./city/names";
 import { buildings } from "../core/city/buildings";
 import { x, y, type View } from "../core/valley";
 import { earthNode, type SiteReport } from "../core/discovery";
@@ -174,11 +175,16 @@ export function TileInfo(props: TileInfoProps) {
       )}
       {district && (
         <div>
-          {district.buildings.length
-            ? district.buildings
+          {densityName[densityOf(district)]} · {district.buildings.length}/
+          {buildingSlots(district)}{" "}
+          {buildingSlots(district) === 1 ? "slot" : "slots"} used
+          {district.buildings.length > 0 && (
+            <div>
+              {district.buildings
                 .map((frame) => buildings[frame].name)
-                .join(" · ")
-            : "Two empty building slots"}
+                .join(" · ")}
+            </div>
+          )}
         </div>
       )}
       {report && <SiteInspection report={report} scene={scene} />}

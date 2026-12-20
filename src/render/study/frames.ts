@@ -65,6 +65,7 @@ export const frames = [
   "clearing",
   "treehouse",
   "lumberMill",
+  "highkeep",
 ] as const;
 export const columns = 6;
 export const bank = { north: 1, east: 2, south: 4, west: 8 };

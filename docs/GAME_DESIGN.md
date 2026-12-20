@@ -229,9 +229,9 @@ The same history can create opportunities. For example, a city where smiths and 
 
 ### Playable district rules
 
-Highkeep begins with two unimproved farms. Each turn, place one permanent district on known, controlled, unoccupied meadow ground, including wooded meadow, or add one compatible building to a controlled district without a visiting expedition. Roads, districts and buildings share one free construction allowance. A wagon road occupies its own layer. Both building slots remain usable whether the district or the road comes first. Wagons spend one haul point entering road tiles instead of two. Expedition movement is unchanged.
+Highkeep begins with two low-density farms. Each turn, place one permanent district on known, controlled, unoccupied meadow ground, including wooded meadow, or add one compatible building to a controlled district without a visiting expedition. Roads, districts, density upgrades and buildings share one free construction allowance. A wagon road occupies its own layer. All building slots remain usable whether the district or the road comes first. Wagons spend one haul point entering road tiles instead of two. Expedition movement is unchanged.
 
-Choose **Districts → Road** to extend the network one tile along a shared edge from Highkeep or an existing road. Use known, controlled open or wooded meadow clear of sites, towers and the expedition. All districts are eligible even when both slots are full. Built roads are permanent. Existing supply orders keep their paths and benefit immediately where the road follows them. Construction checks control at placement. Later loss of influence leaves production unchanged in this experiment.
+Choose **Districts → Road** to extend the network one tile along a shared edge from Highkeep or an existing road. Use known, controlled open or wooded meadow clear of sites, towers and the expedition. All districts are eligible even when every slot is full. Built roads are permanent. Existing supply orders keep their paths and benefit immediately where the road follows them. Construction checks control at placement. Later loss of influence leaves production unchanged in this experiment.
 
 **Woodland trial.** Check control while the forest is still standing. Clearing alone returns six timber once, reveals meadow and changes local Nature 2 to Life 1. Independent magical sources remain. Farm, market, urban and industrial orders can include this preparation. The cleared tile is reserved immediately. Finish automatically after the current turn’s food collection. A new district can supply food or a service starting next turn. Open ground remains immediately buildable. Clearing and combined orders each spend the shared construction allowance once.
 
@@ -239,7 +239,7 @@ Keep forest movement and magic along roads, in forestry districts and under cano
 
 The [canopy scenario](../README.md#woodland-playtest) grants a construction tradition to the city. Later, particular communities could contribute such traditions, enabling a mixed city to preserve a grove that conventional housing would clear. Keep access, habitat preferences and local productivity separate.
 
-Each farm sends one food to Highkeep at turn end, plus one if any market shares an edge with it. Markets reduce spoilage. Each district starts with two empty slots. Buildings are permanent and unique within a district. Choose the district in **Districts**, then select an improvement to see its placement, affected tiles and net income before confirming. Different services combine. A second source of the same service gives a farm no extra benefit.
+Each farm sends one food to Highkeep at turn end, plus one if any market shares an edge with it. Markets reduce spoilage. New districts have one empty building slot. Buildings are permanent and unique within a district. Choose the district in **Districts**, then select an improvement to see its placement, affected tiles and net income before confirming. Different services combine. A second source of the same service gives a farm no extra benefit.
 
 | Building | District | Food per turn |
 | --- | --- | --- |
@@ -249,9 +249,27 @@ Each farm sends one food to Highkeep at turn end, plus one if any market shares 
 | Market hall | Market | +1 on each bordering farm |
 | Warehouse | Any district except a farm | +2 in its district if a known wagon road crosses it or shares an edge, once per warehouse |
 
-The [neighborhood study](../README.md#neighborhood-playtest) adds three residential densities (cottages, terraces, tenements), commercial shops, smithies and industry. Shops do not provide the open market’s farm service. These six districts start with no income. Wells and warehouses give them a provisional use until we test population, employment and production. Ordinary houses, stalls and workshops describe land use and consume no investment slots. Choose density at placement. Conversion remains open.
+The [neighborhood study](../README.md#neighborhood-playtest) adds three residential densities (cottages, terraces, tenements), commercial shops, smithies and industry. Shops do not provide the open market’s farm service. These six districts start with no income. Wells and warehouses give them a provisional use until we test population, employment and production. Ordinary houses, stalls and workshops describe land use and consume no investment slots. Upgrade density on an existing district. Changing its land use remains open.
 
-A zero-gain investment can become useful later. Close-packed districts share continuous rooflines. Wagon roads clear a passage and permanent investments take priority over ordinary houses. Only open markets and cottage gardens start local paths to fields, building fronts, roads and the keep. Only wagon roads affect supply costs. Food accumulates without consumption for now. Docks are a future opportunity, so reserving a riverbank has no immediate reward.
+A zero-gain investment can become useful later. Close-packed districts share continuous rooflines. Wagon roads clear a passage and permanent investments take priority over ordinary houses. Decorative footpaths follow neighborhood edges and connect fields, building fronts, roads and the keep. Only wagon roads affect supply costs. Food accumulates without consumption for now. Docks are a future opportunity, so reserving a riverbank has no immediate reward.
+
+### District density
+
+**Playable.** Choose a land use on a vacant site. Every new district starts at low density, including projects that clear woodland. Inspect an existing district to preview and confirm a one-tier upgrade. Upgrades are permanent and take the turn’s construction action. They require control and no visiting expedition. An empty slot is never required. A full district can grow. Housing advances from cottages to terraces to tenements. Other districts keep their use. Buildings, roads and harvest schedules stay in place. The tier changes appearance and capacity. There is no downgrade action. Whether to allow conversion or demolition and how to handle displaced buildings remain open. Current food, timber, road effects and construction time stay the same across tiers. A denser district can still earn more through additional buildings. Unique building choices remain limited. For example, tenements can currently fill only two of three slots. Decide what further investments fit each use before treating every dense slot as productive.
+
+| Density | Housing | Permanent slots | Urban ground |
+| --- | --- | ---: | --- |
+| Low | Cottages | 1 | Gardens, trees and beaten earth |
+| Medium | Terraces | 2 | Rows of houses, scattered trees and broken paving |
+| Dense | Tenements | 3 | Continuous roofs, paved courts and few trees |
+
+**Next yield experiment.** Give each district use a base yield for each tier. Housing supplies capacity, workshops supply production and future scholarly districts supply research. Keep housing capacity separate from income collected each turn. Use a table per use so farms, forestry and urban districts can scale differently. Balance values remain open.
+
+1. Read the completed district’s base yield from its use and tier. Preserve harvest timing and delayed opening after forest clearance.
+2. Apply building, adjacency and service bonuses to the receiving district. Count overlapping services once. A higher tier does not multiply every bonus.
+3. Show base, modifiers and net change in the construction preview. Use the same calculation at turn end and keep uncharted features out of it.
+
+Reaching dense takes two construction actions after founding. Test whether that opportunity cost is enough to keep lower tiers attractive before adding costs such as greater food or service demand. Compare identical sites with and without road access.
 
 ### Questions for a future playtest
 
@@ -282,13 +300,15 @@ These are possible directions. Add only the small accommodation in the middle co
 
 ### Visual direction
 
-**Northvale study · 19 December 2026**
+**Northvale study · 20 December 2026**
 
-Aim for original, richly coloured fantasy pixel art with the overhead readability of early 1990s strategy games and a larger pixel budget. At normal zoom, the player should recognize Vaelith, pick out a destination and judge a route through the landscape. Keep the square grid reliable for orders while letting natural features cross its edges.
+Aim for original, richly coloured fantasy pixel art with the overhead readability of early 1990s strategy games and a larger pixel budget. At normal zoom, the player should recognize Vaelith, pick out a destination and judge a route through the landscape. Keep hexes reliable for orders while letting natural features and neighborhoods cross their edges.
 
 | What we saw | Direction for the next art pass |
 | --- | --- |
-| Repeated tree clusters made a single meadow look like a square courtyard. | Join the canopy across wooded edges. Round its inner corners and leave a sunlit glade when six forest tiles surround a meadow. Keep diagonal gaps and narrow paths legible. |
+| Streets traced angular segments between hex centers. | Round bends through a shared tangent, leave the main road legible at junctions and join footpaths into longer lanes. |
+| The castle represented the whole city and its replacement tower stood on an island of grass. | Let one spire identify the wizard. Extend the neighboring yards and houses toward its court as the city grows. Keep the original castle available. Its future site, civic or military role remains open. |
+| Repeated tree clusters made a single meadow look like a square courtyard. | Join the canopy across wooded edges. Round its inner corners and leave a sunlit glade when six forest tiles surround a meadow. Keep narrow gaps and paths legible. |
 | Grass showed through where woodland met mountains or water. | Carry trees into foothills and forest litter or stone down to the waterline. Keep real meadow openings, crossings and the distinction between passable ridges and blocked snowcaps. |
 | Discovering a site seemed to clear the forest. | Treat each site as a feature on its existing ground. Preserve terrain costs and let its entrance meet the ground with a small patch of rubble or worn earth. |
 | Trees rooted in front of Ironfall disappeared behind its facade. | Let nearby crowns overlap the lower stones. Keep the roof, doorway, tracks and hero readable. Dim remembered sites without making walls translucent. |

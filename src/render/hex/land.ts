@@ -12,6 +12,7 @@ import { columns, frames } from "../study/frames";
 import { managedStands } from "../study/city/woodland";
 import { traceRegion, traceFrontier, stipple } from "./regions";
 import { drawRiver } from "./water";
+import { planStreets, onStreet } from "./townStreets";
 import { drawTown } from "./town";
 
 type Detail = Point & { frame: string; size: number; flip?: boolean };
@@ -48,33 +49,12 @@ export function drawFrame(
 function distance(a: Point, b: Point) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
-function roadClearance(at: number, view: View) {
-  if (!view.roads.has(at)) return () => false;
-  const center = hexCenter(at);
-  const arms = hexNeighbors(at)
-    .filter((next) => view.roads.has(next) || next === view.fortress)
-    .map(hexCenter);
-  return (p: Point) => {
-    if (distance(p, center) < 22) return true;
-    return arms.some((end) => {
-      const dx = (end.x - center.x) / 2,
-        dy = (end.y - center.y) / 2;
-      const along = Math.min(
-        1,
-        Math.max(
-          0,
-          ((p.x - center.x) * dx + (p.y - center.y) * dy) / (dx * dx + dy * dy),
-        ),
-      );
-      return (
-        Math.hypot(p.x - center.x - along * dx, p.y - center.y - along * dy) <
-        18
-      );
-    });
-  };
-}
-
-function planRelief(view: View, bridges: Point[]) {
+function planRelief(
+  view: View,
+  bridges: Point[],
+  streets: ReturnType<typeof planStreets>,
+) {
+  const roads = streets.filter((street) => street.kind === "road");
   const details: Detail[] = [];
   const sites = new Set(view.reports.map((report) => report.at));
   const stands = managedStands(view);
@@ -102,13 +82,17 @@ function planRelief(view: View, bridges: Point[]) {
       frame: stone.status === "active" ? "wardstone" : "wardstoneDisabled",
     });
   }
-  landmarks.push({ ...hexCenter(view.fortress), frame: "fortress", size: 96 });
+  // Anchor the court at the road junction, 12 native pixels below frame center.
+  const keep = hexCenter(view.fortress);
+  landmarks.push({ x: keep.x, y: keep.y - 12, frame: "highkeep", size: 96 });
   details.push(...landmarks);
   for (const [at, kind] of view.terrain.entries()) {
     if (kind !== "Forest" && kind !== "Peak" && kind !== "Ridge") continue;
     const center = hexCenter(at),
       sample = variation(at, 73);
-    const clearRoad = roadClearance(at, view);
+    const localRoads = view.roads.has(at)
+      ? roads.filter((road) => road.start === at || road.end === at)
+      : [];
     const neighbors = hexNeighbors(at);
     const forest = kind === "Forest";
     const managed = stands.has(at) || canopy.has(at);
@@ -135,7 +119,8 @@ function planRelief(view: View, bridges: Point[]) {
         const roll = sample(100),
           variant = sample(100),
           flip = sample(2) === 1;
-        if (radius > 60 || clearRoad(p)) continue;
+        if (radius > 60 || (localRoads.length && onStreet(p, localRoads, 18)))
+          continue;
         if (
           bridges.some(
             (deck) =>
@@ -237,8 +222,9 @@ export function paintLand(brush: Brush, atlas: CanvasImageSource, view: View) {
       });
   }
   const bridges = drawRiver(brush, view, water);
-  drawTown(brush, atlas, view);
-  for (const detail of planRelief(view, bridges))
+  const streets = planStreets(view);
+  drawTown(brush, atlas, view, streets);
+  for (const detail of planRelief(view, bridges, streets))
     drawFrame(brush, atlas, detail);
   shade(brush, memory, "#10233266");
   shade(brush, unknown, "#15292f");

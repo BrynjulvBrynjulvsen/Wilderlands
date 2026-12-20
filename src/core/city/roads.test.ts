@@ -56,8 +56,11 @@ test("warehouses earn their road bonus on the same tile only once", () => {
   expect(foodPerTurn(snapshot(built))).toBe(foodPerTurn(snapshot(before)) + 2);
   const next = resolve(built, { type: "end" }).state;
   expect(previewRoad(snapshot(next), at + 1).foodGain).toBe(0);
+  const expanded = resolve(next, { type: "upgradeDistrict", at });
+  expect(expanded.error).toBeUndefined();
+  const following = resolve(expanded.state, { type: "end" }).state;
   expect(
-    resolve(next, {
+    resolve(following, {
       type: "construct",
       at,
       building: "marketHall",
@@ -103,6 +106,7 @@ test("only known connected meadow qualifies and hidden roads survive building", 
     expect(placed.city.districts.at(-1)).toEqual({
       kind,
       at: road,
+      density: "low",
       buildings: [],
     });
   }

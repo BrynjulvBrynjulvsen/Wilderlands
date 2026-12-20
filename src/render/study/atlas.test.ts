@@ -1278,7 +1278,12 @@ test("developed city buildings stay subordinate to Highkeep", async () => {
       expect(right).toBeGreaterThan(left);
       return { width: right - left + 1, height: bottom - top + 1 };
     }
-    const keep = silhouette("fortress", tilePixels);
+    const keep = silhouette("highkeep", tilePixels);
+    const castle = silhouette("fortress", tilePixels);
+    expect(keep.height).toBeLessThanOrEqual(88);
+    expect(keep.width).toBeLessThanOrEqual(88);
+    expect(keep.height).toBeGreaterThan(keep.width);
+    expect(keep).not.toEqual(castle);
     const limits = {
       treehouse: 0.6,
       lumberMill: 0.6,
@@ -1476,7 +1481,7 @@ test.each([1, 2])(
       const hallPlan = previewConstruction(emptyMarket.view, {
         at: farmMarket,
         kind: "market",
-        building: "marketHall",
+        improvement: "marketHall",
       });
       layers.update({ ...emptyMarket, district: hallPlan }, false);
       const hallPixels = () =>

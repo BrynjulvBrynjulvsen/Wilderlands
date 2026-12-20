@@ -1,6 +1,13 @@
 import {
-  buildings,
+  nextDensity,
+  housing,
+  densityOf,
+  slotCount,
   buildingSlots,
+  isHousing,
+} from "../../core/city/density";
+import {
+  buildings,
   options,
   foodPerTurn,
   foodByDistrict,
@@ -22,16 +29,14 @@ import {
 import { groundMagic } from "../../core/domain";
 import { entryCost } from "../../core/movement";
 import { formatCoordinates } from "../TileInfo";
-import { districtName } from "./names";
+import { districtName, densityName } from "./names";
 import "./district.css";
 
-const projects: readonly ProjectKind[] = [
+const projects: readonly (ProjectKind | "housing")[] = [
   "farm",
   "market",
   "road",
-  "cottages",
-  "terraces",
-  "tenements",
+  "housing",
   "shops",
   "smithies",
   "industry",
@@ -50,7 +55,7 @@ const character = {
 
 interface Props {
   view: View;
-  selectBuilding: (building: Building) => void;
+  selectImprovement: (choice: Building | "upgrade" | null) => void;
   kind: (kind: ProjectKind) => void;
   placementKind: ProjectKind;
   build: () => void;
@@ -98,7 +103,7 @@ function Effects({ plan }: Pick<Props, "plan">) {
       <>
         <strong>Wagon road · 1 haul point instead of 2</strong>
         <p>
-          Districts keep both building slots. Expedition movement is unchanged.
+          Districts keep all building slots. Expedition movement is unchanged.
         </p>
         {plan.gains.map((gain) => (
           <div className="district-farm" key={gain.at}>
@@ -161,7 +166,7 @@ function Effects({ plan }: Pick<Props, "plan">) {
 
 export function DistrictPanel({
   view,
-  selectBuilding,
+  selectImprovement,
   placementKind,
   plan,
   choose,
@@ -170,6 +175,8 @@ export function DistrictPanel({
   close,
 }: Props) {
   const name = districtName(plan.kind);
+  const placingDistrict = placementKind !== "road" && placementKind !== "clear";
+  const residential = placingDistrict && isHousing(placementKind);
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => heading.current?.focus(), []);
   return (
@@ -204,13 +211,26 @@ export function DistrictPanel({
           .map((project) => (
             <button
               key={project}
-              aria-pressed={placementKind === project}
-              onClick={() => kind(project)}
+              aria-pressed={
+                project === "housing" ? residential : placementKind === project
+              }
+              onClick={() => {
+                if (
+                  project === "housing"
+                    ? residential
+                    : placementKind === project
+                )
+                  return;
+                kind(project === "housing" ? housing.low : project);
+              }}
             >
-              {districtName(project)}
+              {project === "housing" ? "Housing" : districtName(project)}
             </button>
           ))}
       </div>
+      {placingDistrict && !plan.existing && (
+        <small>Low density · 1 building slot</small>
+      )}
       <div className="district-options">
         <button
           aria-pressed={plan.at === farmMarket}
@@ -227,14 +247,14 @@ export function DistrictPanel({
       </div>
       {view.roads.has(plan.at) && plan.kind !== "road" && (
         <p className="district-road">
-          Wagon road · Keeps both building slots and the ore transport discount.
+          Wagon road · Keeps all building slots and the ore transport discount.
         </p>
       )}
       {plan.existing ? (
         <BuildingPanel
           view={view}
           plan={plan}
-          selectBuilding={selectBuilding}
+          selectImprovement={selectImprovement}
           build={build}
         />
       ) : (
@@ -273,12 +293,23 @@ export function DistrictPanel({
 function BuildingPanel({
   view,
   plan,
-  selectBuilding,
+  selectImprovement,
   build,
-}: Pick<Props, "view" | "plan" | "selectBuilding" | "build">) {
+}: Pick<Props, "view" | "plan" | "selectImprovement" | "build">) {
   const district = plan.existing!;
-  const full = district.buildings.length >= buildingSlots;
+  const capacity = buildingSlots(district);
+  const full = district.buildings.length >= capacity;
+  const available = options[district.kind].filter(
+    (option) => !district.buildings.includes(option),
+  );
+  const canImprove = !full && available.length > 0;
   const selected = plan.building;
+  const next = nextDensity(district);
+  const target =
+    next &&
+    (isHousing(district.kind)
+      ? districtName(housing[next])
+      : densityName[next]);
   return (
     <>
       <div className="district-effects">
@@ -301,8 +332,12 @@ function BuildingPanel({
             .
           </p>
         )}
+        <small>
+          {densityName[densityOf(district)]} · {district.buildings.length}/
+          {capacity} {capacity === 1 ? "slot" : "slots"} used
+        </small>
         <div className="building-slots" aria-label="Building slots">
-          {Array.from({ length: buildingSlots }, (_, index) => {
+          {Array.from({ length: capacity }, (_, index) => {
             const built = district.buildings[index];
             return (
               <span key={index} className={built ? "occupied" : ""}>
@@ -311,23 +346,41 @@ function BuildingPanel({
             );
           })}
         </div>
-        {!full && (
+        {next && (
           <div className="building-choices">
-            {options[district.kind]
-              .filter((option) => !district.buildings.includes(option))
-              .map((option) => (
-                <button
-                  key={option}
-                  aria-pressed={selected === option}
-                  onClick={() => selectBuilding(option)}
-                >
-                  {buildings[option].name}
-                </button>
-              ))}
+            <button
+              aria-pressed={!!plan.upgrade}
+              onClick={() => selectImprovement(plan.upgrade ? null : "upgrade")}
+            >
+              Preview upgrade to {target}
+            </button>
           </div>
         )}
+        {canImprove && (
+          <div className="building-choices">
+            {available.map((option) => (
+              <button
+                key={option}
+                aria-pressed={selected === option}
+                onClick={() => selectImprovement(option)}
+              >
+                {buildings[option].name}
+              </button>
+            ))}
+          </div>
+        )}
+        {!full && !available.length && (
+          <p>No more compatible buildings available yet.</p>
+        )}
         <div aria-live="polite">
-          {selected ? (
+          {plan.upgrade ? (
+            <p>
+              {densityName[plan.upgrade]} · {slotCount[plan.upgrade]} building
+              slots. Keeps all buildings. Uses this turn’s construction.
+              {slotCount[plan.upgrade] > options[district.kind].length &&
+                " Only two compatible buildings are available so far."}
+            </p>
+          ) : selected ? (
             <>
               <p>{buildings[selected].effect}</p>
               <strong>+{plan.foodGain} food per turn</strong>
@@ -341,20 +394,28 @@ function BuildingPanel({
               )}
             </>
           ) : (
-            !full && (
+            canImprove && (
               <p>
-                Choose a building to preview. Two permanent slots. Each service
-                counts once per farm.
+                Choose a permanent building to preview. Each service counts once
+                per farm.
               </p>
             )
           )}
         </div>
       </div>
       <p>{plan.unavailable ?? "One construction per turn. No cost."}</p>
-      {!full && (
-        <button disabled={!selected || !!plan.unavailable} onClick={build}>
-          {selected ? "Build " + buildings[selected].name : "Choose a building"}
+      {plan.upgrade ? (
+        <button disabled={!!plan.unavailable} onClick={build}>
+          Upgrade to {target}
         </button>
+      ) : (
+        canImprove && (
+          <button disabled={!selected || !!plan.unavailable} onClick={build}>
+            {selected
+              ? "Build " + buildings[selected].name
+              : "Choose a building"}
+          </button>
+        )
       )}
     </>
   );

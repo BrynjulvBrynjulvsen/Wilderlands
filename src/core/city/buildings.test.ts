@@ -43,7 +43,11 @@ test("build and improve share one turn allowance, preserve the journey and fill 
   expectRejected(start, hall, /Already built/);
   const next = advance(start);
   expectRejected(next, order(farmMarket, "windmill"), /Incompatible/);
-  const plan = previewConstruction(snapshot(next), { ...hall, kind: "farm" });
+  const plan = previewConstruction(snapshot(next), {
+    at: hall.at,
+    kind: "farm",
+    improvement: hall.building,
+  });
   expect(plan.gains).toHaveLength(2);
   expect(plan.foodGain).toBe(2);
   expect(next.city.districts.at(-1)?.buildings).toEqual([]);
@@ -63,11 +67,16 @@ test("build and improve share one turn allowance, preserve the journey and fill 
   const third = advance(built.state);
   expect(third.city.food).toBe(10);
   expectRejected(third, hall, /Already built here/);
-  const complete = resolve(third, order(farmMarket, "warehouse")).state;
+  const upgraded = resolve(third, { type: "upgradeDistrict", at: farmMarket });
+  expect(upgraded.error).toBeUndefined();
+  const complete = resolve(
+    advance(upgraded.state),
+    order(farmMarket, "warehouse"),
+  ).state;
   expect(foodPerTurn(snapshot(complete))).toBe(8);
-  const fourth = advance(complete);
-  expect(fourth.city.food).toBe(18);
-  expectRejected(fourth, order(farmMarket, "well"), /full/);
+  const fifth = advance(complete);
+  expect(fifth.city.food).toBe(24);
+  expectRejected(fifth, order(farmMarket, "well"), /full/);
 });
 
 test("a new market activates existing granaries and its preview includes both benefits", () => {
@@ -104,7 +113,7 @@ test("multiple wells, mills and halls each serve a farm once across shared edges
   expect(
     previewConstruction(
       { ...view, city },
-      { at: farm, kind: "farm", building: "well" },
+      { at: farm, kind: "farm", improvement: "well" },
     ).foodGain,
   ).toBe(2);
   const isolated = {
@@ -112,8 +121,11 @@ test("multiple wells, mills and halls each serve a farm once across shared edges
     city: { ...city, districts: districts.slice(0, 3) },
   };
   expect(
-    previewConstruction(isolated, { at: farm, kind: "farm", building: "well" })
-      .foodGain,
+    previewConstruction(isolated, {
+      at: farm,
+      kind: "farm",
+      improvement: "well",
+    }).foodGain,
   ).toBe(0);
 });
 

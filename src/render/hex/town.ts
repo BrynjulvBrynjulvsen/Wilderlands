@@ -1,3 +1,4 @@
+import { densityOf } from "../../core/city/density";
 import {
   hexCenter,
   hexEdges,
@@ -5,7 +6,7 @@ import {
   hexRadius,
   type Point,
 } from "../../core/hex";
-import { keepsForest } from "../../core/city/woodland";
+import { roofCoverage, paintYard, paintApproaches } from "./townGround";
 import type { District, DistrictKind } from "../../core/city/placement";
 import type { View } from "../../core/valley";
 import { columns, frames } from "../study/frames";
@@ -16,18 +17,6 @@ import { drawStreets, planStreets, onStreet } from "./townStreets";
 type Block = Point & District;
 type Brush = CanvasRenderingContext2D;
 const pitch = 96;
-const density: Record<DistrictKind, number> = {
-  cottages: 0.54,
-  terraces: 0.87,
-  tenements: 1,
-  shops: 0.94,
-  market: 0.77,
-  smithies: 0.76,
-  industry: 0.68,
-  farm: 0,
-  forestry: 0,
-  canopy: 0,
-};
 const scenery: Partial<Record<DistrictKind, string[]>> = {
   cottages: ["cottage", "farmhouse", "villa", "garden"],
   terraces: ["rowhouse", "townhouse", "villa", "townhouse"],
@@ -96,11 +85,13 @@ function sow(
 ) {
   const left = Math.floor(block.x) - 54;
   const top = Math.floor((block.y - hexRadius) / 12) * 12;
+  const intensity = densityOf(block);
   for (const inset of [-3, 2, 6]) {
     brush.save();
     fieldOutline(brush, block, edges, inset);
     brush.clip();
     brush.globalAlpha = inset === -3 ? 0.35 : inset === 2 ? 0.66 : 1;
+    if (intensity === "low") brush.globalAlpha *= 0.55;
     const sample = variation(block.at, 107);
     const split = 36 + sample(36);
     for (let row = 0; row < 3; row++) {
@@ -126,37 +117,6 @@ function sow(
   }
 }
 
-function pave(brush: Brush, block: Block) {
-  const surface = brush.createRadialGradient(
-    block.x,
-    block.y,
-    0,
-    block.x,
-    block.y,
-    66,
-  );
-  surface.addColorStop(0, "#87664a");
-  surface.addColorStop(0.66, "#755541ed");
-  surface.addColorStop(1, "#704c3500");
-  brush.fillStyle = surface;
-  brush.globalAlpha = density[block.kind];
-  brush.fillRect(block.x - 66, block.y - 66, 132, 132);
-  brush.globalAlpha = 1;
-  const sample = variation(block.at, 23);
-  for (let i = 0; i < 320; i++) {
-    const dx = sample(108) - 54,
-      dy = sample(108) - 54;
-    if (dx * dx + dy * dy > 2800) continue;
-    brush.fillStyle = sample(2) ? "#dca46563" : "#422b324d";
-    brush.fillRect(
-      Math.round(block.x) + dx,
-      Math.round(block.y) + dy,
-      2 + sample(4),
-      1 + sample(2),
-    );
-  }
-}
-
 function plots(block: Block) {
   const fixed: Prop[] = [];
   function place(frame: string, size: number, dx: number, dy: number) {
@@ -166,23 +126,31 @@ function plots(block: Block) {
   // branch cannot shift an established investment into a different plot.
   block.buildings.forEach((frame, slot) => {
     const size = frame === "well" ? 19 : frame === "lumberMill" ? 35 : 30;
-    place(frame, size, slot === 0 ? -26 : 26, -15);
+    if (slot === 2) place(frame, size, -26, 15);
+    else place(frame, size, slot === 0 ? -26 : 26, -15);
   });
+  const density = densityOf(block);
   switch (block.kind) {
     case "farm":
       place("farmhouse", 19, 26, 15);
+      if (density === "dense") place("farmhouse", 15, 0, 30);
       break;
     case "forestry":
       place("workshop", 25, 26, 15);
-      place("lumber", 22, -26, 15);
+      if (density !== "low" && block.buildings.length < 3)
+        place("lumber", 22, -26, 15);
+      if (density === "dense") place("workshop", 19, 0, 31);
       break;
     case "canopy":
-      place("treehouse", 35, -26, 15);
+      if (density !== "low" && block.buildings.length < 3)
+        place("treehouse", 35, -26, 15);
+      if (density === "dense") place("treehouse", 26, 0, -29);
       place("treehouse", 35, 26, 15);
       break;
     case "market":
       for (const side of [-1, 1]) {
-        place("marketStall", 17, 26 * side, 15);
+        if (side > 0 || block.buildings.length < 3)
+          place("marketStall", 17, 26 * side, 15);
         place("marketStall", 17, 0, side * 29);
       }
       break;
@@ -194,13 +162,47 @@ function inside(p: Point, block: Point) {
     dy = Math.abs(p.y - block.y);
   return dx <= hexWidth / 2 && dx + Math.sqrt(3) * dy <= hexWidth;
 }
+function keepFrontage(
+  center: Point,
+  neighbors: Block[],
+  streets: ReturnType<typeof planStreets>,
+) {
+  const props: Prop[] = [];
+  for (const neighbor of neighbors) {
+    const sample = variation(neighbor.at, 82);
+    const direction = Math.atan2(neighbor.y - center.y, neighbor.x - center.x);
+    // Continue the nearest street frontage just inside Highkeep's edge.
+    // Leave the south steps, east approach and spire free of rooftops.
+    for (const offset of [-0.31, 0, 0.31]) {
+      const angle = direction + offset;
+      const radius = 42 + sample(8);
+      const dx = Math.cos(angle) * radius,
+        dy = Math.sin(angle) * radius;
+      if (Math.abs(dx) < 17 || (dx > 27 && dy > 0)) continue;
+      const point = { x: center.x + dx, y: center.y + dy };
+      if (
+        onStreet(point, streets) ||
+        sample(100) > roofCoverage(neighbor) * 100
+      )
+        continue;
+      const choices = scenery[neighbor.kind]!;
+      props.push({
+        ...point,
+        frame: choices[sample(choices.length)],
+        size: 15 + sample(5),
+      });
+    }
+  }
+  return props;
+}
+
 function frontage(
   block: Block,
   adjacent: Block[],
   streets: ReturnType<typeof planStreets>,
 ) {
   const props = plots(block);
-  if (!density[block.kind]) return props;
+  if (!roofCoverage(block)) return props;
   const reserved = props.slice();
   let tower = block.kind === "tenements" && variation(block.at, 56)(2) === 0;
   // Each hex owns the roots inside its perimeter. Sample the same warped
@@ -225,7 +227,7 @@ function frontage(
       )
         continue;
       let kind = block.kind;
-      let intensity = density[kind];
+      let intensity = roofCoverage(block);
       let nearest = Infinity;
       for (const neighbor of adjacent) {
         const distance = Math.hypot(p.x - neighbor.x, p.y - neighbor.y);
@@ -233,7 +235,7 @@ function frontage(
         nearest = distance;
         const share = Math.max(0, (86 - distance) / 72);
         intensity =
-          density[block.kind] * (1 - share) + density[neighbor.kind] * share;
+          roofCoverage(block) * (1 - share) + roofCoverage(neighbor) * share;
         kind = sample(100) < share * 100 ? neighbor.kind : block.kind;
       }
       if (nearest > 72 && radius > 40 + sample(16)) continue;
@@ -260,27 +262,46 @@ export function drawTown(
   brush: Brush,
   atlas: CanvasImageSource,
   view: View,
+  streets = planStreets(view),
 ): void {
   const blocks = new Map<number, Block>();
   for (const district of view.city.districts) {
     if (view.terrain[district.at])
       blocks.set(district.at, { ...district, ...hexCenter(district.at) });
   }
-  const streets = planStreets(view);
+
   const props: Prop[] = [];
   brush.save();
   brush.imageSmoothingEnabled = true;
   brush.imageSmoothingQuality = "high";
+  function edgesOf(at: number) {
+    return hexEdges(at).map((edge) =>
+      edge === null ? undefined : blocks.get(edge),
+    );
+  }
+  function urbanEdges(edges: (Block | undefined)[]) {
+    return edges.filter(
+      (edge): edge is Block => !!edge && roofCoverage(edge) > 0,
+    );
+  }
+  // Paint mixed urban surfaces in map order so the last build cannot dominate.
+  const ordered = [...blocks.values()].sort((a, b) => a.at - b.at);
+  for (const block of ordered) {
+    paintYard(brush, block);
+    props.push(...frontage(block, urbanEdges(edgesOf(block.at)), streets));
+  }
+  for (const at of [view.fortress, ...view.roads].sort((a, b) => a - b)) {
+    if (blocks.has(at) || view.terrain[at] !== "Meadow") continue;
+    const neighbors = urbanEdges(edgesOf(at));
+    if (!neighbors.length) continue;
+    const center = hexCenter(at);
+    paintApproaches(brush, center, neighbors);
+    if (at === view.fortress)
+      props.push(...keepFrontage(center, neighbors, streets));
+  }
+  // Crop edges cover any stone that would otherwise spill onto the fields.
   for (const block of blocks.values()) {
-    const edges = hexEdges(block.at).map((at) =>
-      at === null ? undefined : blocks.get(at),
-    );
-    if (block.kind === "farm") sow(brush, atlas, block, edges);
-    else if (!keepsForest(block.kind)) pave(brush, block);
-    const urban = edges.filter(
-      (edge): edge is Block => !!edge && density[edge.kind] > 0,
-    );
-    props.push(...frontage(block, urban, streets));
+    if (block.kind === "farm") sow(brush, atlas, block, edgesOf(block.at));
   }
   const project = view.city.project;
   if (project && view.terrain[project.at] && !blocks.has(project.at)) {

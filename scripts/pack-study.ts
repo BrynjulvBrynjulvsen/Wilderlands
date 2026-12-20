@@ -1,3 +1,4 @@
+import { paintHighkeep } from "./highkeep.ts";
 import { paintWoodland } from "./woodland-art.ts";
 import { paintPaving } from "./paving.ts";
 import { paintHousing } from "./housing-art.ts";
@@ -246,6 +247,7 @@ function paintVeil(shape: VeilShape) {
 }
 
 function paintFrame(name: string) {
+  if (name === "highkeep") return paintHighkeep(brush);
   if (paintWoodland(brush, name)) return;
   if (name === "paving") return paintPaving(brush);
   if (paintHousing(brush, name) || paintWorkshop(brush, name)) return;

@@ -1,16 +1,22 @@
 # Northvale art study · 19 December 2026
 
-[Play painted pixel art](http://127.0.0.1:5173/), [compare the original colours](http://127.0.0.1:5173/?art=forest), [inspect individual tiles](http://127.0.0.1:5173/?art=study) or [compare the placeholders](http://127.0.0.1:5173/?art=placeholder) with the same starting state. Opening a new session resets travel. The study uses the ordinary camera, movement, hidden information and React interface.
+[Play painted pixel art](http://127.0.0.1:5173/) or [compare the original colours](http://127.0.0.1:5173/?art=forest). The older study and placeholder URLs now use the same unpainted atlas on live hexes. Opening a new session resets travel. The study uses the ordinary camera, movement, hidden information and React interface.
 
 ## Decision
 
 [Art direction and pixel budgets](../docs/ART_DIRECTION.md) · [Interactive comparison](http://127.0.0.1:5173/art/reference/). Rebuild the reference images with `pnpm art:reference` after packing the atlas.
 
-Keep PixiJS for the next art pass. See the [visual decisions](../docs/GAME_DESIGN.md#visual-direction) and [rendering architecture](../docs/ARCHITECTURE.md#optional-illustrated-map). The renderer already positions sprites on a square grid. The placeholder string patterns are a way to draw temporary textures. Replacing them with a PNG atlas requires no change to the simulation, camera math or input. The current trial uses a single 576 × 1536 texture with 93 frames, about 3.38 MiB of decoded RGBA pixels before renderer overhead. Actual GPU memory use remains unmeasured.
+Keep PixiJS for the next art pass. See the [visual decisions](../docs/GAME_DESIGN.md#visual-direction) and [rendering architecture](../docs/ARCHITECTURE.md#optional-illustrated-map). The live renderer places native art on point-up hexes. Use the historical square studies below for material and scale comparisons. The current trial uses a single 576 × 1536 texture with 94 frames, about 3.38 MiB of decoded RGBA pixels before renderer overhead. Actual GPU memory use remains unmeasured.
+
+## Highkeep on the live hex map
+
+Run `pnpm art:pack` and `pnpm art:city` after editing the tower. Compare [the starting meadow](proofs/live-start-1x.png) with [the built city](proofs/live-city-1x.png) and repeat at double density for [the meadow](proofs/live-start-2x.png) and [the city](proofs/live-city-2x.png). Keep the crescent and lantern visible over the roofs. Check that the eastern road meets the curved walk to the gate. The live renderer uses `highkeep`. The older `fortress` castle remains in the atlas for the historical studies and future reuse.
+
+Compare the same streets with [low](proofs/live-density-low-1x.png), [medium](proofs/live-density-medium-1x.png) and [dense](proofs/live-density-dense-1x.png) housing around the tower and industry to the east. At double density inspect [gardens](proofs/live-density-low-2x.png), [mixed courts](proofs/live-density-medium-2x.png) and [paving and three occupied market plots](proofs/live-density-dense-2x.png). Check that the keep's approach and both road widths remain clear across the sequence.
 
 ## Review at gameplay scale
 
-- At 100%, look for Vaelith's red cloak and Highkeep's blue roofs against busy terrain. At 125%, check the thin edges of the bow and tower against the 100% view. Nearest sampling preserves crisp edges but fractional pixel ratios can make thin features uneven.
+- At 100%, look for Vaelith's red cloak and Highkeep's indigo spire against busy terrain. At 125%, check the thin edges of the bow and tower against the 100% view. Nearest sampling preserves crisp edges but fractional pixel ratios can make thin features uneven.
 - Move east once, then hover over Ironfall. The route passes behind the landmark so the mine entrance stays legible. Check whether the destination is obvious. Move back west to see the last report in dimmed terrain.
 - Compare 200% on a standard display with 100% at double pixel density. Both give a 96-pixel frame 96 physical pixels. Extra detail is useful there. At 100% on a standard display it is much easier to read a strong silhouette than the observatory's brass rings.
 
@@ -36,7 +42,7 @@ Review the [wardstone at normal density](proofs/wardstone-1x.png) and [double de
 
 The built-in OpenAI image generator produced [the original transparent sheet](source/northvale.png) from the [recorded prompt](source/prompt.txt). No third-party game images were supplied. Treat it as visual development material. The source spacing is uneven. The import script records the crop boxes explicitly.
 
-- Run `pnpm art:pack` on Node 24 or 26 to rebuild [the original atlas](../src/render/study/northvale.png). It packs the nine illustrations, [Amberheart and both wardstone states](../scripts/magic-sites.ts), seeded ground textures, fog, transparent terrain details, 16 whole-tile river masks and 20 channel frames for quarter selection. The same command builds the [painted atlas](../src/render/study/northvale-painted.png) using the shared palette. Both ship in the build and each session loads at most one. The Node canvas dependency is for tooling and tests.
+- Run `pnpm art:pack` on Node 24 or 26 to rebuild [the original atlas](../src/render/study/northvale.png). It packs the nine illustrations, [Highkeep’s tower](../scripts/highkeep.ts), [Amberheart and both wardstone states](../scripts/magic-sites.ts), seeded ground textures, fog, transparent terrain details, 16 whole-tile river masks and 20 channel frames for quarter selection. The same command builds the [painted atlas](../src/render/study/northvale-painted.png) using the shared palette. Both ship in the build and each session loads at most one. The Node canvas dependency is for tooling and tests.
 - Run `pnpm art:proof` to generate local PNGs under `art/proofs/`. These use the real Pixi scene and Canvas renderer in Node. The overview fixture deliberately shows all sites for comparison. The fog and memory fixtures exercise different levels of player knowledge. The browser study keeps normal visibility.
 - For browser verification, run `pnpm smoke:docker` with a local Docker engine. Compare the study on actual displays before choosing final resolution, filtering and zoom steps. Offscreen tests do not measure browser frame time, device-specific sampling or GPU memory.
 
@@ -93,6 +99,10 @@ Run `CITY_STUDY=1 pnpm art:city` and open the [comparison](http://127.0.0.1:5173
 The studies use the developed city's districts with terraces in the hero's place, smaller hand-drawn houses, three belfries and a shared set of hand-planned street routes. Joined blocks share paving, roof styles and density across their edges. Each hex covers one square tile's area. Only city geometry changes between grids. The river, forest and keep stay fixed for comparison. The current game view is a visual reference with its original streets and hero. The offline renderer in `scripts/city-study.ts` makes no gameplay, visibility or pathfinding decisions.
 
 ### Playable showcase
+
+Start with the [live hex proofs](#highkeep-on-the-live-hex-map) and [developed game](http://127.0.0.1:5173/?city=developed). For woodland work, trace the road through the [mill](proofs/live-mill-1x.png) and [harvest](proofs/live-harvest-1x.png), then repeat at [2×](proofs/live-mill-2x.png) and [2× after harvest](proofs/live-harvest-2x.png). Check the [Domain overlay](proofs/live-domain-1x.png) and [double-density overlay](proofs/live-domain-2x.png) on the same streets.
+
+The following square studies preserve older layouts and the original castle. Their building slots, streets and roof counts can differ from the playable city.
 
 Compare the [woodland works](proofs/woodland-1x.png) and [double-density view](proofs/woodland-2x.png) with [the next turn](proofs/woodland-harvest-1x.png) and [its double-density view](proofs/woodland-harvest-2x.png). Check the saw shed, treehouses by the river, recovering trees and road bend. The stump clearing should become a farm. Repack with `pnpm art:pack` after changing `scripts/woodland-art.ts`.
 

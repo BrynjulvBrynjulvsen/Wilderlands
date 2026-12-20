@@ -25,11 +25,11 @@ Choose **Districts** on the normal map. Click the road immediately east of Highk
 
 ## Road playtest
 
-Open **Districts** and build a **Market** one tile east of Highkeep (12, 17). Check the wagon tracks between stalls. End Turn, then build a **Warehouse** on that market for two food. End Turn again. Choose **Road** and click the existing farm directly north of the market (12, 16). Try Esc to cancel before committing. The preview should clear the junction and restore the farm. Build the extension, then add a **Windmill** there next turn. Both the road and the other slot remain available.
+Open **Districts** and build a **Market** one tile east of Highkeep (12, 17). Check the wagon tracks between stalls. End Turn, then build a **Warehouse** on that market for two food. End Turn again. Choose **Road** and click the existing farm directly north of the market (12, 16). Try Esc to cancel before committing. The preview should clear the junction and restore the farm. Build the extension, then add a **Windmill** there next turn. The road remains in place. Upgrade the farm on a later turn for a second slot.
 
 ## Building slots playtest
 
-From a fresh game open **Districts** and build a market at **Farmland** (13, 16). End Turn. Reopen Districts and choose **Market hall** to see both neighboring farms gain food. Esc cancels without filling a slot. Reopen and build it. End Turn and add a **Warehouse** beside the road. The market now has two permanent buildings and Highkeep produces 8 food per turn. End Turn once more, select the farm immediately west at (12, 16) and add a **Granary** for 10 per turn.
+From a fresh game open **Districts** and build a market at **Farmland** (13, 16). End Turn. Reopen Districts and choose **Market hall** to see both neighboring farms gain food. Esc cancels without filling a slot. Reopen and build it. End Turn, select the full market and choose **Preview upgrade to Medium**. Confirm with **Upgrade to Medium**. The hall remains and a second slot opens. End Turn again and add a **Warehouse** beside the road. The market now has two permanent buildings and Highkeep produces 8 food per turn. End Turn once more, select the farm immediately west at (12, 16) and add a **Granary** for 10 per turn.
 
 Alternatively build a **Well** instead of the warehouse. Preview a second well on the western farm and check how existing coverage changes its value. Compare the roads and footpaths with the [developed city proof](art/README.md#developed-city).
 
@@ -43,7 +43,7 @@ Reload and build **Forestry** there. End Turn for two timber. Add a **Lumber mil
 
 Open [developed Highkeep](http://127.0.0.1:5173/?city=developed) for a playable city of 30 districts. Follow the western gardens through the taller houses near the keep to the eastern furnaces. Try identifying each trade before selecting it in **Districts**. Compare the rooflines at 100% and 200%. Choose **Districts → Road** and click the tenements one tile southeast of Highkeep (12, 18). Check how the houses give way around the well. Cancel with Esc to restore the block or build to keep the street.
 
-In a [fresh valley](http://127.0.0.1:5173/), choose **Districts** and switch between **Cottages**, **Terraces** and **Tenements** on the same meadow. Click the road east of Highkeep and build one. Next turn add a warehouse. The new districts test scale and density. Only their optional wells and warehouses affect food.
+In a [fresh valley](http://127.0.0.1:5173/), choose **Districts → Housing** and build cottages on the road east of Highkeep. End Turn and inspect the cottages. Choose **Preview upgrade to Terraces** and cancel with Esc. The cottages still have one slot. Reopen the preview and confirm **Upgrade to Terraces** for a second slot. End Turn, then upgrade to tenements for three slots. The road stays in place. Housing currently accepts only a well and a warehouse.
 
 ## Checks
 
@@ -52,6 +52,8 @@ Run `pnpm typecheck`, `pnpm test` and `pnpm build`. These checks require no brow
 ### Headless smoke test
 
 With a local Docker engine running, run `pnpm smoke:docker`. This builds the game and a Linux image with the locked Playwright version. The initial image build needs internet access. The test runs as a non-root user with loopback networking only, no host mounts and no published ports. The command copies test output including the route screenshot into `test-results/docker/` and removes the test container. The image and build cache stay local.
+
+If a build reports insufficient space, check the dedicated engine with `docker -H "unix://$HOME/code/.wilderlands-vm/.colima/wilderlands/docker.sock" system df`. Inspect unused images on that same engine before cleanup. Keep a known working test image when possible. Avoid switching the active context or pruning unrelated data.
 
 For the dedicated Colima VM on this Mac, run the following in a normal terminal from the project directory. Lima needs access to the macOS boot session ID, which can be blocked in a restricted agent session.
 

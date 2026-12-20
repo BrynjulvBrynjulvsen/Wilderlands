@@ -1,7 +1,10 @@
+import type { Density } from "./city/density";
 import { hexNeighbors, hexDistance } from "./hex";
 import { clearWoodland, finishCityTurn, clearingTimber } from "./city/woodland";
 import {
   construct,
+  districtAt,
+  constructionLimit,
   foodPerTurn,
   type Construct,
   type Building,
@@ -9,6 +12,7 @@ import {
 import {
   buildDistrict,
   previewClearing,
+  planUpgrade,
   previewRoad,
   type BuildDistrict,
   type DistrictKind,
@@ -186,6 +190,7 @@ export function previewRoute(view: View, target: number): Route | null {
 }
 export type Command =
   | Construct
+  | { type: "upgradeDistrict"; at: number }
   | { type: "buildRoad"; at: number }
   | { type: "clearForest"; at: number }
   | BuildDistrict
@@ -198,6 +203,12 @@ export type Command =
   | { type: "continue"; stackId: string }
   | { type: "end" };
 export type Fact =
+  | {
+      type: "districtUpgraded";
+      at: number;
+      kind: DistrictKind;
+      density: Density;
+    }
   | { type: "constructed"; at: number; building: Building }
   | { type: "roadBuilt"; at: number }
   | { type: "forestCleared"; at: number; timber: number }
@@ -239,6 +250,28 @@ export function resolve(game: Game, command: Command): Result {
   if (command.type === "engage" || command.type === "withdraw")
     return decideEncounter(game, command);
   if (game.encounter) return reject(game, "Resolve the encounter first");
+  if (command.type === "upgradeDistrict") {
+    const view = snapshot(game);
+    const { at } = command;
+    const existing = districtAt(view, at);
+    if (!existing) return reject(game, "Select a known district first.");
+    const blocked = constructionLimit(view, at);
+    if (blocked) return reject(game, blocked);
+    const plan = planUpgrade(view, existing);
+    if (!plan) return reject(game, "Already at maximum density.");
+    const city = { ...plan.after, builtTurn: view.turn };
+    return {
+      state: { ...game, city },
+      facts: [
+        {
+          type: "districtUpgraded",
+          at,
+          kind: plan.proposed.kind,
+          density: plan.upgrade,
+        },
+      ],
+    };
+  }
   if (command.type === "construct") {
     const city = construct(snapshot(game), command);
     if (typeof city === "string") return reject(game, city);

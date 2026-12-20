@@ -1,3 +1,10 @@
+import {
+  housing,
+  nextDensity,
+  isHousing,
+  slotLimit,
+  type Density,
+} from "./density";
 import { keepsForest } from "./woodland";
 import { tile, valid } from "../grid";
 import {
@@ -7,7 +14,6 @@ import {
   addBuilding,
   districtAt,
   options,
-  buildingSlots,
   type Building,
 } from "./buildings";
 import type { View } from "../valley";
@@ -30,6 +36,7 @@ export type DistrictKind = (typeof districtKinds)[number];
 export type ProjectKind = DistrictKind | "road" | "clear";
 export type District = {
   kind: DistrictKind;
+  density?: Density;
   harvestTurn?: number;
   at: number;
   buildings: readonly Building[];
@@ -49,8 +56,8 @@ export interface City {
 export function starterCity(): City {
   return {
     districts: [
-      { kind: "farm", buildings: [], at: tile(11, 15) },
-      { kind: "farm", buildings: [], at: tile(12, 14) },
+      { kind: "farm", density: "low", buildings: [], at: tile(11, 15) },
+      { kind: "farm", density: "low", buildings: [], at: tile(12, 14) },
     ],
     food: 0,
     timber: 0,
@@ -66,6 +73,8 @@ export interface DistrictPreview {
   afterRoads?: ReadonlySet<number>;
   existing?: District;
   building?: Building;
+  proposed?: District;
+  upgrade?: Density;
   after?: City;
   gains: { at: number; amount: number }[];
   blocked: string | null;
@@ -161,9 +170,13 @@ export function previewDistrict(
 ): DistrictPreview {
   const plan = startPlan(view, at, kind);
   if (plan.blocked) return plan;
+  if (isHousing(kind) && kind !== housing.low)
+    return { ...plan, blocked: "Build cottages first, then upgrade housing." };
+  const proposed: District = { kind, at, density: "low", buildings: [] };
+  plan.proposed = proposed;
   plan.after = {
     ...view.city,
-    districts: [...view.city.districts, { kind, at, buildings: [] }],
+    districts: [...view.city.districts, proposed],
   };
   const forecast = forecastFood(view, { city: plan.after, roads: view.roads });
   for (const neighbor of sharedEdges(at)) {
@@ -188,12 +201,35 @@ export function previewDistrict(
   return { ...plan, ...forecast };
 }
 
-// A selected district is inspected until the player explicitly picks a building.
+// Both the renderer and the command resolver derive the next tier from
+// the current district. An upgrade never takes a player-supplied target.
+export function planUpgrade(view: View, existing: District) {
+  const upgrade = nextDensity(existing);
+  if (!upgrade) return null;
+  const proposed: District = {
+    ...existing,
+    density: upgrade,
+    kind: isHousing(existing.kind) ? housing[upgrade] : existing.kind,
+  };
+  const after = {
+    ...view.city,
+    districts: view.city.districts.map((block) =>
+      block.at === existing.at ? proposed : block,
+    ),
+  };
+  return { upgrade, proposed, after };
+}
+
+// Inspect until the player explicitly chooses a building or an upgrade.
 export function previewConstruction(
   view: View,
-  selection: { at: number; kind: ProjectKind; building: Building | null },
+  selection: {
+    at: number;
+    kind: ProjectKind;
+    improvement: Building | "upgrade" | null;
+  },
 ): DistrictPreview {
-  const { at, kind, building } = selection;
+  const { at, kind, improvement } = selection;
   if (kind === "road") return previewRoad(view, at);
   if (kind === "clear") return previewClearing(view, at);
   const existing = districtAt(view, at);
@@ -212,8 +248,15 @@ export function previewConstruction(
     remembered: view.visible.has(at) ? [] : [at],
     unknownEdges: 0,
   };
-  if (existing.buildings.length >= buildingSlots)
-    return { ...plan, unavailable: "Both building slots are full." };
+  // Upgrading a full district is how the next slot becomes available.
+  if (improvement === "upgrade") {
+    const change = planUpgrade(view, existing);
+    if (!change) return { ...plan, unavailable: "Already at maximum density." };
+    return { ...plan, ...change };
+  }
+  const building = improvement;
+  const full = slotLimit(existing);
+  if (full) return { ...plan, unavailable: full };
   if (
     !building ||
     !options[existing.kind].includes(building) ||
@@ -230,17 +273,20 @@ export function previewConstruction(
 
 export function buildDistrict(
   view: View,
-  { at, kind }: BuildDistrict,
+  command: BuildDistrict,
 ): City | string {
+  const { at, kind } = command;
+  if ("density" in command && command.density !== "low")
+    return "Districts start at low density.";
   if (!districtKinds.includes(kind)) return "Unknown district.";
   const plan = previewDistrict(view, at, kind);
   if (plan.blocked) return plan.blocked;
   if (plan.unavailable) return plan.unavailable;
-  if (!plan.after) return "Choose a valid district site.";
+  if (!plan.after || !plan.proposed) return "Choose a valid district site.";
   if (plan.clearsForest)
     return {
       ...view.city,
-      project: { kind, at, buildings: [] },
+      project: plan.proposed,
       builtTurn: view.turn,
     };
   return {

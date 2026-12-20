@@ -1,6 +1,7 @@
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { mkdir, writeFile } from "node:fs/promises";
 import { test, expect, vi } from "vitest";
+import { densities, housing } from "../../core/city/density";
 import { cityShowcase } from "../../core/city/showcase";
 import {
   valley,
@@ -10,7 +11,8 @@ import {
   type Game,
 } from "../../core/valley";
 import { resolve, type Command } from "../../core/movement";
-import { hexCenter, hexWidth } from "../../core/hex";
+import { hexCenter, hexWidth, hexNeighbors } from "../../core/hex";
+import { columns, frames } from "../study/frames";
 import { paintLand, paintDomain } from "./land";
 
 function forestry() {
@@ -47,6 +49,27 @@ test("developed city on live hex terrain at both densities", async () => {
       return image;
     }
     const baseline = render(town);
+    // Compare the opaque lantern gallery in the live scene with the packed
+    // tower. A centered sprite or the old castle would miss this position.
+    const tower = frames.indexOf("highkeep");
+    const gallery = createCanvas(16, 8).getContext("2d");
+    gallery.drawImage(
+      atlas,
+      (tower % columns) * 96 + 40,
+      Math.floor(tower / columns) * 96 + 37,
+      16,
+      8,
+      0,
+      0,
+      16,
+      8,
+    );
+    const keep = hexCenter(town.fortress);
+    const galleryX = 624 + Math.round(keep.x) - Math.round(focus.x) - 8;
+    const galleryY = 432 + Math.round(keep.y) - Math.round(focus.y) - 23;
+    expect(
+      baseline.getContext("2d").getImageData(galleryX, galleryY, 16, 8).data,
+    ).toEqual(gallery.getImageData(0, 0, 16, 8).data);
     const masked = snapshot({
       ...game,
       roads: new Set([...game.roads, tile(0, 0)]),
@@ -72,6 +95,27 @@ test("developed city on live hex terrain at both densities", async () => {
     await save("city", town);
     await save("start", snapshot(valley()));
     await save("domain", town, true);
+    // Hold the roads, camera and neighboring land constant while comparing
+    // a residential ring and the industrial quarter at each tier.
+    const ring = hexNeighbors(town.fortress);
+    for (const density of densities) {
+      const districts = town.city.districts.map((block) => {
+        if (ring.includes(block.at))
+          return { ...block, kind: housing[density], density };
+        if (block.kind === "industry") return { ...block, density };
+        if (block.kind === "market" && density === "dense")
+          return {
+            ...block,
+            density,
+            buildings: ["marketHall", "warehouse", "well"] as const,
+          };
+        return block;
+      });
+      await save("density-" + density, {
+        ...town,
+        city: { ...town.city, districts },
+      });
+    }
     const managed = forestry();
     await save("mill", snapshot(managed));
     await save("harvest", snapshot(resolve(managed, { type: "end" }).state));

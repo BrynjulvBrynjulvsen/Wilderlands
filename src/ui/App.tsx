@@ -128,9 +128,11 @@ export function App() {
   const [journalOpen, setJournalOpen] = useState(false);
   const districtButton = useRef<HTMLButtonElement>(null);
   const restoreCamera = useRef<(() => void) | null>(null);
-  const [building, setBuilding] = useState<Building | null>(null);
+  const [improvement, setImprovement] = useState<Building | "upgrade" | null>(
+    null,
+  );
   function chooseDistrict(at: number | null) {
-    setBuilding(null);
+    setImprovement(null);
     setDistrictAt(at);
   }
   const [districtAt, setDistrictAt] = useState<number | null>(null);
@@ -141,9 +143,9 @@ export function App() {
         : previewConstruction(view, {
             at: districtAt,
             kind: districtKind,
-            building,
+            improvement,
           }),
-    [view, districtAt, districtKind, building],
+    [view, districtAt, districtKind, improvement],
   );
   function openDistrict() {
     if (!map.current) return;
@@ -276,6 +278,7 @@ export function App() {
     const construction =
       command.type === "clearForest" ||
       command.type === "buildRoad" ||
+      command.type === "upgradeDistrict" ||
       command.type === "construct" ||
       command.type === "buildDistrict";
     if (journalOpen || (district && !construction)) return;
@@ -564,9 +567,9 @@ export function App() {
       {district && (
         <DistrictPanel
           view={view}
-          selectBuilding={setBuilding}
+          selectImprovement={setImprovement}
           kind={(next) => {
-            setBuilding(null);
+            setImprovement(null);
             setDistrictKind(next);
           }}
           placementKind={districtKind}
@@ -574,6 +577,8 @@ export function App() {
             const { at, kind, building } = district;
             if (kind === "clear") dispatch({ type: "clearForest", at });
             else if (kind === "road") dispatch({ type: "buildRoad", at });
+            else if (district.upgrade)
+              dispatch({ type: "upgradeDistrict", at });
             else if (building) dispatch({ type: "construct", at, building });
             else dispatch({ type: "buildDistrict", at, kind });
           }}

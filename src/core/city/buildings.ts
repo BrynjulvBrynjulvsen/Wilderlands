@@ -4,7 +4,7 @@ import { valid } from "../grid";
 import type { View } from "../valley";
 import type { City, District, DistrictKind } from "./placement";
 
-export const buildingSlots = 2;
+import { slotLimit } from "./density";
 export const buildings = {
   lumberMill: {
     name: "Lumber mill",
@@ -138,8 +138,8 @@ export function construct(
   if (!options[district.kind].includes(building))
     return "Incompatible building.";
   if (district.buildings.includes(building)) return "Already built here.";
-  if (district.buildings.length >= buildingSlots)
-    return "Both building slots are full.";
+  const full = slotLimit(district);
+  if (full) return full;
   const blocked = constructionLimit(view, at);
   if (blocked) return blocked;
   return {
