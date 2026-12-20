@@ -10,7 +10,7 @@ function street(start: number, end: number, kind: Street["kind"]): Street {
   const from = hexCenter(start);
   const to = hexCenter(end);
   const sample = variation(start, end);
-  const offset = (sample(17) - 8) / 100;
+  const offset = (sample(17) - 8) / (kind === "path" ? 60 : 80);
   const bend = {
     x: (from.x + to.x) / 2 + (to.y - from.y) * offset,
     y: (from.y + to.y) / 2 - (to.x - from.x) * offset,
@@ -69,15 +69,19 @@ export function planStreets(view: View) {
 }
 
 export function onStreet(p: Point, streets: Street[]) {
-  for (const { from, to, kind } of streets) {
+  for (const { from, to, bend, kind } of streets) {
     if (Math.abs(from.x - p.x) > 120 || Math.abs(from.y - p.y) > 120) continue;
     const dx = to.x - from.x,
       dy = to.y - from.y;
     const along =
       ((p.x - from.x) * dx + (p.y - from.y) * dy) / (dx * dx + dy * dy);
     const t = Math.max(0, Math.min(1, along));
-    const distance = Math.hypot(p.x - from.x - dx * t, p.y - from.y - dy * t);
-    if (distance < (kind === "road" ? 13 : 10)) return true;
+    const offset = 2 * t * (1 - t);
+    const distance = Math.hypot(
+      p.x - from.x - dx * t - offset * (bend.x - from.x - dx / 2),
+      p.y - from.y - dy * t - offset * (bend.y - from.y - dy / 2),
+    );
+    if (distance < (kind === "road" ? 11 : 8)) return true;
   }
   return false;
 }

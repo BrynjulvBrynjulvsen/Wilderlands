@@ -62,6 +62,7 @@ export function App() {
   const [inspected, setInspected] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [victory, setVictory] = useState<Victory | null>(null);
+  const [grid, setGrid] = useState(false);
   const [showDomain, setShowDomain] = useState(false);
   const [powerOpen, setPowerOpen] = useState(false);
   const [locked, setLocked] = useState<ReadonlySet<Investment>>(new Set());
@@ -202,6 +203,27 @@ export function App() {
     document.addEventListener("keydown", guardPreview);
     return () => document.removeEventListener("keydown", guardPreview);
   }, [order, trail, district]);
+  const domainLocked = busy || !ready || !!preview || !!district || !!supply;
+  useEffect(() => {
+    function mapShortcut(event: KeyboardEvent) {
+      if (
+        event.target !== document.body ||
+        busy ||
+        event.repeat ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.metaKey ||
+        event.altKey ||
+        event.ctrlKey
+      )
+        return;
+      const key = event.key.toLowerCase();
+      if (key === "g") setGrid((active) => !active);
+      if (key === "d" && !domainLocked) setShowDomain((active) => !active);
+    }
+    window.addEventListener("keydown", mapShortcut);
+    return () => window.removeEventListener("keydown", mapShortcut);
+  }, [busy, domainLocked]);
   const target =
     view.encounter?.at ??
     hover ??
@@ -224,6 +246,7 @@ export function App() {
       ? previewRoute(view, target)
       : null;
   const scene = {
+    grid,
     view,
     district,
     selected: selected && !planning,
@@ -477,11 +500,22 @@ export function App() {
           >
             +
           </button>
+          <button
+            aria-pressed={grid}
+            aria-keyshortcuts="G"
+            title="Grid (G)"
+            disabled={busy}
+            onClick={() => setGrid(!grid)}
+          >
+            Grid
+          </button>
           <button disabled={busy || planning} onClick={centerExpedition}>
             Center expedition
           </button>
           <button
-            disabled={busy || !ready || !!preview || planning}
+            disabled={domainLocked}
+            title="Domain (D)"
+            aria-keyshortcuts="D"
             aria-pressed={scene.showDomain}
             onClick={() => setShowDomain((enabled) => !enabled)}
           >
@@ -685,7 +719,7 @@ export function App() {
               <b>Scroll</b> Zoom
             </span>
             <span className="key">
-              ● This turn　<i>● Later</i>
+              ● This turn　<i>● Later</i>　Numbers · Turn
             </span>
           </>
         )}

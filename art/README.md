@@ -74,7 +74,7 @@ Inspect [Ironfall at double density](proofs/ironfall.png). A foreground oak over
 
 ### Playable hex expedition
 
-Generate the valley proof below before opening [Hex expedition](http://127.0.0.1:5173/art/hex-walk/) on a fresh checkout. The experiment reads the local hex PNG. Run `HEX_STUDY=1 pnpm smoke:docker` for the two expedition scenarios. The ordinary build and smoke command retain the square game.
+Generate the valley proof below before opening [Hex expedition](http://127.0.0.1:5173/art/hex-walk/) on a fresh checkout. The experiment reads the local hex PNG. Run `HEX_STUDY=1 pnpm smoke:docker` for the two expedition scenarios. The ordinary build and smoke command exercise the live hex game.
 
 Hover Ironfall east of town, then click to pin the route. Mint shows this turn and amber shows future turns. The disks show absolute turn numbers. Choose Move or press M. Right-clicking a hex issues the order directly. At the first stop press Enter, then C to continue. Compare the northern bridge with a blocked river hex. Toggle the grid with G, zoom with Z and drag to pan. D previews Highkeep's domain. Pin a hex before changing strength to see whether projection beats its combined land power. Escape dismisses a pin first, then cancels a saved journey.
 

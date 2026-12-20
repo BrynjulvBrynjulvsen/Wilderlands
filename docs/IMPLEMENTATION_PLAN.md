@@ -2,6 +2,8 @@
 
 [Vision](../VISION.md) defines the experience. [Game design](GAME_DESIGN.md) holds the current rules and experiments. [Architecture](ARCHITECTURE.md) records the technical decisions. This plan sets the order in which we test those ideas.
 
+The [hex migration](HEX_PLAN.md) now carries movement, discovery, domain, settlement and supply through one six-neighbor map.
+
 ## First milestone · Two journeys through Northvale
 
 In roughly twenty turns, can a player discover a place, return home with a reason to change their plans and set out again by choice? Use the same valley, hero and fortress throughout. Turns are a playtest guide. Advance when the player can explain their decisions.

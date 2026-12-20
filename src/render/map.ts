@@ -1,10 +1,10 @@
 import { Application } from "pixi.js";
-import { size, x, y } from "../core/valley";
+import { hexCenter, worldHeight, worldWidth } from "../core/hex";
 import { pickTile, zoomAround, tilePixels } from "./camera";
-import { createSceneLayers, type Scene } from "./scene";
+import { type Scene } from "./scene";
 import { playback, type Walk } from "../presentation/playback";
-import { currentArtMode } from "./study/art";
-import { loadStudyAtlas } from "./study/atlas";
+import { atlasUrl, currentArtMode } from "./study/art";
+import { createHexLayers } from "./hex/scene";
 
 export async function mount(
   host: HTMLElement,
@@ -17,7 +17,9 @@ export async function mount(
   },
 ) {
   const mode = currentArtMode();
-  const atlas = mode === "placeholder" ? undefined : await loadStudyAtlas(mode);
+  const atlas = new Image();
+  atlas.src = atlasUrl(mode === "placeholder" ? "study" : mode);
+  await atlas.decode();
   const app = new Application();
   await app.init({
     width: host.clientWidth,
@@ -30,10 +32,11 @@ export async function mount(
   const canvas = app.canvas;
   host.append(canvas);
 
-  const layers = createSceneLayers(app, initial, atlas);
+  const layers = createHexLayers(app, atlas);
   const { world } = layers;
   let scene = initial;
   let tileSize = tilePixels;
+  world.scale.set(tileSize / 96);
   let frame = 0;
   let skipWalk: (() => void) | undefined;
 
@@ -51,22 +54,25 @@ export async function mount(
 
   function pan(left: number, top: number) {
     // Keep the center of the viewport inside the valley.
-    function clamp(origin: number, extent: number) {
+    function clamp(origin: number, extent: number, pixels: number) {
       const midpoint = extent / 2;
       return Math.round(
-        Math.min(midpoint, Math.max(midpoint - size * tileSize, origin)),
+        Math.min(
+          midpoint,
+          Math.max(midpoint - (pixels * tileSize) / 96, origin),
+        ),
       );
     }
     world.position.set(
-      clamp(left, app.screen.width),
-      clamp(top, app.screen.height),
+      clamp(left, app.screen.width, worldWidth),
+      clamp(top, app.screen.height, worldHeight),
     );
     app.render();
   }
   function center(tileId = scene.view.stack.at) {
     pan(
-      app.screen.width / 2 - (x(tileId) + 0.5) * tileSize,
-      app.screen.height / 2 - (y(tileId) + 0.5) * tileSize,
+      app.screen.width / 2 - (hexCenter(tileId).x * tileSize) / 96,
+      app.screen.height / 2 - (hexCenter(tileId).y * tileSize) / 96,
     );
   }
 
@@ -78,7 +84,7 @@ export async function mount(
       // Escape may close the trial before the pointer is released.
       drag = undefined;
       tileSize = previous.tileSize;
-      world.scale.set(tileSize / tilePixels);
+      world.scale.set(tileSize / 96);
       pan(previous.left, previous.top);
       actions.scale(Math.round((tileSize / tilePixels) * 100));
     };
@@ -91,7 +97,7 @@ export async function mount(
     const nextSize = Math.max(24, Math.min(96, tileSize + direction * 12));
     const next = zoomAround(camera(), anchor, nextSize);
     tileSize = next.tileSize;
-    world.scale.set(tileSize / tilePixels);
+    world.scale.set(tileSize / 96);
     pan(next.left, next.top);
     actions.scale(Math.round((tileSize / tilePixels) * 100));
   }

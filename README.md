@@ -4,8 +4,10 @@ Use Node 24 or 26 and pnpm 12. Run `pnpm install` and `pnpm dev`, then open the 
 
 ## Playtest
 
+The default game uses point-up hexes. Press G for grid lines or D for Domain while the map has keyboard focus. Open [developed Highkeep](http://127.0.0.1:5173/?city=developed) for the denser settlement. The [hex plan](docs/HEX_PLAN.md) records the migration.
+
 1. Drag the map and zoom with the wheel. Click the red hero if deselected.
-2. Hover five tiles east of Vaelith at (19, 17). Check that the ridge shows arrival on turn 2. Gold marks this turn's steps.
+2. Hover five tiles east of Vaelith at (19, 17). Check that the ridge shows arrival on turn 2. Mint marks this turn, gold marks later turns and numbered stops show arrival turns.
 3. Right-click there. Expect 0/40 after walking. Press Enter once, then click Continue. Expect 20/40 on the ridge.
 4. Reload and repeat with Skip walk and the End Turn button. Try a snowy peak and an uncharted destination. Check tile seams, selection borders and route alignment at different zoom levels.
 
@@ -72,9 +74,9 @@ For a repeatable check, right-click (22, 17) from the start. Inspect Thornmaw La
 
 ## Route warning playtest
 
-From a fresh game, right-click Ironfall (22, 17). After the walk, select Thornmaw in Discoveries. Look for a red diamond at the crossing from (19, 21) and an entry forecast for turn 4. Select Ironfall to compare the unguarded ridge route.
+From a fresh game, right-click Ironfall (22, 17). After the walk, select Thornmaw in Discoveries. Look for a red diamond at the crossing from (19, 20) and an entry forecast for turn 3. Select Ironfall to compare the unguarded ridge route.
 
-To preview a crossing, select Thornmaw again, end the turn and right-click the tile immediately west of the lair (19, 21). After Vaelith walks, hover one tile east of the lair (21, 21). The panel should show the danger and a conditional arrival. Hover (25, 20) to extend the route into unknown ground. Entry should still show turn 4 and the estimated arrival if clear should show turn 5. Continue should still point west of the lair. Vaelith stops before entering an occupied lair.
+To preview a crossing, select Thornmaw again, end the turn and right-click the tile immediately west of the lair (19, 21). After Vaelith walks, hover one tile east of the lair (21, 21). The panel should show the danger and a conditional arrival. Hover (26, 20) to extend the route into unknown ground. Entry should still show turn 3 and the estimated arrival if clear should show turn 5. Continue should still point west of the lair. Vaelith stops before entering an occupied lair.
 
 At a window height of 720 or 600 pixels, scroll Discoveries and select Thornmaw twice. Check that the report heading, entry turn and End Turn stay visible.
 
@@ -85,7 +87,7 @@ At a window height of 720 or 600 pixels, scroll Discoveries and select Thornmaw 
 
 ## Wardstone playtest
 
-1. From a fresh start, right-click Ironfall (22, 17). End Turn and Continue twice. On turn 3, open **Wardstone** beside Domain with 10 MP left. Compare four and five directed points. Five leaves one free. Drag the forecast slider to turn 6 and compare it with turn 5. Build the stone with five power.
+1. From a fresh start, right-click Ironfall (22, 17). End Turn and Continue twice. On turn 3, open **Wardstone** beside Domain with 15 MP left. Compare four and five directed points. Five leaves one free. Drag the forecast slider to turn 6 and compare it with turn 5. Build the stone with five power.
 2. End Turn three times. Expect 2.5, 3.8 and 4.4 influence. Ironfall comes under control on turn 6. Reopen Wardstone. Moving the preview slider alone should leave Apply power disabled. Choose 0 under Set power and apply it. The stone stays put and holds Ironfall until the next turn, when influence drops to 2.2. Reinvest five and advance two turns to regain control.
 3. Walk one tile west. Open Wardstone. Try **Move here** with five, then six points. Compare the first turn and the settled field. Preview removal to see the ground Highkeep keeps. Esc cancels without spending movement or power.
 4. Reload and order a walk to (19, 21), immediately west of Thornmaw. End Turn and Continue twice. Build with five points. End Turn three times. The den comes under control and the wolves remain. Engage one tile east. After victory, open Wardstone and preview removal. Check that the cleared den becomes vulnerable without immediately gaining a new pack.
@@ -112,8 +114,8 @@ For a longer test, hold Amberheart as below, then raise Influence to eleven in *
 
 ## Ironfall supply playtest
 
-1. [Build a five-point wardstone](#wardstone-playtest) at Ironfall and reach turn 6. Open **Supply** in the header. Look for the exposed crossing at (21, 17) and the pack at (20, 21). The 11-step path carries up to two ore but delivers zero. Press Esc to leave orders unchanged.
-2. Reopen Supply. Click (20, 16), one tile north and two west of the mine. The new path should cost 24 haul points and deliver one ore. Click (19, 17) to insert an earlier waypoint. The route should stay at 13 steps. Use **Undo last** to remove that edit. Choose **Use route**.
+1. [Build a five-point wardstone](#wardstone-playtest) at Ironfall and reach turn 6. Open **Supply** in the header. Look for the exposed crossings at (18, 17) and (19, 17) and the pack at (20, 21). The 11-step path carries up to two ore but delivers zero. Press Esc to leave orders unchanged.
+2. Reopen Supply. Click (20, 16), one tile north and two west of the mine. The new path should cost 22 haul points and deliver one ore. Check the 12-step route. Click (19, 17) to insert an earlier waypoint and see the threat return. Use **Undo last** to remove that edit. Choose **Use route**.
 3. Before ending turn 6, open **Wardstone** and preview removal. The turn 7 delivery should drop from one to zero. Cancel, open **Power** and lower Influence from six to three. Ironfall goes wild on turn 7, so the first missing delivery is on turn 8. Cancel to keep the original funding.
 4. End Turn four times and spend four ore in **Supply** to reinforce Highkeep. Inspect (18, 17) in Domain. Highkeep now projects two against one, bringing the meadow under control.
 5. Select **Lowest cost** and **Use route**. End Turn and check the last shipment in **Supply**. Expect zero until you clear Thornmaw, then two per turn without renewing the order. Try removing the mine ward. Shipments should stop while the mine is wild.
@@ -125,10 +127,10 @@ For a longer test, hold Amberheart as below, then raise Influence to eleven in *
 
 ## Thornmaw playtest
 
-1. Reload and right-click (20, 21) directly from the starting position. Use End Turn and Continue twice. On turn 3 Vaelith should stop at (19, 21) with 19 MP. Try Skip walk on the last approach.
-2. Press Esc to withdraw. Verify the destination disappears and all 19 MP remain. Right-click the lair again and choose Engage. Compare the 15 MP entry forecast with the 4 MP left after victory. The Silver Torc should first appear with the victory result.
+1. Reload and right-click (20, 21) directly from the starting position. Use End Turn and Continue twice. On turn 3 Vaelith should stop at (19, 21) with 25 MP. Try Skip walk on the last approach.
+2. Press Esc to withdraw. Verify the destination disappears and all 25 MP remain. Right-click the lair again and choose Engage. Compare the 15 MP entry forecast with the 10 MP left after victory. The Silver Torc should first appear with the victory result.
 3. Choose Trailblazer and confirm. Check the 10 MP forest cost and the Cleared report. Right-click Vaelith’s portrait to find her specialization and trophy. Order a return to Highkeep (11, 17). Expect 30 MP at the start of turn 4, then 40 on turn 5. Continue home for arrival on turn 6. Repeat with Lookout for arrival on turn 7.
-4. Alternatively, choose Later and travel from the lair to (22, 19). On turn 5, right-click the starred portrait and confirm Lookout. Vesper should appear immediately in Discoveries. Trailblazer leaves it unseen from here.
+4. Alternatively, choose Later and travel from the lair to (22, 19). On turn 4, right-click the starred portrait and confirm Lookout. Vesper should appear immediately in Discoveries. Trailblazer leaves it unseen from here.
 5. To test a through-route, repeat step 1, withdraw, end the turn and right-click (21, 21). Engage and choose Later. Vaelith waits on the lair until you explicitly Continue. Returning to the cleared tile gives no second reward.
 
 See the [implementation sequence](docs/IMPLEMENTATION_PLAN.md) for the current milestone and playtest questions.
@@ -137,4 +139,4 @@ See the [implementation sequence](docs/IMPLEMENTATION_PLAN.md) for the current m
 
 See the [overworld art direction](docs/ART_DIRECTION.md) and [interactive reference sheet](http://127.0.0.1:5173/art/reference/) for sprite budgets and palette comparisons.
 
-Run `pnpm dev` and open [painted pixel art](http://127.0.0.1:5173/). Compare [original connected terrain](http://127.0.0.1:5173/?art=forest), [individual illustrated tiles](http://127.0.0.1:5173/?art=study) or [the placeholders](http://127.0.0.1:5173/?art=placeholder). Each page starts a fresh game. See the [visual decisions](docs/GAME_DESIGN.md#visual-direction), [rendering architecture](docs/ARCHITECTURE.md#optional-illustrated-map) and [art study](art/README.md) for the source sheet and repeatable comparisons.
+Run `pnpm dev` and open [painted pixel art](http://127.0.0.1:5173/). Use the [unpainted palette](http://127.0.0.1:5173/?art=forest) for comparison. Each page starts a fresh game. See the [visual decisions](docs/GAME_DESIGN.md#visual-direction), [rendering architecture](docs/ARCHITECTURE.md#optional-illustrated-map) and [art study](art/README.md) for the source sheet and repeatable comparisons.

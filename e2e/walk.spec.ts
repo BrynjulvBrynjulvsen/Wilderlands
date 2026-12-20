@@ -868,3 +868,26 @@ test("Ironfall detour funds stronger wards at Highkeep", async ({
   await expect(open).toContainText("0 ore");
   await expect(page.locator(".domain-panel")).toContainText("Highkeep 9");
 });
+
+test("Sloping meadow steps across an odd row preserve the grid and end turn controls", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  const grid = page.getByRole("button", { name: "Grid", exact: true });
+  await expect(grid).toBeEnabled();
+  await page.keyboard.press("g");
+  await expect(grid).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.click(...hexOffset({ south: -1 }), { button: "right" });
+  await expect(page.locator(".points")).toHaveText("30 / 40");
+  await page.mouse.move(...hexOffset({ east: 1 }));
+  await expect(page.locator(".info")).toContainText("15, 17");
+  await page.screenshot({
+    path: info.outputPath("hex-grid.png"),
+    scale: "css",
+  });
+  await page.mouse.click(...hexOffset({ east: 1 }), { button: "right" });
+  await expect(page.locator(".points")).toHaveText("20 / 40");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".turn")).toHaveText("Turn 2");
+  await expect(grid).toHaveAttribute("aria-pressed", "true");
+});

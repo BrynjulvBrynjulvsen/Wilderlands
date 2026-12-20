@@ -29,7 +29,7 @@ A fortress sits on grassland beside a river. An abandoned mine is just outside t
 
 | Increment | Playable result | Check before moving on |
 | --- | --- | --- |
-| Walking map | 32 × 32 square grid, eight directions, camera, selection, click to move, movement points, end turn and fog | A route preview and the executed journey agree across a turn boundary. The party cannot squeeze through two blocked corners. |
+| Walking map | 32 × 32 point-up hex grid, six directions, camera, selection, click to move, movement points, end turn and fog | A route preview and the executed journey agree across a turn boundary. The party cannot squeeze through two blocked corners. |
 | Expedition | One hero, one lair, simple combat, treasure and a level choice | A cleared lair cannot pay out the same unique item twice. |
 | Domain | Fortress, protected terrain, one working mine and a stationary threat. Roaming begins in stage 5. | A mine stops contributing when protection is withdrawn. The preview predicts the loss. |
 | Return journey | Two research options, a sealed site and a prototype outpost | The player can solve a previously visible problem in a new way. The outpost has no production queue. |
@@ -85,7 +85,7 @@ Life's terrain affinity is open. Try weak Life in fertile grasslands and stronge
 
 Toggle Domain once and hover along the road east. At (17, 17) Highkeep projects 2 against Life 1. At (18, 17) the tie leaves the meadow wild. Scout Ironfall to see how its veins raise the strength needed to hold the mine. The overlay follows the current inspection without changing travel orders or requiring a turn action.
 
-Start Highkeep at 8 and subtract straight-line distance rounded up. Try Life 1 on meadow, Nature 2 in forest, Earth 2 on ridges and 3 on peaks, Sorcery 2 on rivers. Add Earth 2 for a mine, Earth 1 for a den and Sorcery 2 for an observatory. These local features persist through changes of occupation. Treat remembered land as an estimate and leave uncharted land unresolved.
+Start Highkeep at 8 and subtract one per hex of distance. Try Life 1 on meadow, Nature 2 in forest, Earth 2 on ridges and 3 on peaks, Sorcery 2 on rivers. Add Earth 2 for a mine, Earth 1 for a den and Sorcery 2 for an observatory. These local features persist through changes of occupation. Treat remembered land as an estimate and leave uncharted land unresolved.
 
 ### Overlapping schools and rare discoveries
 
@@ -121,7 +121,7 @@ A node radiates its school into surrounding tiles and offers substantial power t
 
 Only Earth is playable. Keep the school legible from shape as well as colour. Reserve each node’s distinctive feature for places that yield power so an ordinary crypt or temple can contribute local magic without promising a node.
 
-**Amberheart · Playable in 3C.4.** The ridge at (19, 10) has Earth 2. Its node adds Earth 3, falling by one per tile of distance rounded up, even after capture. Bypassing the sentinels saves a wound and leaves the starting Influence budget available for Ironfall. To draw power, defeat the sentinels and project more than five influence here. This encounter grants neither treasure nor a hero specialization. The node supplies raw power only.
+**Amberheart · Playable in 3C.4.** The ridge at (19, 10) has Earth 2. Its node adds Earth 3, falling by one per hex of distance, even after capture. Bypassing the sentinels saves a wound and leaves the starting Influence budget available for Ironfall. To draw power, defeat the sentinels and project more than five influence here. This encounter grants neither treasure nor a hero specialization. The node supplies raw power only.
 
 At End Turn, collect the existing allocation and advance influence, then check the cleared node for control. Holding it adds six to the next budget. For this trial, gains go to Mana until redirected. Losses reduce Mana, Skill, Research and finally Influence in that order. Gauge locks apply only to manual edits. **Power** previews the turn and rates of each supply change, plus the net change in known ground once the ward settles. **Wardstone** shows those rates alongside the turn slider and map. Moving a stone can temporarily interrupt supply. The new stone starts at zero, grows on the existing allocation and can regain control even if its funding falls in the meantime. Recovered power goes to Mana and leaves any reduced allocations in place. Treat a remembered node as an estimate.
 
@@ -165,7 +165,7 @@ A new or relocated stone starts at zero. Changing the investment keeps its exist
 
 Walk to Ironfall (22, 17). Compare four points with five before building. A tie leaves the mine wild. Five holds it after three End Turns and leaves one point free. Six reaches control a turn earlier. From the approach west of Thornmaw (19, 21), five holds the den but leaves the wolves in place. A controlled, cleared den resists ordinary reoccupation while control lasts. No turn requires tending the stone.
 
-**Multiple wardstones · Playable.** Any expedition can build a new tower or relocate a selected one to its tile for 10 MP. The trial minimum is four tiles between centers, measured in a straight line. This keeps neighboring towers from crowding one site while allowing separate towers at Ironfall and Thornmaw. Dormant and disabled structures still occupy space. Highkeep is exempt. Require at least one free point to build and let the shared budget limit simultaneous funding.
+**Multiple wardstones · Playable.** Any expedition can build a new tower or relocate a selected one to its tile for 10 MP. The trial minimum is four hex steps between centers, ignoring obstacles. This keeps neighboring towers from crowding one site while allowing separate towers at Ironfall and Thornmaw. Dormant and disabled structures still occupy space. Highkeep is exempt. Require at least one free point to build and let the shared budget limit simultaneous funding.
 
 Choose **Build here** to keep existing towers or **Move here** to relocate the selected tower. The latter releases the old position immediately on confirmation and starts the new field at zero. Use the location list to select a tower for remote orders. Adjust power or remove the stone remotely for free. Removal returns the commitment. Disablement stops projection but keeps the points reserved until removal. Preview the strongest field after each change, including retained ground and reported sites. The preview grants no sight. Check the first affected ore delivery before confirming an order. Leave upkeep and attackers for later experiments.
 
@@ -288,7 +288,7 @@ Aim for original, richly coloured fantasy pixel art with the overhead readabilit
 
 | What we saw | Direction for the next art pass |
 | --- | --- |
-| Repeated tree clusters made a single meadow look like a square courtyard. | Join the canopy across wooded edges. Round its inner corners and leave a sunlit glade when eight forest tiles surround a meadow. Keep diagonal gaps and narrow paths legible. |
+| Repeated tree clusters made a single meadow look like a square courtyard. | Join the canopy across wooded edges. Round its inner corners and leave a sunlit glade when six forest tiles surround a meadow. Keep diagonal gaps and narrow paths legible. |
 | Grass showed through where woodland met mountains or water. | Carry trees into foothills and forest litter or stone down to the waterline. Keep real meadow openings, crossings and the distinction between passable ridges and blocked snowcaps. |
 | Discovering a site seemed to clear the forest. | Treat each site as a feature on its existing ground. Preserve terrain costs and let its entrance meet the ground with a small patch of rubble or worn earth. |
 | Trees rooted in front of Ironfall disappeared behind its facade. | Let nearby crowns overlap the lower stones. Keep the roof, doorway, tracks and hero readable. Dim remembered sites without making walls translucent. |
@@ -305,11 +305,13 @@ Give each task one player-visible outcome, a small scenario and an acceptance te
 
 ## Walking map playtest defaults · 19 December 2026
 
-Vaelith starts with 40 movement points. Entering meadow costs 10, forest 15 and ridge 20. Diagonals cost 14, 21 and 28 respectively. Both flanking tiles must be passable. Rivers and peaks block travel. Unused points expire on End Turn. Continue resumes a journey explicitly.
+Vaelith starts with 40 movement points. Entering meadow costs 10, forest 15 and ridge 20. All six neighbors share an edge. The same entry cost applies from every direction. Rivers and peaks block travel. Unused points expire on End Turn. Continue resumes a journey explicitly.
 
 Unknown ground is estimated as meadow. As each step reveals terrain, the hero stops before any blocked or unaffordable step. Check whether the estimate feels fair when a peak appears, and whether Continue feels worthwhile after several turns.
 
 ## Strategy controls · 19 December 2026
+
+Use G to toggle the grid and D to inspect the domain from the map. Mint route segments show movement available now. Gold dots show later steps. Numbers mark the turn at each stop.
 
 Use familiar desktop strategy conventions where they fit. Give frequent commands a visible button and a discoverable keyboard shortcut. Keep consequential choices explicit and show their effects before commitment where possible. Let focused controls and future dialogs take priority over map shortcuts.
 
@@ -363,9 +365,9 @@ When planning expansion, highlight the exposed stretch and explain the known cau
 
 **Ironfall · Playable in 3D.** Open Supply to plan from Highkeep. Click near the section of the route to bend it through a waypoint. You can start at either end or adjust the middle. Click a diamond to remove it. Lowest cost clears all waypoints. Undo last reverses the latest successful edit, including a removal or reset. An unreachable edit leaves the previous path in place. Each leg follows the cheapest known ground. Threats affect the forecast and leave the path choice to the player. Visit the mine once to confirm an order. The mine needs control. The road can pass through wild country.
 
-For this trial a crew spends up to 40 haul points per turn. Entering a tile costs two points on ordinary land or one on a road. Divide 40 by total cost, round down and cap at the deposit’s ore limit. A pack stops shipments within its land reach of any tile including the mine. Count orthogonal steps, respecting peaks and rivers. Vaelith still fights only on entry to the den.
+For this trial a crew spends up to 40 haul points per turn. Entering a tile costs two points on ordinary land or one on a road. Divide 40 by total cost, round down and cap at the deposit’s ore limit. A pack stops shipments within its land reach of any tile including the mine. Count shared hex edges, respecting peaks and rivers. Vaelith still fights only on entry to the den.
 
-In Northvale the cheapest route crosses Thornmaw’s five-step reach at (21, 17). Try a waypoint at (20, 16) to skirt the wolves at a cost of one ore per turn in capacity. Clearing the den restores the shorter route’s potential. A threat at the mine stops all deliveries. End Turn pays for the field just worked, before influence changes. The confirmed route persists through interruptions until paused or replaced.
+In Northvale the cheapest route crosses Thornmaw’s four-step reach at (18, 17) and (19, 17). Try a waypoint at (20, 16) to skirt the wolves at a cost of one ore per turn in capacity. Clearing the den restores the shorter route’s potential. A threat at the mine stops all deliveries. End Turn pays for the field just worked, before influence changes. The confirmed route persists through interruptions until paused or replaced.
 
 **Shipment forecasts.** Power and Wardstone show when an active route’s delivery changes. Removing a tower can cost the very next shipment. Cutting its funding allows a last delivery for each turn the existing field still holds. Show the arrival turn and the expected amount before and after the change. Mark estimates from remembered ground and avoid predicting losses for routes already blocked.
 
@@ -407,7 +409,7 @@ Reveal the wolf pack and exact price at the entrance. Keep treasure hidden until
 
 ### Advancement and history
 
-**Playable in 2D.** Compare **Trailblazer** (forest entry costs 10 MP instead of 15, with normal diagonal scaling) against **Lookout** (Vaelith's sight radius increases from seven to nine tiles). Show both benefits before selection. Confirm a permanent choice, or use Later or Esc and return to the starred portrait. Lookout reveals new ground immediately. Neither choice spends movement or resumes travel. Expeditions with zero or several heroes get the shared trophy and no advancement prompt in this trial. Leave ridge travel for the later research experiment. Compare route times and the first sighting of Vesper. The choice should influence a real trip.
+**Playable in 2D.** Compare **Trailblazer** (forest entry costs 10 MP instead of 15) against **Lookout** (Vaelith's sight radius increases from seven to nine tiles). Show both benefits before selection. Confirm a permanent choice, or use Later or Esc and return to the starred portrait. Lookout reveals new ground immediately. Neither choice spends movement or resumes travel. Expeditions with zero or several heroes get the shared trophy and no advancement prompt in this trial. Leave ridge travel for the later research experiment. Compare route times and the first sighting of Vesper. The choice should influence a real trip.
 
 For future treasure, draw from a random table appropriate to the cleared site’s tier on first victory. Most previews should leave the prize unknown. A specific quest or a known relic could explicitly reveal a promised reward. Northvale uses a fixed torc to keep the playtest repeatable.
 

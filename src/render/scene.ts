@@ -32,6 +32,7 @@ import {
 } from "./study/landscape";
 
 export interface Scene {
+  grid?: boolean;
   view: View;
   district?: DistrictPreview | null;
   supply?: SupplyPreview | null;
