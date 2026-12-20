@@ -1,0 +1,161 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #101e20;
+  color: #faedd2;
+  font: 15px system-ui;
+}
+#root {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100dvh;
+}
+header,
+footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 9px 18px;
+  background: linear-gradient(#243939, #192929);
+  box-shadow: 0 0 0 1px #8c7447;
+  z-index: 1;
+}
+strong {
+  font: 25px Georgia;
+  color: #f8d48f;
+}
+header span {
+  color: #c4cfb6;
+  margin-right: auto;
+  font: italic 16px Georgia;
+}
+a {
+  color: #edd49c;
+  font-size: 14px;
+  margin-left: 8px;
+}
+button {
+  font: inherit;
+  color: #f6eccf;
+  background: #243d3b;
+  border: 1px solid #95825a;
+  border-radius: 6px;
+  padding: 8px 13px;
+  box-shadow: inset 0 0 0 2px #172623;
+  cursor: pointer;
+}
+button:hover:not(:disabled),
+button[aria-pressed="true"] {
+  background: #4c6552;
+  border-color: #ffdc86;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+kbd {
+  color: #eec177;
+  font-size: 12px;
+  pointer-events: none;
+}
+.end {
+  background: #71452a;
+}
+main {
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: radial-gradient(#354e43, #0c191c);
+  display: grid;
+}
+svg[tabindex] {
+  display: block;
+  width: min(100%, 150cqh);
+  height: auto;
+  aspect-ratio: 3/2;
+  margin: auto;
+  outline: none;
+  touch-action: none;
+  cursor: crosshair;
+}
+main {
+  container-type: size;
+  grid-template-columns: 100%;
+  grid-template-rows: 100%;
+}
+main.zoom svg[tabindex] {
+  width: 2304px;
+  max-width: none;
+  cursor: grab;
+}
+main.zoom svg:active {
+  cursor: grabbing;
+}
+.hero {
+  transition: transform 0.16s ease;
+}
+footer {
+  justify-content: center;
+  gap: 10px 16px;
+}
+footer div {
+  min-width: 180px;
+}
+b {
+  display: block;
+  color: #ffe0a6;
+  font: 18px Georgia;
+}
+small {
+  display: block;
+  margin-top: 3px;
+  color: #c0d6ca;
+}
+.legend {
+  flex-basis: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #a6dccc;
+  font-size: 13px;
+}
+em {
+  font-style: normal;
+  color: #ffcf74;
+}
+label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+input {
+  accent-color: #78dec4;
+}
+@media (max-width: 1060px) {
+  header,
+  footer {
+    gap: 6px;
+    padding: 6px;
+  }
+  button {
+    padding: 7px;
+    font-size: 14px;
+  }
+  header span,
+  .legend span:last-child {
+    display: none;
+  }
+  strong {
+    margin-right: auto;
+  }
+  footer div {
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    transition: none;
+  }
+}

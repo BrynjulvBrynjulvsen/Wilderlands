@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Highkeep · City study</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      background: #111c1f;
+      color: #f8ebcf;
+      font: 16px system-ui;
+      padding: clamp(12px, 3vw, 36px);
+      max-width: 2210px;
+    }
+    header,
+    form,
+    footer {
+      max-width: 1056px;
+      margin: auto;
+    }
+    header {
+      display: flex;
+      align-items: baseline;
+      gap: 1em;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font: normal 2em Georgia;
+      margin: 0;
+    }
+    p,
+    footer {
+      color: #c0c8bc;
+      margin-block: 8px 16px;
+      line-height: 1.5;
+    }
+    form,
+    fieldset {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border: 0;
+      padding: 0;
+      align-items: center;
+    }
+    form {
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    fieldset {
+      margin: 0;
+    }
+    label {
+      padding: 7px 12px;
+      border: 1px solid #53635e;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    label:hover {
+      border-color: #edc67a;
+    }
+    label:has(:checked) {
+      background: #edc67a;
+      color: #142527;
+      border-color: #edc67a;
+    }
+    label:has(:focus-visible) {
+      outline: 2px solid white;
+      outline-offset: 2px;
+    }
+    input {
+      position: absolute;
+      opacity: 0;
+    }
+    body:not(:has(#current:checked, #square:checked, #hex:checked))
+      main::before {
+      content: "Choose a view above to see the city.";
+    }
+    main {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    figure {
+      margin: 0;
+      width: min(528px, 100%);
+    }
+    figcaption {
+      font: 1.2em Georgia;
+      color: #edc67a;
+      margin-bottom: 6px;
+    }
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 11/9;
+    }
+    body:has(#detail:checked) figure {
+      width: min(1056px, 100%);
+    }
+    body:has(#detail:checked) img {
+      image-rendering: pixelated;
+    }
+    body:not(:has(#square:checked)) .square,
+    body:not(:has(#hex:checked)) .hex,
+    body:not(:has(#current:checked)) .current,
+    body:has(#joined:checked) .separate,
+    body:has(#separate:checked) .joined,
+    body:has(#lines:checked) .clean,
+    body:not(:has(#lines:checked)) .grid {
+      display: none;
+    }
+    a {
+      color: #edc67a;
+    }
+    footer {
+      font-size: 14px;
+      margin-top: 18px;
+    }
+  </style>
+  <header>
+    <h1>Highkeep</h1>
+    <p>City scale &amp; street study</p>
+    <a href="../valley-study/">Whole valley</a>
+  </header>
+  <form>
+    <fieldset aria-label="Show views">
+      <label><input type="checkbox" id="current" />Current game</label>
+      <label><input type="checkbox" checked id="square" />Squares</label>
+      <label><input type="checkbox" checked id="hex" />Hexes</label>
+    </fieldset>
+    <fieldset aria-label="District edges">
+      <label
+        ><input type="radio" name="edges" id="separate" />Separate
+        districts</label
+      >
+      <label
+        ><input type="radio" name="edges" id="joined" checked />Joined
+        districts</label
+      >
+    </fieldset>
+    <label><input type="checkbox" id="lines" />Grid</label>
+    <label><input type="checkbox" id="detail" />2× detail</label>
+  </form>
+  <main>
+    <figure class="current">
+      <figcaption>Current game</figcaption>
+      <img
+        src="../proofs/neighborhoods-2x.png"
+        alt="Original developed city with hero present"
+      />
+    </figure>
+    <figure class="square">
+      <figcaption>Squares</figcaption>
+      <img
+        class="joined clean"
+        src="../proofs/city-square-joined.png"
+        alt="Continuous city on squares"
+      />
+      <img
+        class="joined grid"
+        src="../proofs/city-square-joined-grid.png"
+        alt="Continuous city with square grid"
+      />
+      <img
+        class="separate clean"
+        src="../proofs/city-square-separate.png"
+        alt="Separate square districts"
+      />
+      <img
+        class="separate grid"
+        src="../proofs/city-square-separate-grid.png"
+        alt="Separate districts with square grid"
+      />
+    </figure>
+    <figure class="hex">
+      <figcaption>Hexes</figcaption>
+      <img
+        class="joined clean"
+        src="../proofs/city-hex-joined.png"
+        alt="Continuous city on hexes"
+      />
+      <img
+        class="joined grid"
+        src="../proofs/city-hex-joined-grid.png"
+        alt="Continuous city with hex grid"
+      />
+      <img
+        class="separate clean"
+        src="../proofs/city-hex-separate.png"
+        alt="Separate hex districts"
+      />
+      <img
+        class="separate grid"
+        src="../proofs/city-hex-separate-grid.png"
+        alt="Separate districts with hex grid"
+      />
+    </figure>
+  </main>
+  <footer>
+    Follow the rooftops between the two markets. Switch district edges to see
+    where grass gives way to paving and neighboring roof styles mix. Enable the
+    grid to trace the river bend west of Highkeep.<br />
+    Both studies use equal-area cells and the same street itinerary. The valley
+    stays fixed. Terraces fill the hero’s former crossroads. Controls for edges
+    and grid apply only to the studies.
+  </footer>
+</html>

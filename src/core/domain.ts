@@ -68,6 +68,7 @@ export function readField(
   view: Pick<View, "terrain" | "fortress" | "wardstones" | "industry">,
   target: number,
   sites: readonly (SiteReport | Site)[],
+  project = projectedStrength,
 ) {
   const terrain = view.terrain[target];
   if (!terrain) return null;
@@ -79,7 +80,7 @@ export function readField(
     if (site.at === target)
       contributions.push({ source: site.name, ...affinity });
     else if (site.kind === "node") {
-      const strength = projectedStrength({
+      const strength = project({
         origin: site.at,
         strength: affinity.strength,
         target,
@@ -93,7 +94,7 @@ export function readField(
     }
   }
   const power = landPower(contributions);
-  const highkeep = projectedStrength({
+  const highkeep = project({
     origin: view.fortress,
     strength: view.industry.reinforced
       ? fortressStrength.reinforced
@@ -104,7 +105,7 @@ export function readField(
   let strongestWard: number | null = null;
   for (const stone of view.wardstones) {
     if (stone.status !== "active") continue;
-    const strength = projectedStrength({
+    const strength = project({
       origin: stone.at,
       strength: stone.influence,
       target,

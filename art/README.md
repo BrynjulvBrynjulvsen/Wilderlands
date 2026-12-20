@@ -72,6 +72,26 @@ Inspect [Ironfall at double density](proofs/ironfall.png). A foreground oak over
 
 ## Developed city
 
+### Playable hex expedition
+
+Generate the valley proof below before opening [Hex expedition](http://127.0.0.1:5173/art/hex-walk/) on a fresh checkout. The experiment reads the local hex PNG. Run `HEX_STUDY=1 pnpm smoke:docker` for the two expedition scenarios. The ordinary build and smoke command retain the square game.
+
+Hover Ironfall east of town, then click to pin the route. Mint shows this turn and amber shows future turns. The disks show absolute turn numbers. Choose Move or press M. Right-clicking a hex issues the order directly. At the first stop press Enter, then C to continue. Compare the northern bridge with a blocked river hex. Toggle the grid with G, zoom with Z and drag to pan. D previews Highkeep's domain. Pin a hex before changing strength to see whether projection beats its combined land power. Escape dismisses a pin first, then cancels a saved journey.
+
+Only complete cells inside the painting are playable. The entire region is known. Roads have no discount. Combat, discovery, settlement orders, influence growth and saving are outside this study. The slider changes the assumed strength immediately. Reloading resets the expedition.
+
+### Offline city scale and hex study
+
+For the [whole valley](http://127.0.0.1:5173/art/valley-study/), run `VALLEY_STUDY=1 pnpm exec vitest run src/render/study/valley-study.test.ts`. Compare the western channel, the tree line around the northern farms and the approaches to Ironfall and Thornmaw. Each grid projects the same Northvale terrain, site and district addresses around Highkeep. Forest clusters share a scatter pattern and rivers interpolate between water cells. The bridge, ford and road itineraries are illustrations. A river bend can extend past the cell edge. The study does not test legal movement, procedural generation or the cost of drawing a live map.
+
+Both studies use 96 native pixels per square side and an equal area per hex. Group the small roofs into lit and shaded planes. Keep doors and essential wall details at least two native pixels wide and reserve single pixels for secondary glints. Inspect at 1× as well as native size before changing the playable atlas.
+
+Run `CITY_STUDY=1 pnpm art:city` and open the [comparison](http://127.0.0.1:5173/art/city-study/) with Vite running. Compare separate and joined edges on the same grid first. Then compare squares and point-up hexes with the grid hidden. Check the bend around Highkeep, the roof masses between markets and the industrial fringe. Toggle the grid to locate seams and use 2× to judge individual roofs.
+
+The studies use the developed city's districts with terraces in the hero's place, smaller hand-drawn houses, three belfries and a shared set of hand-planned street routes. Joined blocks share paving, roof styles and density across their edges. Each hex covers one square tile's area. Only city geometry changes between grids. The river, forest and keep stay fixed for comparison. The current game view is a visual reference with its original streets and hero. The offline renderer in `scripts/city-study.ts` makes no gameplay, visibility or pathfinding decisions.
+
+### Playable showcase
+
 Compare the [woodland works](proofs/woodland-1x.png) and [double-density view](proofs/woodland-2x.png) with [the next turn](proofs/woodland-harvest-1x.png) and [its double-density view](proofs/woodland-harvest-2x.png). Check the saw shed, treehouses by the river, recovering trees and road bend. The stump clearing should become a farm. Repack with `pnpm art:pack` after changing `scripts/woodland-art.ts`.
 
 Compare [neighborhoods at 1×](proofs/neighborhoods-1x.png) and [2×](proofs/neighborhoods-2x.png) with the [playable layout](http://127.0.0.1:5173/?city=developed). Look for gardens giving way to tall roofs, an open market beside shop fronts, and the difference between smithies and the eastern furnace yards. The offline painters in `scripts/housing-art.ts`, `scripts/workshop-art.ts` and `scripts/paving.ts` feed the shared atlas.

@@ -36,7 +36,12 @@ container=
 trap cleanup EXIT
 mkdir "$context/e2e"
 cp package.json pnpm-lock.yaml pnpm-workspace.yaml playwright.config.ts "$context/"
-cp e2e/Dockerfile e2e/*.spec.ts "$context/e2e/"
+cp e2e/Dockerfile "$context/e2e/"
+if [ "${HEX_STUDY:-}" = 1 ]; then
+  cp e2e/study/hex.study.ts "$context/e2e/hex.spec.ts"
+else
+  cp e2e/*.spec.ts "$context/e2e/"
+fi
 cp -R dist "$context/"
 # Local inputs may be owner-only. The image runs Playwright as the node user.
 chmod -R a+rX "$context"/*

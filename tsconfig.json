@@ -13,6 +13,7 @@
   },
   "include": [
     "src",
+    "art/hex-walk",
     "scripts/pack-study.ts",
     "e2e",
     "playwright.config.ts",

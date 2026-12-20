@@ -1,5 +1,11 @@
 ## Engineering decisions
 
+### Hex expedition experiment
+
+The [isolated expedition](../art/README.md#playable-hex-expedition) keeps Northvale's row-major tile addresses and uses odd-row offsets. The art generator, hit tests and overlay share one point-up projection. Every side costs one step before terrain costs apply. A single projection callback lets Highkeep and the Earth node use hex distance in the existing control calculation. The regular game keeps its original distance function.
+
+The experiment builds a route tree per position and movement balance. Arrival turn takes priority over remaining points, then path length. A drawn journey only executes affordable steps this turn. The map is a pre-rendered, fully revealed scenario. Its site list and background would expose hidden information in a live campaign. Migration would require visibility-aware rendering and a shared topology for movement, sight, influence, anchor spacing, supply, construction and world generation. Keep those decisions open until playtesting.
+
 Use strict TypeScript throughout, React for the management interface, PixiJS for the map, Vite, pnpm, Vitest and Playwright. Target desktop browsers on macOS and Linux first. Use Zod for external content when needed. Defer desktop packaging. No JVM process, separate backend or game editor required.
 
 Start with one project and ordinary directories. Keep the core importable in Node without browser globals. Separate session orchestration, presentation, rendering and React components. Share types and pure queries. Only introduce a separate package when it buys something concrete.

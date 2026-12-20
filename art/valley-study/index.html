@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Northvale · Grid study</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      background: #111c1f;
+      color: #f8ebcf;
+      font: 16px system-ui;
+      padding: clamp(10px, 2vw, 26px);
+      max-width: 2360px;
+    }
+    header,
+    form,
+    footer {
+      max-width: 1152px;
+      margin: auto;
+    }
+    header,
+    form,
+    fieldset {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    header {
+      justify-content: space-between;
+    }
+    a {
+      color: #edc67a;
+    }
+    h1 {
+      font: normal 2em Georgia;
+      margin: 0;
+    }
+    footer {
+      color: #c0c8bc;
+      margin-block: 12px;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    form {
+      gap: 18px;
+      margin-block: 12px;
+    }
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0;
+    }
+    label {
+      padding: 7px 12px;
+      border: 1px solid #53635e;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    label:hover {
+      border-color: #edc67a;
+    }
+    label:has(:checked) {
+      background: #edc67a;
+      color: #142527;
+      border-color: #edc67a;
+    }
+    label:has(:focus-visible) {
+      outline: 2px solid white;
+      outline-offset: 2px;
+    }
+    input {
+      position: absolute;
+      opacity: 0;
+    }
+    main {
+      overflow: auto;
+      max-height: calc(100dvh - 145px);
+      min-height: 240px;
+    }
+    figure {
+      margin: auto;
+      width: min(1152px, 100%);
+      display: flex;
+      gap: 8px;
+    }
+    img {
+      width: 100%;
+      display: block;
+    }
+    body:has(#both:checked) figure {
+      width: 100%;
+    }
+    body:has(#both:checked) img {
+      width: calc(50% - 4px);
+    }
+    body:has(#detail:checked) figure {
+      width: 2304px;
+    }
+    body:has(#detail:checked):has(#both:checked) figure {
+      width: 4616px;
+    }
+    body:has(#square:checked) .hex,
+    body:has(#hex:checked) .square,
+    body:has(#lines:checked) .clean,
+    body:not(:has(#lines:checked)) .grid {
+      display: none;
+    }
+  </style>
+  <header>
+    <h1>Northvale</h1>
+    <a href="../hex-walk/">Play hex expedition</a>
+    <a href="../city-study/">Highkeep close-up</a>
+  </header>
+  <form>
+    <fieldset aria-label="Grid geometry">
+      <label><input type="radio" name="view" id="hex" checked />Hexes</label>
+      <label><input type="radio" name="view" id="square" />Squares</label>
+      <label><input type="radio" name="view" id="both" />Side by side</label>
+    </fieldset>
+    <label><input type="checkbox" id="lines" />Grid</label>
+    <label><input type="checkbox" id="detail" />Native pixels</label>
+  </form>
+  <main tabindex="0" aria-label="Valley comparison">
+    <figure>
+      <img
+        class="square clean"
+        src="../proofs/valley-square.png"
+        alt="Square valley"
+      />
+      <img
+        class="square grid"
+        src="../proofs/valley-square-grid.png"
+        alt="Square valley with cell edges"
+      />
+      <img class="hex clean" src="../proofs/valley-hex.png" alt="Hex valley" />
+      <img
+        class="hex grid"
+        src="../proofs/valley-hex-grid.png"
+        alt="Hex valley with cell edges"
+      />
+    </figure>
+  </main>
+  <footer>
+    Side by side shows squares on the left and hexes on the right. Select a grid
+    and use the arrow keys to switch views. Scroll in native pixels to inspect
+    the bridge, roofs and forest paths.<br />Both maps use the same district and
+    terrain addresses. Highkeep stays fixed. Roads and crossings are
+    illustrative.
+  </footer>
+</html>

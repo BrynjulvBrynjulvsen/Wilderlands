@@ -1103,6 +1103,17 @@ test.each([1, 2])(
       layers.world.position.set(-7 * tilePixels, -12 * tilePixels);
       layers.update({ ...scene, view: neighborhood }, false);
       await saveProof(canvas, "neighborhoods-" + resolution + "x");
+      if (process.env.CITY_STUDY && resolution === 2) {
+        const { drawCityStudy } = await import("../../../scripts/city-study");
+        const emptyValley = {
+          ...neighborhood,
+          city: { ...neighborhood.city, districts: [] },
+          roads: new Set<number>(),
+          stack: { ...neighborhood.stack, at: tile(19, 16) },
+        };
+        layers.update({ ...scene, view: emptyValley }, false);
+        await drawCityStudy(canvas, neighborhood.city.districts);
+      }
       const extension = previewRoad(neighborhood, tile(11, 17));
       expect(extension.blocked).toBeNull();
       expect(extension.unavailable).toBeNull();
