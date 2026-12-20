@@ -1,11 +1,10 @@
-import { x, y } from "./grid";
+import { hexDistance } from "./hex";
 import type { SupplyPreview } from "./supply";
 
 // Measure against the drawn route, including bends between pins. At a corner
 // shared by two legs, prefer the insertion that adds less backtracking.
 function nearestLeg(plan: SupplyPreview, at: number) {
-  const distance = (tile: number) =>
-    Math.hypot(x(tile) - x(at), y(tile) - y(at));
+  const distance = (tile: number) => hexDistance(tile, at);
   const { path, waypoints } = plan;
   let leg = 0;
   let bestLeg = 0;
@@ -22,10 +21,7 @@ function nearestLeg(plan: SupplyPreview, at: number) {
     const edgeDistance = distance(from) + distance(to);
     if (edgeDistance > nearest) continue;
     const end = waypoints[leg] ?? plan.mine.at;
-    const extra =
-      distance(start) +
-      distance(end) -
-      Math.hypot(x(start) - x(end), y(start) - y(end));
+    const extra = distance(start) + distance(end) - hexDistance(start, end);
     if (edgeDistance < nearest || extra < shortestDetour) {
       nearest = edgeDistance;
       shortestDetour = extra;

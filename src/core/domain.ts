@@ -1,5 +1,5 @@
 import { roundInfluence } from "./influence";
-import { x, y } from "./grid";
+import { hexDistance } from "./hex";
 import type { Game, Terrain, View } from "./valley";
 import { earthNode, type Site, type SiteReport } from "./discovery";
 
@@ -50,8 +50,8 @@ export function projectedStrength({
   strength: number;
   target: number;
 }) {
-  const distance = Math.hypot(x(target) - x(origin), y(target) - y(origin));
-  return roundInfluence(Math.max(0, strength - Math.ceil(distance)));
+  const distance = hexDistance(target, origin);
+  return roundInfluence(Math.max(0, strength - distance));
 }
 
 export function hasControl({

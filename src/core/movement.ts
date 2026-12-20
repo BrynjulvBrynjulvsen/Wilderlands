@@ -1,3 +1,4 @@
+import { hexNeighbors, hexDistance } from "./hex";
 import { clearWoodland, finishCityTurn, clearingTimber } from "./city/woodland";
 import {
   construct,
@@ -44,17 +45,7 @@ import {
   type DiscoveryFact,
   type SiteReport,
 } from "./discovery";
-import {
-  valid,
-  x,
-  y,
-  tile,
-  size,
-  reveal,
-  snapshot,
-  type View,
-  type Game,
-} from "./valley";
+import { valid, reveal, snapshot, type View, type Game } from "./valley";
 import {
   deliverOre,
   changeSupply,
@@ -70,41 +61,10 @@ export const costs = {
   Peak: Infinity,
 };
 
-const north = -size;
-const east = 1;
-const south = size;
-const west = -1;
-
-// Equal routes keep the first one found. Visit cardinal directions first,
-// then diagonals, clockwise within each group.
-const neighborOffsets = [
-  north,
-  east,
-  south,
-  west,
-  north + east,
-  south + east,
-  south + west,
-  north + west,
-] as const;
-
 export function cost(view: View, { from, to }: { from: number; to: number }) {
-  if (!valid(from) || !valid(to)) return Infinity;
-  const dx = Math.abs(x(to) - x(from));
-  const dy = Math.abs(y(to) - y(from));
-  if (Math.max(dx, dy) !== 1) return Infinity;
-  const entryCost = terrainCost(view, to);
-  if (dx === 0 || dy === 0) return entryCost;
-
-  const horizontalFlank = tile(x(to), y(from));
-  const verticalFlank = tile(x(from), y(to));
-  if (!canEnter(view, horizontalFlank) || !canEnter(view, verticalFlank))
+  if (!valid(from) || !valid(to) || hexDistance(from, to) !== 1)
     return Infinity;
-  return (entryCost * 14) / 10;
-}
-
-function canEnter(view: View, tileId: number) {
-  return Number.isFinite(terrainCost(view, tileId));
+  return terrainCost(view, to);
 }
 
 export function terrainCost(view: View, tileId: number) {
@@ -154,7 +114,7 @@ function firstRouteWarning(
 }
 type Arrival = Step & { previous?: Arrival };
 
-// Even the wounded allowance covers the most expensive legal step (28 MP).
+// Even the wounded allowance covers the most expensive legal step (20 MP).
 // Arriving earlier still lets us take any step available to a later arrival.
 function isBetterArrival(candidate: Step, previous: Step) {
   if (candidate.turn !== previous.turn) return candidate.turn < previous.turn;
@@ -201,8 +161,7 @@ export function previewRoute(view: View, target: number): Route | null {
     if (!current) break;
     if (current.at === target) return reconstructRoute(view, current);
 
-    for (const offset of neighborOffsets) {
-      const neighbor = current.at + offset;
+    for (const neighbor of hexNeighbors(current.at)) {
       const stepCost = cost(view, { from: current.at, to: neighbor });
       if (stepCost > movementBudget) continue;
 

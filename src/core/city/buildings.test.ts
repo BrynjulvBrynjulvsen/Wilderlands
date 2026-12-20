@@ -89,11 +89,10 @@ test("a new market activates existing granaries and its preview includes both be
 test("multiple wells, mills and halls each serve a farm once across shared edges", () => {
   const districts: District[] = [
     { at: farm, kind: "farm", buildings: [] },
-    { at: farm + 1, kind: "market", buildings: ["well", "marketHall"] },
-    { at: farm - 1, kind: "market", buildings: ["well", "marketHall"] },
-    { at: tile(11, 14), kind: "farm", buildings: ["windmill"] },
+    { at: tile(11, 14), kind: "market", buildings: ["well", "marketHall"] },
+    { at: tile(12, 14), kind: "market", buildings: ["well", "marketHall"] },
+    { at: tile(12, 16), kind: "farm", buildings: ["windmill"] },
     { at: tile(11, 16), kind: "farm", buildings: ["windmill"] },
-    { at: tile(12, 14), kind: "farm", buildings: [] },
   ];
   const income = foodByDistrict({
     city: { ...valley().city, districts },

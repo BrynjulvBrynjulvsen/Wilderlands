@@ -12,7 +12,8 @@ import {
 } from "./units";
 import { observeSites, type Site, type SiteReport } from "./discovery";
 
-import { size, x, y, tile } from "./grid";
+import { hexDistance } from "./hex";
+import { size, tile } from "./grid";
 export { size, x, y, tile, valid } from "./grid";
 import { landscape, type Terrain, type Ground, type Land } from "./land";
 export { landscape, type Terrain, type Ground } from "./land";
@@ -39,10 +40,6 @@ export type View = Omit<Game, "terrain" | "ground" | "explored" | "sites"> & {
   visible: ReadonlySet<number>;
 };
 
-function squaredDistance(from: number, to: number) {
-  return (x(to) - x(from)) ** 2 + (y(to) - y(from)) ** 2;
-}
-
 function sight(stack: Stack, fortress: number) {
   const seen = new Set<number>();
   const sources = [
@@ -51,7 +48,7 @@ function sight(stack: Stack, fortress: number) {
   ];
   for (const { center, radius } of sources) {
     for (let tileId = 0; tileId < size * size; tileId++) {
-      if (squaredDistance(center, tileId) <= radius ** 2) seen.add(tileId);
+      if (hexDistance(center, tileId) <= radius) seen.add(tileId);
     }
   }
   return seen;
@@ -106,14 +103,12 @@ function plantForests(ground: readonly Ground[]) {
   const woods = new Set<number>();
   for (const { center, radius } of forestPatches) {
     for (let tileId = 0; tileId < ground.length; tileId++) {
-      const edgeVariation = (tileId * 7) % 3;
-      if (
-        ground[tileId] === "Meadow" &&
-        squaredDistance(center, tileId) <= radius ** 2 + edgeVariation
-      )
+      if (ground[tileId] === "Meadow" && hexDistance(center, tileId) <= radius)
         woods.add(tileId);
     }
   }
+  // Leave a meadow approach between the western mill stand and the farms.
+  woods.delete(tile(11, 14));
   return woods;
 }
 
@@ -127,7 +122,8 @@ function carveRiver(terrain: Ground[]) {
 }
 
 function riverColumn(row: number) {
-  if (row < 12) return 10 - Math.floor(row / 4);
+  // Shift west on odd rows so the two bends touch their upstream cells.
+  if (row < 10) return 10 - Math.floor((row + 1) / 4);
   if (row < 18) return 8;
   if (row < 23) return 9;
   return 10;
@@ -175,7 +171,8 @@ const landmarks: readonly Site[] = [
     kind: "lair",
     name: "Thornmaw Lair",
     occupation: "occupied",
-    threatRange: 5,
+    // Four land steps reach the ridge crossing while leaving Ironfall safe.
+    threatRange: 4,
     defenders: "Wolf pack",
     treasure: "Silver Torc",
     finding: "A cache of stolen goods lies in the den above the southern pass.",

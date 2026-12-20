@@ -76,7 +76,7 @@ test("only known connected meadow qualifies and hidden roads survive building", 
   for (const at of [
     hidden,
     tile(10, 14),
-    tile(9, 15),
+    tile(9, 14),
     game.stack.at,
     game.fortress,
     tile(11, 16),

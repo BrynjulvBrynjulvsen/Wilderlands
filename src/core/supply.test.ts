@@ -112,7 +112,7 @@ test("an active detour stops on loss of control and resumes without another orde
 test("clearing Thornmaw opens the exposed crossing and doubles the detour rate", () => {
   let game = issue(heldMine(), direct);
   expect(previewSupply(snapshot(game), direct)?.exposed).toEqual(
-    new Set([crossing]),
+    new Set([tile(17, 16), tile(18, 16)]),
   );
   game = issue(game, end);
   expect(game.industry.orders[0].lastDelivery).toBe(0);
@@ -144,7 +144,7 @@ test("a pack at the worksite stops both routes while an impassable barrier cuts 
     ).toBe(0);
   }
   const terrain = [...game.terrain];
-  terrain[tile(19, 19)] = "Peak";
+  terrain[tile(18, 19)] = "Peak";
   terrain[tile(20, 20)] = "River";
   expect(
     issue(issue({ ...game, terrain }, direct), end).industry.orders[0]
@@ -239,7 +239,7 @@ test("roads lower haul costs and a standing order keeps its path when new roads 
     output: 0,
   });
   expect(previewSupply(view, north)).toMatchObject({
-    cost: 24,
+    cost: 22,
     capacity: 1,
     output: 1,
   });
@@ -256,9 +256,9 @@ test("roads lower haul costs and a standing order keeps its path when new roads 
 });
 
 test.each([
-  { range: 4, road: 2, detour: 1 },
-  { range: 5, road: 0, detour: 1 },
-  { range: 6, road: 0, detour: 0 },
+  { range: 3, road: 2, detour: 1 },
+  { range: 4, road: 0, detour: 1 },
+  { range: 5, road: 0, detour: 0 },
 ])(
   "lair reach of $range land steps determines exposure independently of route labels",
   ({ range, road, detour }) => {
@@ -319,8 +319,8 @@ test("reverse clicks along the Ironfall approach avoid a loop through Thornmaw",
     tile(14, 16),
     tile(15, 16),
     tile(16, 16),
-    tile(17, 16),
-    tile(18, 16),
+    tile(17, 15),
+    tile(18, 15),
     tile(19, 15),
     tile(21, 15),
   ];

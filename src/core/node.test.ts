@@ -72,7 +72,7 @@ test("only reported crystals contribute to inspection, even at the edge of sight
     }
     expect(
       [node, approach, tile(19, 10), tile(18, 11), tile(18, 12)].map(radiation),
-    ).toEqual([3, 2, 1, 1, 0]);
+    ).toEqual([3, 2, 2, 1, 0]);
   }
 });
 

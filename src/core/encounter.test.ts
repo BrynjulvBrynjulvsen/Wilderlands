@@ -221,15 +221,15 @@ test("the one-time prize belongs to the sole hero or the whole expedition, even 
   }
 });
 
-test("diagonal forest entry charges exactly what the decision shows", () => {
-  const start = atPass(21);
-  const diagonal = reveal({
+test("northeast forest entry charges exactly what the decision shows", () => {
+  const start = atPass(15);
+  const approach = reveal({
     ...start,
     stack: { ...start.stack, at: tile(18, 21) },
   }).state;
-  const pending = move(diagonal, lair).state;
-  expect(pending.encounter?.entryCost).toBe(21);
-  expect(pending.stack.points).toBe(21);
+  const pending = move(approach, lair).state;
+  expect(pending.encounter?.entryCost).toBe(15);
+  expect(pending.stack.points).toBe(15);
   const victory = resolve(pending, decision(pending, "engage"));
   expect(victory.state.stack).toMatchObject({ at: lair, points: 0 });
 });

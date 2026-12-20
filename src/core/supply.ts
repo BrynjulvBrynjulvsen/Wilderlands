@@ -1,4 +1,5 @@
-import { size, x, y, valid } from "./grid";
+import { hexDistance, hexNeighbors } from "./hex";
+import { valid } from "./grid";
 import { readField } from "./domain";
 import type { Site, SiteReport } from "./discovery";
 import type { Game, View, Terrain } from "./valley";
@@ -50,7 +51,7 @@ function packReach(
   ) {
     const next: number[] = [];
     for (const at of frontier) {
-      for (const neighbor of neighbors(at)) {
+      for (const neighbor of hexNeighbors(at)) {
         if (reached.has(neighbor) || !passable(ground, neighbor)) continue;
         reached.add(neighbor);
         next.push(neighbor);
@@ -70,13 +71,6 @@ export type Mine = Extract<SiteReport, { kind: "mine" }>;
 export const haulBudget = 40;
 function stepCost(roads: ReadonlySet<number>, at: number) {
   return roads.has(at) ? 1 : 2;
-}
-function neighbors(at: number) {
-  const adjacent = [];
-  if (x(at) < size - 1) adjacent.push(at + 1);
-  if (x(at) > 0) adjacent.push(at - 1);
-  adjacent.push(at - size, at + size);
-  return adjacent;
 }
 
 // Dijkstra with integer cost buckets. Equal costs keep discovery order.
@@ -105,7 +99,7 @@ function cheapestLeg(
           leg.push(current);
         return leg.reverse();
       }
-      for (const next of neighbors(at)) {
+      for (const next of hexNeighbors(at)) {
         if (excluded.has(next) || !passable(view.terrain, next)) continue;
         const candidate = cost + stepCost(view.roads, next);
         if (candidate >= (costs.get(next) ?? Infinity)) continue;
@@ -229,9 +223,7 @@ export function previewSupply(
     if (report.id === mine.id) return true;
     if (report.kind !== "lair") return false;
     return assessment.path.some(
-      (at) =>
-        Math.abs(x(at) - x(report.at)) + Math.abs(y(at) - y(report.at)) <=
-        report.threatRange,
+      (at) => hexDistance(at, report.at) <= report.threatRange,
     );
   });
   const uncertain = new Set(
