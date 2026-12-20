@@ -1,3 +1,4 @@
+import { hexOffset, mapCenter } from "./hex-camera";
 import { test, expect } from "@playwright/test";
 test("pick, preview and finish the same journey with and without playback", async ({
   page,
@@ -15,21 +16,20 @@ test("pick, preview and finish the same journey with and without playback", asyn
     const end = page.getByText("End Turn");
     await expect(end).toBeEnabled();
     const mouse = page.mouse;
-    const center = { x: 500, y: 422 };
+    const center = mapCenter;
     const hero = { x: center.x - 72, y: center.y + 60 };
-    const zoomedTileSize = 60;
-    const ridge = { x: hero.x + 5 * zoomedTileSize, y: hero.y };
+    const ridge = hexOffset({ east: 5, zoom: 1.25, origin: hero });
     await mouse.move(center.x, center.y);
     await mouse.down();
     await mouse.move(hero.x, hero.y, { steps: 5 });
     await mouse.up();
     await mouse.wheel(0, -100);
     await expect(page.locator(".camera")).toContainText("125%");
-    await mouse.click(hero.x + zoomedTileSize, hero.y);
+    await mouse.click(...hexOffset({ east: 1, zoom: 1.25, origin: hero }));
     await expect(page.locator("aside > h2")).toContainText("Idle");
     await mouse.click(hero.x, hero.y);
     await expect(page.locator("aside > h2")).toContainText("Selected");
-    await mouse.move(ridge.x, ridge.y);
+    await mouse.move(...ridge);
     await expect(page.locator("aside")).toContainText("19, 17");
     await expect(page.getByRole("status")).toHaveText("Arrival · Turn 2");
     if (playback === "animate")
@@ -37,7 +37,7 @@ test("pick, preview and finish the same journey with and without playback", asyn
         path: info.outputPath("route.png"),
         scale: "css",
       });
-    await mouse.click(ridge.x, ridge.y, { button: "right" });
+    await mouse.click(...ridge, { button: "right" });
     if (playback === "skip") {
       await expect(end).toBeDisabled();
       await expect(
@@ -83,19 +83,18 @@ test("find a landmark, inspect another and resume the original order", async ({
   const end = page.getByRole("button", { name: "End Turn" });
   await expect(end).toBeEnabled();
   await expect(page.locator(".discoveries")).toHaveCount(0);
-  const hero = { x: 500, y: 422 };
-  await page.mouse.move(hero.x + 6 * 48, hero.y + 4 * 48);
+  await page.mouse.move(...hexOffset({ east: 6, south: 4 }));
   await expect(page.locator(".info")).toContainText("Uncharted");
   await expect(page.locator(".danger")).toHaveCount(0);
-  await page.mouse.click(hero.x + 8 * 48, hero.y, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: 8 }), { button: "right" });
   const mine = page.getByRole("button", { name: /Ironfall Mine/ });
   await expect(mine).toContainText("Sighted");
   await page.getByRole("button", { name: /Thornmaw Lair/ }).click();
   await expect(page.locator(".report")).toContainText("Occupied");
   await expect(page.locator(".report")).not.toContainText("Wolf tracks");
   await expect(page.locator(".danger")).toContainText("Guarded approach");
-  await expect(page.getByRole("status")).toHaveText("Entry · Turn 4");
-  await expect(page.locator(".danger")).toContainText("Approach from 19, 21");
+  await expect(page.getByRole("status")).toHaveText("Entry · Turn 3");
+  await expect(page.locator(".danger")).toContainText("Approach from 19, 20");
   await expect(
     page.getByRole("button", { name: /Thornmaw Lair/ }),
   ).toBeInViewport({ ratio: 1 });
@@ -117,24 +116,22 @@ test("a route beyond the lair shows conditional travel without replacing the cur
   await page.goto("/");
   const end = page.getByRole("button", { name: "End Turn" });
   await expect(end).toBeEnabled();
-  const center = { x: 500, y: 422 };
-  const tileSize = 48;
-  await page.mouse.click(center.x + 8 * tileSize, center.y, {
+  await page.mouse.click(...hexOffset({ east: 8 }), {
     button: "right",
   });
   await page.getByRole("button", { name: /Thornmaw Lair/ }).click();
   await end.click();
-  await page.mouse.click(center.x - tileSize, center.y, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: -1 }), { button: "right" });
   await expect(page.locator(".points")).toHaveText("10 / 40");
-  await page.mouse.move(center.x + tileSize, center.y);
+  await page.mouse.move(...hexOffset({ east: 1 }));
   await expect(page.locator(".danger")).toContainText("Thornmaw Lair");
-  await expect(page.locator(".danger")).toContainText("Entry · Turn 4");
+  await expect(page.locator(".danger")).toContainText("Entry · Turn 3");
   await expect(page.getByRole("status")).toHaveText(
-    "Arrival if clear · Turn 4",
+    "Arrival if clear · Turn 3",
   );
-  // The path to (25, 20) enters unknown ground only after crossing Thornmaw.
-  await page.mouse.move(center.x + 5 * tileSize, center.y - tileSize);
-  await expect(page.locator(".danger")).toContainText("Entry · Turn 4");
+  // The path to (26, 20) enters unknown ground only after crossing Thornmaw.
+  await page.mouse.move(...hexOffset({ east: 6, south: -1 }));
+  await expect(page.locator(".danger")).toContainText("Entry · Turn 3");
   await expect(page.getByRole("status")).toHaveText(
     "Est. arrival if clear · Turn 5",
   );
@@ -149,7 +146,7 @@ test("scrolling discoveries keeps the report and turn controls visible in short 
   await page.goto("/");
   const endTurn = page.getByRole("button", { name: "End Turn" });
   await expect(endTurn).toBeEnabled();
-  await page.mouse.click(500 + 8 * 48, 422, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: 8 }), { button: "right" });
   const lair = page.getByRole("button", { name: /Thornmaw Lair/ });
   await lair.click();
   for (const height of [720, 600]) {
@@ -191,7 +188,7 @@ for (const mode of ["study", "forest", "painted"]) {
     );
     await expect(page.getByRole("button", { name: "End Turn" })).toBeEnabled();
     await expect(page.locator(".discoveries")).toHaveCount(0);
-    await page.mouse.click(548, 422, { button: "right" });
+    await page.mouse.click(...hexOffset({ east: 1 }), { button: "right" });
     await expect(
       page.getByRole("button", { name: /Ironfall Mine/ }),
     ).toBeVisible();
@@ -206,7 +203,7 @@ test("inspecting the expedition preserves travel orders and keeps Enter inside t
 }, info) => {
   await page.goto("/");
   await expect(page.getByRole("button", { name: "End Turn" })).toBeEnabled();
-  await page.mouse.click(500 + 8 * 48, 422, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: 8 }), { button: "right" });
   await expect(page.locator(".points")).toHaveText("0 / 40");
   const grid = page.getByRole("group", { name: "Expedition units" });
   await expect(grid.locator(".empty-slot")).toHaveCount(8);
@@ -246,15 +243,15 @@ test("Thornmaw waits for playback, offers a safe exit and grants the torc once",
   const points = page.locator(".points");
   const dialog = page.getByRole("dialog", { name: "Thornmaw Lair" });
   await expect(endTurn).toBeEnabled();
-  const lair = { x: 500 + 6 * 48, y: 422 + 4 * 48 };
+  const lair = hexOffset({ east: 6, south: 4 });
   async function approachLair() {
-    await page.mouse.click(lair.x, lair.y, { button: "right" });
+    await page.mouse.click(...lair, { button: "right" });
   }
   await approachLair();
-  await expect(points).toHaveText("12 / 40");
+  await expect(points).toHaveText("0 / 40");
   await endTurn.click();
   await resume.click();
-  await expect(points).toHaveText("4 / 40");
+  await expect(points).toHaveText("10 / 40");
   await endTurn.click();
 
   const start = new Date("2026-01-01T12:00:00Z");
@@ -270,7 +267,7 @@ test("Thornmaw waits for playback, offers a safe exit and grants the torc once",
   await expect(dialog).not.toContainText(/Silver Torc|Treasure|Recovered/);
   await expect(dialog.getByRole("button", { name: "Withdraw" })).toBeFocused();
   await expect(endTurn).toBeDisabled();
-  await expect(points).toHaveText("19 / 40");
+  await expect(points).toHaveText("25 / 40");
   await page.screenshot({
     path: info.outputPath("approach.png"),
     scale: "css",
@@ -278,7 +275,7 @@ test("Thornmaw waits for playback, offers a safe exit and grants the torc once",
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
   await expect(resume).toHaveCount(0);
-  await expect(points).toHaveText("19 / 40");
+  await expect(points).toHaveText("25 / 40");
   await expect(page.locator(".info")).toContainText("Position 19, 21");
 
   await approachLair();
@@ -293,7 +290,7 @@ test("Thornmaw waits for playback, offers a safe exit and grants the torc once",
   await expect(dialog).toContainText("Silver Torc");
   await expect(dialog).toContainText("30 / 40 MP");
   await expect(page.locator(".turn")).toHaveText("Turn 3");
-  await expect(points).toHaveText("4 / 40");
+  await expect(points).toHaveText("10 / 40");
   await page.screenshot({ path: info.outputPath("victory.png"), scale: "css" });
   const confirm = dialog.getByRole("button", { name: "Confirm" });
   await expect(confirm).toBeDisabled();
@@ -323,9 +320,7 @@ test("winning on a through-route waits for an explicit Continue", async ({
   await page.goto("/");
   const endTurn = page.getByRole("button", { name: "End Turn" });
   await expect(endTurn).toBeEnabled();
-  const center = { x: 500, y: 422 };
-  const tileSize = 48;
-  await page.mouse.click(center.x + 6 * tileSize, center.y + 4 * tileSize, {
+  await page.mouse.click(...hexOffset({ east: 6, south: 4 }), {
     button: "right",
   });
   const resume = page.getByRole("button", { name: "Continue to 20, 21" });
@@ -337,7 +332,7 @@ test("winning on a through-route waits for an explicit Continue", async ({
   await expect(dialog).toBeVisible();
   await page.keyboard.press("Escape");
   await endTurn.click();
-  await page.mouse.click(center.x + 7 * tileSize, center.y + 4 * tileSize, {
+  await page.mouse.click(...hexOffset({ east: 7, south: 4 }), {
     button: "right",
   });
   await dialog.getByRole("button", { name: "Engage" }).click();
@@ -360,7 +355,7 @@ test("winning on a through-route waits for an explicit Continue", async ({
   await onward.click();
   await expect(page.locator(".info")).toContainText("Position 21, 21");
   await expect(dialog).not.toBeVisible();
-  await page.mouse.click(center.x + 6 * tileSize, center.y + 4 * tileSize, {
+  await page.mouse.click(...hexOffset({ east: 6, south: 4 }), {
     button: "right",
   });
   await expect(page.locator(".report")).toContainText("Cleared");
@@ -375,21 +370,19 @@ test("Domain compares known ground without exposing Ironfall or replacing a jour
   const panel = page.locator(".domain-panel");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  const row = 422;
-  const east = (steps: number) => 500 + steps * 48;
-  await page.mouse.move(east(3), row);
+  await page.mouse.move(...hexOffset({ east: 3 }));
   await expect(panel.locator("h3")).toHaveText("Controlled");
   await expect(panel).toContainText("Highkeep 2 vs. land 1");
-  await page.mouse.move(east(4), row);
+  await page.mouse.move(...hexOffset({ east: 4 }));
   await expect(panel.locator("h3")).toHaveText("Wild");
   await expect(panel).toContainText("Needs more than 1 influence");
   await page.screenshot({ path: info.outputPath("domain.png"), scale: "css" });
-  await page.mouse.move(east(5), row);
+  await page.mouse.move(...hexOffset({ east: 5 }));
   await expect(panel).toContainText("Earth +2");
-  await page.mouse.move(east(8), row);
+  await page.mouse.move(...hexOffset({ east: 8 }));
   await expect(panel).toContainText("Uncharted");
   await expect(panel).not.toContainText(/Earth|Ironfall/);
-  await page.mouse.click(east(8), row, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: 8 }), { button: "right" });
   await expect(
     page.getByRole("button", { name: /Ironfall Mine/ }),
   ).toBeVisible();
@@ -426,7 +419,7 @@ test("preview, build and withdraw a wardstone without issuing a travel order", a
   const panel = page.getByRole("complementary", { name: "Wardstone preview" });
   const end = page.getByRole("button", { name: "End Turn" });
   await expect(open).toBeEnabled();
-  await page.mouse.click(884, 422, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: 8 }), { button: "right" });
   const resume = page.getByRole("button", { name: "Continue to 22, 17" });
   await expect(resume).toBeVisible();
   await open.click();
@@ -434,7 +427,7 @@ test("preview, build and withdraw a wardstone without issuing a travel order", a
     panel.getByRole("button", { name: "Build stone" }),
   ).toBeDisabled();
   await page.keyboard.press("Enter");
-  await page.mouse.click(596, 422, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: 2 }), { button: "right" });
   await page.keyboard.press("Escape");
   await expect(resume).toBeVisible();
   await expect(page.locator(".turn")).toHaveText("Turn 1");
@@ -443,7 +436,7 @@ test("preview, build and withdraw a wardstone without issuing a travel order", a
     await expect(page.locator(".turn")).toHaveText("Turn " + turn);
     await resume.click();
   }
-  await expect(page.locator(".points")).toHaveText("10 / 40");
+  await expect(page.locator(".points")).toHaveText("15 / 40");
   await open.click();
   const mine = panel.locator(".ward-report").filter({ hasText: "Ironfall" });
   await expect(mine).toContainText("Wild");
@@ -465,7 +458,7 @@ test("preview, build and withdraw a wardstone without issuing a travel order", a
     scale: "css",
   });
   await panel.getByRole("button", { name: "Build stone" }).click();
-  await expect(page.locator(".points")).toHaveText("0 / 40");
+  await expect(page.locator(".points")).toHaveText("5 / 40");
   const field = page.locator(".domain-panel");
   await expect(field).toContainText("Wild");
   for (const influence of [2.5, 3.8, 4.4]) {
@@ -500,7 +493,7 @@ test("preview, build and withdraw a wardstone without issuing a travel order", a
   await panel.getByRole("button", { name: "Apply power" }).click();
   await end.click();
   await end.click();
-  await page.mouse.click(452, 422, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: -1 }), { button: "right" });
   await expect(page.locator(".info")).toContainText("Position 21, 17");
   await open.click();
   await expect(mine).toContainText("Held");
@@ -536,23 +529,25 @@ test("a ward over Thornmaw preserves the fight and protects the cleared pass", a
   const end = page.getByRole("button", { name: "End Turn" });
   const den = panel.locator(".ward-report").filter({ hasText: "Thornmaw" });
   await expect(open).toBeEnabled();
-  await page.mouse.click(740, 614, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: 5, south: 4 }), {
+    button: "right",
+  });
   for (let turn = 2; turn <= 3; turn++) {
     await end.click();
     await page.getByRole("button", { name: "Continue to 19, 21" }).click();
   }
-  await expect(page.locator(".points")).toHaveText("19 / 40");
+  await expect(page.locator(".points")).toHaveText("25 / 40");
   await open.click();
   await expect(den).toContainText("Wild");
   await panel.getByRole("button", { name: "5", exact: true }).click();
   await expect(den).toContainText("Gained");
   await expect(den).toContainText("Pack still present");
   await panel.getByRole("button", { name: "Build stone" }).click();
-  await expect(page.locator(".points")).toHaveText("9 / 40");
+  await expect(page.locator(".points")).toHaveText("15 / 40");
   await end.click();
   await end.click();
   await end.click();
-  await page.mouse.click(548, 422, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: 1 }), { button: "right" });
   await page.getByRole("button", { name: "Engage" }).click();
   await page.getByRole("button", { name: "Later" }).click();
   await open.click();
@@ -587,7 +582,7 @@ test("Power reallocates unlocked income and warns before Ironfall loses protecti
   await expect(research).toHaveValue("12");
   await page.keyboard.press("Escape");
   await expect(page.locator(".turn")).toHaveText("Turn 1");
-  await page.mouse.click(884, 422, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: 8 }), { button: "right" });
   for (const turn of [2, 3]) {
     await end.click();
     await expect(page.locator(".turn")).toHaveText("Turn " + turn);
@@ -641,7 +636,7 @@ test("Power handles a fully locked budget, cancelled edits and a zero-influence 
   const lock = dialog.getByRole("button", { name: "Lock Research" });
   const apply = dialog.getByRole("button", { name: "Apply allocation" });
   await expect(open).toBeEnabled();
-  await page.mouse.click(884, 422, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: 8 }), { button: "right" });
   const resume = page.getByRole("button", { name: "Continue to 22, 17" });
   await expect(resume).toBeVisible();
   await open.click();
@@ -685,7 +680,9 @@ test("Amberheart supplies next turn's power only after the ward overtakes the ri
   const end = page.getByRole("button", { name: "End Turn" });
   const power = page.getByRole("button", { name: /^Power ·/ });
   await expect(end).toBeEnabled();
-  await page.mouse.click(500 + 5 * 48, 422 - 7 * 48, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: 5, south: -7 }), {
+    button: "right",
+  });
   const resume = page.getByRole("button", { name: "Continue to 19, 10" });
   await expect(resume).toBeVisible();
   await page.screenshot({ path: info.outputPath("node.png"), scale: "css" });
@@ -752,7 +749,7 @@ test("build two wards four tiles apart and remove only the selected tower", asyn
   await open.click();
   await panel.getByRole("button", { name: "3", exact: true }).click();
   await build.click();
-  await page.mouse.click(500 + 4 * 48, 422, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: 4 }), { button: "right" });
   await expect(page.locator(".points")).toHaveText("0 / 40");
   await open.click();
   await expect(buildHere).toBeDisabled();
@@ -800,7 +797,7 @@ test("Ironfall detour funds stronger wards at Highkeep", async ({
   const open = page.getByRole("button", { name: /^Supply ·/ });
   await expect(end).toBeEnabled();
   await expect(open).toHaveCount(0);
-  await page.mouse.click(884, 422, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: 8 }), { button: "right" });
   for (const turn of [2, 3]) {
     await end.click();
     await expect(page.locator(".turn")).toHaveText("Turn " + turn);
@@ -814,7 +811,7 @@ test("Ironfall detour funds stronger wards at Highkeep", async ({
   const panel = page.locator(".mine-panel");
   await expect(panel).toContainText("Controlled");
   await expect(panel).toContainText("0 ore / turn");
-  await expect(panel).toContainText("21, 17");
+  await expect(panel).toContainText("18, 17 · 19, 17");
   await expect(panel).toContainText("Thornmaw");
   await page.screenshot({
     path: info.outputPath("supply-road.png"),
@@ -824,27 +821,27 @@ test("Ironfall detour funds stronger wards at Highkeep", async ({
   await page.keyboard.press("Escape");
   await expect(page.locator(".turn")).toHaveText("Turn 6");
   await open.click();
-  await page.mouse.click(644, 374);
+  await page.mouse.click(...hexOffset({ east: 3, south: -1 }));
   await expect(panel).toContainText("Via 20, 16");
-  await expect(panel).toContainText("13 steps");
+  await expect(panel).toContainText("12 steps");
   await panel.getByRole("button", { name: "Undo last" }).click();
   await expect(panel).toContainText("11 steps");
   // Start near the mine, then work back toward the fortress.
-  await page.mouse.click(740, 374);
-  await page.mouse.click(644, 374);
-  await page.mouse.click(596, 422);
+  await page.mouse.click(...hexOffset({ east: 5, south: -1 }));
+  await page.mouse.click(...hexOffset({ east: 3, south: -1 }));
+  await page.mouse.click(...hexOffset({ east: 2 }));
   await expect(panel).toContainText("Via 19, 17 → 20, 16 → 22, 16");
   await expect(panel).toContainText("13 steps");
   await panel.getByRole("button", { name: "Undo last" }).click();
   await expect(panel).toContainText("Via 20, 16 → 22, 16");
-  await page.mouse.click(644, 374);
+  await page.mouse.click(...hexOffset({ east: 3, south: -1 }));
   await expect(panel).toContainText("Via 22, 16");
   await panel.getByRole("button", { name: "Undo last" }).click();
   await expect(panel).toContainText("Via 20, 16 → 22, 16");
-  await page.mouse.click(596, 326);
+  await page.mouse.click(...hexOffset({ east: 2, south: -2 }));
   await expect(panel).toContainText("No charted path through those points");
   await expect(panel).toContainText("13 steps");
-  await page.mouse.click(740, 374);
+  await page.mouse.click(...hexOffset({ east: 5, south: -1 }));
   await page.screenshot({ path: info.outputPath("detour.png"), scale: "css" });
   await expect(panel.locator("strong")).toContainText("1 ore / turn");
   await panel.getByRole("button", { name: "Use route" }).click();

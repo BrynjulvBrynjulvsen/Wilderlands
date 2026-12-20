@@ -1,3 +1,4 @@
+import { hexOffset, mapCenter } from "./hex-camera";
 import { expect, test } from "@playwright/test";
 
 test("compare market sites without changing a planned journey", async ({
@@ -6,8 +7,8 @@ test("compare market sites without changing a planned journey", async ({
   await page.goto("/");
   const districts = page.getByRole("button", { name: "Districts" });
   await expect(districts).toBeEnabled();
-  const center = { x: 500, y: 422 };
-  await page.mouse.click(center.x + 5 * 48, center.y, { button: "right" });
+  const center = mapCenter;
+  await page.mouse.click(...hexOffset({ east: 5 }), { button: "right" });
   const journey = page.getByText("Continue to 19, 17");
   await expect(journey).toBeVisible();
   await districts.click();
@@ -35,7 +36,7 @@ test("compare market sites without changing a planned journey", async ({
       path: info.outputPath(`wooded-bank-${zoom}x.png`),
       scale: "css",
     });
-    await page.mouse.click(center.x, center.y - 2 * 48 * zoom);
+    await page.mouse.click(...hexOffset({ south: -2, zoom }));
     await expect(panel).toContainText("Forest terrain");
   }
   await page.mouse.move(center.x, center.y);
@@ -78,7 +79,7 @@ test("keep wagon access and collect the market bonus", async ({ page }) => {
   const panel = page.getByRole("complementary", { name: "District preview" });
   await districts.click();
   await expect(panel).toContainText("0 food · +2/turn");
-  await page.mouse.click(500 + 48, 422);
+  await page.mouse.click(...hexOffset({ east: 1 }));
   await expect(panel).toContainText(
     "Keeps both building slots and the ore transport discount.",
   );
@@ -97,7 +98,7 @@ test("keep wagon access and collect the market bonus", async ({ page }) => {
   await districts.click();
   await expect(panel).toContainText("4 food · +4/turn");
   await panel.getByRole("button", { name: "Farm", exact: true }).click();
-  await page.mouse.click(500 + 3 * 48, 422 - 48);
+  await page.mouse.click(...hexOffset({ east: 3, south: -1 }));
   await expect(panel).toContainText("+2 food per turn");
   await panel.getByRole("button", { name: "Build farm" }).click();
   await districts.click();
@@ -144,13 +145,13 @@ test("two market slots share the construction turn and preview without committin
   await expect(panel).toContainText("Both building slots are full");
   await expect(panel).toContainText("10 food · +8/turn");
   await expect(button("Well")).toHaveCount(0);
-  await page.mouse.click(548, 374);
+  await page.mouse.click(...hexOffset({ east: 1, south: -1 }));
   await expect(button("Windmill")).toBeVisible();
   await expect(panel.getByText("Empty slot")).toHaveCount(2);
   await page.keyboard.press("Escape");
   await end.click();
   await districts.click();
-  await page.mouse.click(548, 374);
+  await page.mouse.click(...hexOffset({ east: 1, south: -1 }));
   await button("Granary").click();
   await button("Build Granary").click();
   await districts.click();
@@ -167,44 +168,45 @@ test("roadside districts retain both slots and a road can extend through a stand
     panel.getByRole("button", { name, exact: true });
   const end = page.getByRole("button", { name: "End Turn" });
   await districts.click();
-  await page.mouse.click(548, 422);
+  await page.mouse.click(...hexOffset({ east: 1 }));
   await expect(panel).toContainText("Wagon road");
   await button("Build market").click();
   await end.click();
   await districts.click();
-  await page.mouse.click(548, 422);
+  await page.mouse.click(...hexOffset({ east: 1 }));
   await expect(panel.getByText("Empty slot")).toHaveCount(2);
   await button("Warehouse").click();
   await expect(panel).toContainText("+2 food per turn");
   await button("Build Warehouse").click();
   await districts.click();
   await button("Road").click();
-  await page.mouse.click(548, 374);
+  await page.mouse.click(...hexOffset({ east: 1, south: -1 }));
   await expect(button("Build road")).toBeDisabled();
   await page.keyboard.press("Escape");
   await end.click();
   await districts.click();
   await button("Road").click();
-  await button("Riverbank").click();
+  // The riverbank now shares a hex edge with Highkeep. Try the disconnected stand north of it.
+  await page.mouse.click(...hexOffset({ east: -1, south: -2 }));
   await expect(button("Build road")).toBeDisabled();
-  await page.mouse.click(548, 374);
+  await page.mouse.click(...hexOffset({ east: 1, south: -1 }));
   await expect(button("Build road")).toBeEnabled();
   await page.keyboard.press("Escape");
   await expect(districts).toBeFocused();
   await districts.click();
-  await page.mouse.click(548, 374);
+  await page.mouse.click(...hexOffset({ east: 1, south: -1 }));
   await expect(panel).not.toContainText("Wagon road");
   await button("Road").click();
   await button("Build road").click();
   await end.click();
   await districts.click();
-  await page.mouse.click(548, 374);
+  await page.mouse.click(...hexOffset({ east: 1, south: -1 }));
   await expect(panel).toContainText("Wagon road");
   await expect(panel.getByText("Empty slot")).toHaveCount(2);
   await button("Windmill").click();
   await button("Build Windmill").click();
   await districts.click();
-  await page.mouse.click(548, 374);
+  await page.mouse.click(...hexOffset({ east: 1, south: -1 }));
   await expect(panel.getByText("Empty slot")).toHaveCount(1);
   await page.screenshot({
     path: info.outputPath("roadside.png"),
@@ -234,33 +236,33 @@ test("compare housing densities, settle beside a road and tour developed Highkee
     await expect(panel).toContainText("+0 food per turn");
   }
   await choose("Tenements");
-  await page.mouse.click(548, 422);
+  await page.mouse.click(...hexOffset({ east: 1 }));
   await expect(panel).toContainText("Wagon road");
   await choose("Build tenements");
   await districts.click();
-  await page.mouse.click(548, 422);
+  await page.mouse.click(...hexOffset({ east: 1 }));
   await expect(panel.getByRole("heading")).toHaveText("Tenements");
   await expect(panel.getByText("Empty slot")).toHaveCount(2);
   await page.goto("/?city=developed");
   await expect(districts).toBeEnabled();
   await districts.click();
-  await page.mouse.click(548, 422);
+  await page.mouse.click(...hexOffset({ east: 1 }));
   await expect(panel.getByRole("heading")).toHaveText("Shops");
   await page.screenshot({
     path: info.outputPath("city-tour.png"),
     scale: "css",
   });
   await choose("Road");
-  await page.mouse.click(548, 470);
+  await page.mouse.click(...hexOffset({ east: 1, south: 1 }));
   await page.keyboard.press("Escape");
   await districts.click();
-  await page.mouse.click(548, 470);
+  await page.mouse.click(...hexOffset({ east: 1, south: 1 }));
   await expect(panel).not.toContainText("Wagon road");
   await expect(panel.locator(".occupied")).toHaveText("Well");
   await choose("Road");
   await choose("Build road");
   await districts.click();
-  await page.mouse.click(548, 470);
+  await page.mouse.click(...hexOffset({ east: 1, south: 1 }));
   await expect(panel.getByRole("heading")).toHaveText("Tenements");
   await expect(panel).toContainText("Wagon road");
   await expect(panel.locator(".occupied")).toHaveText("Well");
@@ -276,7 +278,7 @@ test("preview, cancel and complete a forest farm with one order", async ({
     panel.getByRole("button", { name, exact: true }).click();
   const inspect = async () => {
     await districts.click();
-    await page.mouse.click(500, 326);
+    await page.mouse.click(...hexOffset({ south: -2 }));
   };
   await inspect();
   await click("Farm");
@@ -297,7 +299,9 @@ test("preview, cancel and complete a forest farm with one order", async ({
   await page.keyboard.press("Escape");
   // Walk onto prepared land before completion. A rejected tower must not
   // leave an invisible ward order that swallows End Turn.
-  await page.mouse.click(356, 326, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: -3, south: -2 }), {
+    button: "right",
+  });
   await page.getByRole("button", { name: "Wardstone", exact: true }).click();
   await expect(page.getByRole("status")).toContainText(
     "A district occupies this tile.",
@@ -318,25 +322,25 @@ test("harvest a managed forest and compare canopy housing", async ({
     panel.getByRole("button", { name, exact: true }).click();
   const end = page.getByRole("button", { name: "End Turn" });
   await districts.click();
-  await page.mouse.click(500, 326);
+  await page.mouse.click(...hexOffset({ south: -2 }));
   await choose("Forestry");
   await choose("Build forestry");
   await end.click();
   await districts.click();
-  await page.mouse.click(500, 326);
+  await page.mouse.click(...hexOffset({ south: -2 }));
   await expect(panel).toContainText("2 timber");
   await choose("Lumber mill");
   await expect(panel).toContainText("4 timber at end of turn 4");
   await choose("Build Lumber mill");
   await end.click();
   await districts.click();
-  await page.mouse.click(452, 326);
+  await page.mouse.click(...hexOffset({ east: -1, south: -2 }));
   await choose("Canopy");
   await choose("Build canopy");
   await end.click();
   await end.click();
   await districts.click();
-  await page.mouse.click(452, 326);
+  await page.mouse.click(...hexOffset({ east: -1, south: -2 }));
   await expect(panel.getByRole("heading")).toHaveText("Canopy");
   await expect(panel).toContainText("6 timber");
   await page.screenshot({ path: info.outputPath("canopy.png"), scale: "css" });
