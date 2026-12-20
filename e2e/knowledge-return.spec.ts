@@ -1,3 +1,4 @@
+import { hexOffset } from "./hex-camera";
 import { expect, test } from "@playwright/test";
 
 test("the inscription travels with the expedition during the Vesper round trip", async ({
@@ -39,7 +40,9 @@ test("the inscription travels with the expedition during the Vesper round trip",
   await zoomOut.click();
   await zoomOut.click();
   await expect(page.locator(".camera")).toContainText("50%");
-  await page.mouse.click(764, 278, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: 11, south: -6, zoom: 0.5 }), {
+    button: "right",
+  });
   await resume("25, 11");
   await resume("25, 11");
   await expect(observatory).toContainText("Sighted");
@@ -68,7 +71,9 @@ test("the inscription travels with the expedition during the Vesper round trip",
   await expect(page.locator(".report")).toContainText("star seals");
   await page.screenshot({ path: info.outputPath("vesper.png"), scale: "css" });
 
-  await page.mouse.click(428, 422, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: -3, zoom: 0.5 }), {
+    button: "right",
+  });
   for (let leg = 0; leg < 5; leg++) await resume("11, 17");
   await expect(page.locator(".turn")).toHaveText("Turn 10");
   await observatory.click();
@@ -79,7 +84,9 @@ test("the inscription travels with the expedition during the Vesper round trip",
   await expect(report).not.toContainText("Copy at Highkeep");
   await checkInventory("Copy at Highkeep");
   await page.getByRole("button", { name: "Center expedition" }).click();
-  await page.mouse.click(524, 422, { button: "right" });
+  await page.mouse.click(...hexOffset({ east: 1, zoom: 0.5 }), {
+    button: "right",
+  });
   await observatory.click();
   await checkInventory("Bring the copy to Highkeep");
 });
